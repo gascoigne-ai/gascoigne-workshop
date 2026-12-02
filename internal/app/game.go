@@ -1,6 +1,8 @@
 package app
 
 import (
+	"time"
+
 	"github.com/gascoigne-ai/uitoolkit/render"
 )
 
@@ -39,3 +41,20 @@ func (a *App) Draw(screen render.Canvas) bool { return a.window.Draw(screen) }
 // Cursor implements render.Host: the shape the widgets of the last frame
 // asked for.
 func (a *App) Cursor() render.Cursor { return a.window.Cursor() }
+
+var _ render.Scheduler = (*App)(nil)
+
+// NextFrame implements render.Scheduler: the next turn is due after one tick of
+// the pacer's rate, which drops once the window has been idle for a while.
+// Without it the renderer would run a turn at every tick of its own, at the
+// full rate, whatever the window shows.
+func (a *App) NextFrame() time.Time {
+	return time.Now().Add(time.Second / time.Duration(a.window.TPS()))
+}
+
+// SetWaker implements render.Scheduler. The app does not use it: messages from
+// goroutines wait for the next turn, at most one idle tick away.
+func (a *App) SetWaker(render.Waker) {}
+
+// WantsDraw implements render.Scheduler: whether Draw would paint now.
+func (a *App) WantsDraw() bool { return a.window.WantsDraw() }

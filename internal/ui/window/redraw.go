@@ -34,3 +34,7 @@ func (a *Component) markFrame(active bool) {
 
 // alwaysDraw reports whether every frame must be drawn (a capture, startStart.DrawEveryFrame).
 func (a *Component) alwaysDraw() bool { return a.drawEveryFrame }
+
+// WantsDraw reports whether Draw would paint now: something changed since the
+// last paint, or every frame is drawn.
+func (a *Component) WantsDraw() bool { return a.dirty || a.alwaysDraw() }
