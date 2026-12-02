@@ -3,7 +3,7 @@ package menus
 import (
 	"strings"
 
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // menuIcons maps the first word of a menu label (or its first two words,

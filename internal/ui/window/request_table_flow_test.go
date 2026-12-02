@@ -3,9 +3,10 @@ package window
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	kvlogic "github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"reflect"
 	"strings"
 	"testing"
@@ -128,7 +129,7 @@ func TestClickingAnotherCellCommitsAndMovesTheEdit(t *testing.T) {
 	a := testApp(t)
 	click(a, valueCellX, paramsRow0Y)
 	a.typeText("go")
-	click(a, valueCellX, paramsRow0Y+core.RowH) // the order row
+	click(a, valueCellX, paramsRow0Y+uitest.Sizes.Row) // the order row
 	if a.cur().Req.Params[0].Value != "go" || !tableEditing(a) || editCell(a).Row != 1 {
 		t.Fatalf("value %q edit %+v", a.cur().Req.Params[0].Value, editCell(a))
 	}
@@ -223,7 +224,7 @@ func paramNames(app *Component) []string {
 func TestCtrlEnterWhileEditingInsertsARowBelowAndEditsIt(t *testing.T) {
 	a := testApp(t)
 	click(a, valueCellX, paramsRow0Y)
-	a.Step(combo(ebiten.KeyEnter, true, false, false))
+	a.Step(combo(render.KeyEnter, true, false, false))
 	req := a.cur().Req
 	if len(req.Params) != 4 || req.Params[1].Name != "" || !req.Params[1].Enabled || req.Params[0].Name != "q" {
 		t.Fatalf("params = %+v", req.Params)
@@ -239,7 +240,7 @@ func TestCtrlEnterWhileEditingInsertsARowBelowAndEditsIt(t *testing.T) {
 func TestCtrlDDuplicatesTheEditedRow(t *testing.T) {
 	a := testApp(t)
 	click(a, valueCellX, paramsRow0Y)
-	a.Step(combo(ebiten.KeyD, true, false, false))
+	a.Step(combo(render.KeyD, true, false, false))
 	p := a.cur().Req.Params
 	if len(p) != 4 || p[1] != p[0] || p[1].Name != "q" {
 		t.Fatalf("params = %+v", p)
@@ -253,7 +254,7 @@ func TestAltArrowsMoveTheRowAndTheEditFollows(t *testing.T) {
 	a := testApp(t)
 	click(a, valueCellX, paramsRow0Y)
 	a.typeText("rust") // an uncommitted edit travels with the row
-	a.Step(combo(ebiten.KeyArrowDown, false, false, true))
+	a.Step(combo(render.KeyArrowDown, false, false, true))
 	if got := paramNames(a); !reflect.DeepEqual(got, []string{"order", "q", "sort"}) {
 		t.Fatalf("params = %v", got)
 	}
@@ -263,8 +264,8 @@ func TestAltArrowsMoveTheRowAndTheEditFollows(t *testing.T) {
 	if !strings.Contains(a.cur().Req.URL, "order=desc&q=rust&sort=stars") {
 		t.Fatalf("the URL follows the order: %q", a.cur().Req.URL)
 	}
-	a.Step(combo(ebiten.KeyArrowUp, false, false, true))
-	a.Step(combo(ebiten.KeyArrowUp, false, false, true)) // already at the top: stays
+	a.Step(combo(render.KeyArrowUp, false, false, true))
+	a.Step(combo(render.KeyArrowUp, false, false, true)) // already at the top: stays
 	if got := paramNames(a); !reflect.DeepEqual(got, []string{"q", "order", "sort"}) {
 		t.Fatalf("params = %v", got)
 	}
@@ -275,7 +276,7 @@ const gripCellX = 282
 
 func TestDraggingARowByItsGripMovesItAndAFurtherDragKeepsMovingIt(t *testing.T) {
 	a := testApp(t)
-	rowY := func(row int) int { return paramsRow0Y + row*core.RowH }
+	rowY := func(row int) int { return paramsRow0Y + row*uitest.Sizes.Row }
 	a.Step(core.Input{X: gripCellX, Y: rowY(0), Click: true, Held: true}) // press the first row's grip
 	a.Step(core.Input{X: gripCellX, Y: rowY(1), Held: true})
 	if got := paramNames(a); !reflect.DeepEqual(got, []string{"order", "q", "sort"}) {
@@ -299,11 +300,11 @@ func TestDeleteRemovesTheSelectedRowWhenNothingIsBeingTyped(t *testing.T) {
 	a := testApp(t)
 	click(a, valueCellX, paramsRow0Y)
 	a.Step(core.Input{Enter: true}) // commit; the row stays selected
-	a.Step(combo(ebiten.KeyDelete, false, false, false))
+	a.Step(combo(render.KeyDelete, false, false, false))
 	if got := paramNames(a); !reflect.DeepEqual(got, []string{"order", "sort"}) || strings.Contains(a.cur().Req.URL, "q=") {
 		t.Fatalf("params %v url %q", got, a.cur().Req.URL)
 	}
-	a.Step(combo(ebiten.KeyDelete, false, false, false)) // the selection moved on: a second Delete removes the next row
+	a.Step(combo(render.KeyDelete, false, false, false)) // the selection moved on: a second Delete removes the next row
 	if len(a.cur().Req.Params) > 2 {
 		t.Fatal("unreachable")
 	}
@@ -311,12 +312,12 @@ func TestDeleteRemovesTheSelectedRowWhenNothingIsBeingTyped(t *testing.T) {
 
 func TestDeleteDoesNothingWithoutASelectedRowOrWhileTyping(t *testing.T) {
 	a := testApp(t)
-	a.Step(combo(ebiten.KeyDelete, false, false, false))
+	a.Step(combo(render.KeyDelete, false, false, false))
 	if len(a.cur().Req.Params) != 3 {
 		t.Fatal("no row is selected")
 	}
 	click(a, valueCellX, paramsRow0Y) // editing: Delete is a text key
-	a.Step(combo(ebiten.KeyDelete, false, false, false))
+	a.Step(combo(render.KeyDelete, false, false, false))
 	if len(a.cur().Req.Params) != 3 {
 		t.Fatal("while a cell is edited Delete belongs to the text")
 	}
@@ -528,7 +529,7 @@ func TestNarrowColumnsKeepAMinimum(t *testing.T) {
 	drag(a, nameValueDividerX, 300, paramsHeaderY) // far left
 	w := a.editor.Tables.Widths(kvlogic.Params)
 	// the name column is at least MinColumnPx of the 393px of columns
-	if min := float64(widget.MinColumnPx) / 393 * 100; w.Weights[0] < min-0.5 {
+	if min := float64(uitest.Sizes.MinColumnW) / 393 * 100; w.Weights[0] < min-0.5 {
 		t.Fatalf("name weight %v is below the minimum share %v", w.Weights[0], min)
 	}
 }

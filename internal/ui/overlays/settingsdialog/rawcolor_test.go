@@ -1,13 +1,14 @@
 package settingsdialog
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 func TestTheRawViewColorsKeysStringsNumbersAndLiterals(t *testing.T) {
@@ -91,7 +92,7 @@ func TestTheCompletionMenuOpensAtTheCaret(t *testing.T) {
 	d.RawText.Focused = true
 	d.RawText.Text = "{\n  \"appearance\": {\n    \"la"
 	d.RawText.Cursor = len([]rune(d.RawText.Text))
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

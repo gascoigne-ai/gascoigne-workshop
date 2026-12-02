@@ -4,11 +4,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 var fileTemplate = markup.Must("filebody.vml", fileSource)

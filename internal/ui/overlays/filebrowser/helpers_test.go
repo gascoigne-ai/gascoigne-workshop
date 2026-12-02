@@ -3,6 +3,7 @@ package filebrowser
 import (
 	"context"
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"regexp"
 	"strings"
 	"testing"
@@ -12,9 +13,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/bus"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 const (
@@ -104,7 +105,7 @@ type world struct {
 
 func newWorld(t *testing.T, folders Folders) *world {
 	t.Helper()
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

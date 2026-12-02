@@ -7,10 +7,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/mcpexplorer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // resultLines are the lines of an answer: indented JSON, or the plain
@@ -28,12 +28,12 @@ func (c *Component) resultLines(state mcpexplorer.State) []widget.Line {
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab) Node {
 	made := c.state(tab)
 	return sizes.Build(ctx, explorerTemplate, markup.Scope{
-		"looseGap": w.LooseGap,
+		"looseGap": ctx.Sizes.LooseGap,
 		"header":   c.header(tab),
 		"list":     c.list(ctx, tab, made),
 		"detail":   c.detail(ctx, tab, made),
-		"headerH":  ctx.Sizes.Row + w.Gutter,
-		"gutter":   w.Gutter,
+		"headerH":  ctx.Sizes.Row + ctx.Sizes.Gutter,
+		"gutter":   ctx.Sizes.Gutter,
 	})
 }
 
@@ -101,7 +101,7 @@ func (c *Component) list(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 		"scroll":  &made.list,
 		"entries": entries,
 		"listW":   listW,
-		"gutter":  w.Gutter,
+		"gutter":  ctx.Sizes.Gutter,
 	})
 }
 
@@ -125,7 +125,7 @@ func (c *Component) detail(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 	shown := made.explorer
 	entries := mcpexplorer.Entries(shown.Kind, tab.Tools, tab.Resources, tab.Prompts)
 	if shown.Selected == mcpexplorer.None || shown.Selected >= len(entries) {
-		return explorerNoneTemplate.MustBuild(markup.Scope{"gutter": w.Gutter})
+		return explorerNoneTemplate.MustBuild(markup.Scope{"gutter": ctx.Sizes.Gutter})
 	}
 	detail := openEntry{
 		Title: entries[shown.Selected].Title,

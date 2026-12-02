@@ -3,8 +3,9 @@ package body
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Deps is what the body pane asks of the application, each a narrow
@@ -33,7 +34,7 @@ type Slots interface {
 	// GraphQL is the editor of a GraphQL body.
 	GraphQL(tab *tabs.Tab) view.Node
 	// Message is a status line shown in place of the Schema pane.
-	Message(text string) view.Node
+	Message(ctx *core.Ctx, text string) view.Node
 }
 
 // Vars are the variables a request is resolved with.

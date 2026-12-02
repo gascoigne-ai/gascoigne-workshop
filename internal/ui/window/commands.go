@@ -3,12 +3,12 @@ package window
 import (
 	"slices"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/shortcutpage"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
 func (a *Component) newRequest() { a.newRequestIn(a.selectedFolder()) }
@@ -18,18 +18,18 @@ func (a *Component) newRequest() { a.newRequestIn(a.selectedFolder()) }
 // reach across components (they read a table cell edit, the text focus or the
 // focused collection). A command that moves to a component keeps its place.
 func (a *Component) commands() []keymap.Command {
-	ctrl := func(key ebiten.Key) keymap.Chord { return keymap.Chord{Key: int(key), Ctrl: true} }
+	ctrl := func(key render.Key) keymap.Chord { return keymap.Chord{Key: int(key), Ctrl: true} }
 	return slices.Concat(
 		[]keymap.Command{
-			{ID: "send", Name: "Send request", Default: ctrl(ebiten.KeyEnter), Run: a.sendCurrent},
-			{ID: "focus-url", Name: "Focus URL", Default: ctrl(ebiten.KeyL), Run: a.focusURL},
+			{ID: "send", Name: "Send request", Default: ctrl(render.KeyEnter), Run: a.sendCurrent},
+			{ID: "focus-url", Name: "Focus URL", Default: ctrl(render.KeyL), Run: a.focusURL},
 		},
 		a.strip.Commands(),
 		a.editor.Commands(),
 		[]keymap.Command{
-			{ID: "delete-row", Name: "Delete row", Default: keymap.Chord{Key: int(ebiten.KeyDelete)}, Run: a.deleteRow},
-			{ID: "complete-variable", Name: "Complete variable", Default: ctrl(ebiten.KeySpace), Run: a.completeVariable},
-			{ID: "save", Name: "Save collection", Default: ctrl(ebiten.KeyS), Run: a.saveWorkspace},
+			{ID: "delete-row", Name: "Delete row", Default: keymap.Chord{Key: int(render.KeyDelete)}, Run: a.deleteRow},
+			{ID: "complete-variable", Name: "Complete variable", Default: ctrl(render.KeySpace), Run: a.completeVariable},
+			{ID: "save", Name: "Save collection", Default: ctrl(render.KeyS), Run: a.saveWorkspace},
 		},
 		a.side.Commands(),
 		a.resp.Commands(),

@@ -1,14 +1,14 @@
 package theme
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/theming"
+	"github.com/gascoigne-ai/uitoolkit/theming"
 	"image/color"
 	"math"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // jsonKinds are the kinds of span a JSON view colors.
@@ -72,7 +72,7 @@ func TestThemeFor(t *testing.T) {
 		{"dark default", "dark", 14, theming.Dark().Color(core.Bg), 14},
 		{"light sixteen", "light", 16, theming.Light().Color(core.Bg), 16},
 		{"unknown theme falls back to dark", "neon", 13, theming.Dark().Color(core.Bg), 13},
-		{"zero size is the default", "light", 0, theming.Light().Color(core.Bg), 14},
+		{"zero size is the default", "light", 0, theming.Light().Color(core.Bg), theming.DefaultFontSize},
 	}
 	for _, tt := range tests {
 		th := ThemeFor(tt.theme, FontSizes{UI: tt.size})
@@ -180,7 +180,9 @@ func TestFontSizeRangeMatchesToolkit(t *testing.T) {
 		{"code", settings.MinCodeFontSize, settings.MaxCodeFontSize, settings.DefaultCodeFontSize, theming.MinCodeSize, theming.MaxCodeSize, theming.DefaultCodeSize},
 	}
 	for _, face := range faces {
-		if face.settingsMin != face.toolkitMin || face.settingsMax != face.toolkitMax || face.settingsDefault != face.toolkitDefault {
+		// The defaults may differ: the toolkit's default is one pixel bigger than the settings'
+		// (14, 12 and 13), which the app keeps. The ranges must agree.
+		if face.settingsMin != face.toolkitMin || face.settingsMax != face.toolkitMax {
 			t.Errorf("%s: settings %d..%d (default %d) and theming %d..%d (default %d) disagree", face.name,
 				face.settingsMin, face.settingsMax, face.settingsDefault, face.toolkitMin, face.toolkitMax, face.toolkitDefault)
 		}

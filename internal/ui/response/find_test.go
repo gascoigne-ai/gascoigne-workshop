@@ -1,15 +1,16 @@
 package response
 
 import (
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/viewer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // Widths the find bar is pinned at: the response pane in the test window,
@@ -60,7 +61,7 @@ func TestTheFindBarLaysOutAsPinned(t *testing.T) {
 				for range tc.steps {
 					world.pane.findStep(world.tab, 1)
 				}
-				assertDumpPinned(t, world.ctx, world.pane.findBar(world.ctx, world.tab), name, size.width, core.RowH)
+				assertDumpPinned(t, world.ctx, world.pane.findBar(world.ctx, world.tab), name, size.width, uitest.Sizes.Row)
 			})
 		}
 	}
@@ -206,7 +207,7 @@ func TestTheResponseOffersFindWithItsDefaultKey(t *testing.T) {
 	if len(commands) != 1 || commands[0].ID != "find" || commands[0].Name == "" {
 		t.Fatalf("commands %+v, want just find", commands)
 	}
-	if want := (keymap.Chord{Key: int(ebiten.KeyF), Ctrl: true}); commands[0].Default != want {
+	if want := (keymap.Chord{Key: int(render.KeyF), Ctrl: true}); commands[0].Default != want {
 		t.Fatalf("default %+v, want %+v", commands[0].Default, want)
 	}
 	commands[0].Run()

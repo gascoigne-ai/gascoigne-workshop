@@ -13,11 +13,12 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/preview"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/protocol"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/adapter/folders"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/displayscale"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/keyrepeat"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
+	"github.com/gascoigne-ai/uitoolkit/desktop"
+	"github.com/gascoigne-ai/uitoolkit/desktop/displayscale"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
+	"github.com/gascoigne-ai/uitoolkit/desktop/keyrepeat"
 	"image"
 	"image/png"
 	"log"
@@ -32,7 +33,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/adapter/settingsfile"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/adapter/statefile"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/appicon"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/systeminfo"
+	"github.com/gascoigne-ai/uitoolkit/desktop/systeminfo"
 )
 
 const (
@@ -125,7 +126,7 @@ func adapters(opts *app.Options) {
 	opts.KeyRepeat = keyrepeat.New()
 	opts.Previews = preview.Browser{Lifetime: previewLifetime}
 	opts.SettingsFiles = settingsfile.Files{}
-	opts.System = systeminfo.Info{Graphics: systeminfo.Ebiten}
+	opts.System = systeminfo.Info{Graphics: ebitenrender.ReadGraphics}
 	opts.DefaultWorkspace = settingsfile.DefaultWorkspace()
 }
 

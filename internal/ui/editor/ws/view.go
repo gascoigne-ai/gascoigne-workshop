@@ -5,10 +5,10 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 var (
@@ -35,9 +35,9 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab) Node {
 	state := c.state(tab)
 	composer := c.deps.Composers.Composer(tab)
 	return sizes.Build(ctx, paneTemplate, markup.Scope{
-		"tightGap":  w.TightGap,
-		"gutter":    w.Gutter,
-		"composerH": ctx.Sizes.Row + 2*w.LooseGap,
+		"tightGap":  ctx.Sizes.TightGap,
+		"gutter":    ctx.Sizes.Gutter,
+		"composerH": ctx.Sizes.Row + 2*ctx.Sizes.LooseGap,
 		"toolbar":   c.toolbar(ctx, tab),
 		"log":       &state.log,
 		"composer":  composer.Shown,
@@ -56,7 +56,7 @@ func (c *Component) toolbar(ctx *w.Ctx, tab *tabs.Tab) Node {
 		return func() { c.deps.Window.Open(ctx.In.X, ctx.In.Y, menu(tab)) }
 	}
 	return sizes.Build(ctx, toolbarTemplate, markup.Scope{
-		"toolbarH":        ctx.Sizes.Row + w.LooseGap,
+		"toolbarH":        ctx.Sizes.Row + ctx.Sizes.LooseGap,
 		"state":           StateText(tab.State()),
 		"reconnect":       tab.Reconnect,
 		"toggleReconnect": func() { tab.Reconnect = !tab.Reconnect },

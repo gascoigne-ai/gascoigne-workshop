@@ -13,7 +13,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/protocol"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/adapter/settingsfile"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/adapter/statefile"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 )
 
 const testRetryDelay = 10 * time.Millisecond

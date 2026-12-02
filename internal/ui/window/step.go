@@ -3,12 +3,12 @@ package window
 import (
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/state"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // Step runs one frame with the given input: it applies finished sends,
@@ -80,7 +80,7 @@ func (a *Component) endFrame(signals frameSignals) {
 
 // Draw paints the tree of the last step, built again only when something
 // changed after that tree was built.
-func (a *Component) Draw(screen *ebiten.Image) {
+func (a *Component) Draw(screen render.Canvas) {
 	if !a.dirty && !a.alwaysDraw() {
 		return // nothing changed: the screen keeps what it has and the GPU stays idle
 	}
@@ -135,6 +135,9 @@ func (a *Component) SetPosition(posX, posY int) { a.winX, a.winY = posX, posY }
 // UIScale is the user's interface scale; the app multiplies it by the
 // platform's base factor.
 func (a *Component) UIScale() float64 { return a.settings.UIScale() }
+
+// Feel is the input timing of the active theme (key repeat, multi-click).
+func (a *Component) Feel() core.Feel { return a.ctx.Feel() }
 
 // Scale is the device pixels per logical pixel of the last Resize.
 func (a *Component) Scale() float64 { return a.ctx.Scale }

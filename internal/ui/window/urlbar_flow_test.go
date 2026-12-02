@@ -3,15 +3,16 @@ package window
 import (
 	"fmt"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Widths the URL bar is pinned at: the main column of the test window,
@@ -80,12 +81,13 @@ var urlBarStates = []urlBarState{
 
 // Points of the URL bar in the test window: the protocol chip, the method
 // chip and the Stream chip right of it (gRPC), and the URL field.
-const (
-	protocolChipX = sidebarW + core.Gutter + 32
+var (
+	protocolChipX = sidebarW + uitest.Sizes.Gutter + 32
 	methodChipX   = protocolChipX + 32 + 1 + 42
 	streamChipX   = protocolChipX + 32 + 1 + sizes.GRPCMethodW + 1 + 28
-	urlFieldX     = 1100
 )
+
+const urlFieldX = 1100
 
 // Every part of the URL bar says what it does on hover; the field tells
 // what its variables resolve to.
@@ -213,7 +215,7 @@ func TestTypingAURLEditsTheRequestAndEnterSendsIt(t *testing.T) {
 	if tab.Req.URL != "https://api.example.test/users/1" {
 		t.Fatalf("URL %q", tab.Req.URL)
 	}
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyEnter}, Enter: true})
+	a.Step(core.Input{Keys: []render.Key{render.KeyEnter}, Enter: true})
 	if !a.sends.Sending(tab.Req) {
 		t.Fatal("Enter in the URL field should send the request")
 	}

@@ -2,6 +2,7 @@ package app
 
 import (
 	"cmp"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"time"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections"
@@ -16,11 +17,12 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/window"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // Options are the startup switches of the command line.
 type Options struct {
+	Device           *ebitenrender.Device                          // the renderer; nil makes a new one
 	DrawEveryFrame   bool                                          // build and draw every frame, even an idle one: a capture reads the frame it just drew
 	SettingsPath     string                                        // settings file; "" keeps settings in memory
 	Welcome          bool                                          // open the welcome dialog when this version has not been welcomed yet
@@ -64,6 +66,7 @@ func (opts Options) stores() window.Stores {
 	return window.Stores{
 		Tabs: tabs.NewSet(), Sends: sends.New(), Bus: bus.New(),
 		Ports: window.Ports{
+			Device:    opts.Device,
 			Protocols: opts.Protocols, GRPCMethods: opts.GRPCMethods, GRPCSchema: opts.GRPCSchema, Curl: opts.Curl,
 			Store: opts.Store, States: opts.States, Clients: opts.Clients, Files: opts.Files, Folders: opts.Folders,
 			Now: now, History: opts.History, Fonts: opts.Fonts, System: opts.System,
@@ -80,15 +83,18 @@ func (opts Options) stores() window.Stores {
 // NewApp builds the window from opts and the app's own state around it: the
 // desktop's key repeat and display scale and the platform's base scale.
 func NewApp(opts Options) (*App, error) {
+	if opts.Device == nil {
+		opts.Device = ebitenrender.NewDevice()
+	}
 	win, err := window.New(opts.stores())
 	if err != nil {
 		return nil, err
 	}
-	app := &App{window: win, baseScale: cmp.Or(opts.BaseScale, 1), display: opts.Display}
+	app := &App{window: win, device: opts.Device, baseScale: cmp.Or(opts.BaseScale, 1), display: opts.Display}
 	app.sampler.HostOS = win.HostOS()
 	if opts.KeyRepeat != nil {
 		delay, interval := opts.KeyRepeat.Timing()
-		app.sampler.Repeat = core.KeyRepeat{Delay: delay, Interval: interval}
+		app.sampler.Repeat = core.Repeat{Delay: delay, Interval: interval}
 	}
 	return app, nil
 }

@@ -1,9 +1,10 @@
 package app
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"github.com/hajimehoshi/ebiten/v2"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // cursorShapes maps the cursor widgets ask for to the window system's.
@@ -29,7 +30,7 @@ func (a *App) Layout(width, height int) (int, int) {
 // Update implements ebiten.Game: it samples input and runs one frame.
 func (a *App) Update() error {
 	a.window.SetPosition(ebiten.WindowPosition())
-	a.window.Step(a.sampler.Read().Scaled(a.window.Scale()))
+	a.window.Step(a.sampler.Sample(ebitenrender.ReadInput(), a.window.Feel()).Scaled(a.window.Scale()))
 	if title := a.window.Title(); title != a.title {
 		a.title = title
 		ebiten.SetWindowTitle(title)
@@ -44,4 +45,4 @@ func (a *App) Update() error {
 
 // Draw implements ebiten.Game. It paints the tree of the last step, built
 // again only when something changed after that tree was built.
-func (a *App) Draw(screen *ebiten.Image) { a.window.Draw(screen) }
+func (a *App) Draw(screen *ebiten.Image) { a.window.Draw(a.device.NewCanvas(screen)) }

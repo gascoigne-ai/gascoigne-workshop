@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 func TestTitleShowsTheCollectionAndAnUnsavedMark(t *testing.T) {

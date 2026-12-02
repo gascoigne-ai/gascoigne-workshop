@@ -1,6 +1,7 @@
 package sidebar
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"strings"
 	"testing"
@@ -11,10 +12,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sidebar/logic"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // fake is every dependency of the sidebar at once, recording what it was asked.
@@ -96,7 +97,7 @@ func sampleCollection() *request.Collection {
 
 func newSidebar(t testing.TB, fake *fake) (*core.Ctx, *Component) {
 	t.Helper()
-	ctx, err := core.NewCtx(core.Theme{Colors: map[core.Token]color.RGBA{core.Text: core.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13})
+	ctx, err := core.NewCtx(core.Theme{Colors: map[core.Token]color.RGBA{core.Text: core.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13}, ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +220,7 @@ func TestKeysDeleteAndF2CallNodes(t *testing.T) {
 	_, side, fake, col := withShop(t)
 	side.Tree().Select(request.Node{Req: col.Folder.Requests[0]})
 	side.Tree().Focus()
-	side.Keys(core.Input{Keys: []ebiten.Key{ebiten.KeyF2, ebiten.KeyDelete}}, false, sidebarW)
+	side.Keys(core.Input{Keys: []render.Key{render.KeyF2, render.KeyDelete}}, false, sidebarW)
 	if got := strings.Join(fake.nodes, ","); got != "rename home,delete home" {
 		t.Errorf("node calls %q", got)
 	}
@@ -229,7 +230,7 @@ func TestKeysDoNothingWhileTextFocused(t *testing.T) {
 	_, side, fake, col := withShop(t)
 	side.Tree().Select(request.Node{Req: col.Folder.Requests[0]})
 	side.Tree().Focus()
-	if side.Keys(core.Input{Keys: []ebiten.Key{ebiten.KeyDelete}}, true, sidebarW) {
+	if side.Keys(core.Input{Keys: []render.Key{render.KeyDelete}}, true, sidebarW) {
 		t.Error("Keys claimed a key while a field has the keyboard")
 	}
 	if len(fake.nodes) != 0 || side.Tree().Focused() {
@@ -242,12 +243,12 @@ func TestEnterTogglesAFolderAndShowsARequest(t *testing.T) {
 	orders := col.Folder.Folders[0]
 	side.Tree().Select(request.Node{Dir: orders})
 	side.Tree().Focus()
-	side.Keys(core.Input{Keys: []ebiten.Key{ebiten.KeyEnter}}, false, sidebarW)
+	side.Keys(core.Input{Keys: []render.Key{render.KeyEnter}}, false, sidebarW)
 	if side.Tree().Expanded()[orders] {
 		t.Error("Enter on an open folder left it open")
 	}
 	side.Tree().Select(request.Node{Req: col.Folder.Requests[0]})
-	side.Keys(core.Input{Keys: []ebiten.Key{ebiten.KeyEnter}}, false, sidebarW)
+	side.Keys(core.Input{Keys: []render.Key{render.KeyEnter}}, false, sidebarW)
 	if len(fake.shown) != 1 {
 		t.Errorf("shown %d requests, want 1", len(fake.shown))
 	}

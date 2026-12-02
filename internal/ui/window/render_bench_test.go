@@ -5,12 +5,10 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
-
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // The benchmarks time the parts of a frame in the scene that costs the most:
@@ -60,7 +58,7 @@ func BenchmarkDrawTree(b *testing.B) {
 	a := newBenchApp(b, true)
 	root := a.view()
 	view.Layout(a.ctx, root, a.w, a.h)
-	screen := ebiten.NewImage(winW, winH)
+	screen := newScreen(winW, winH)
 	for i := 0; i < b.N; i++ {
 		view.Draw(a.ctx, root, screen)
 	}
@@ -75,7 +73,7 @@ func BenchmarkDrawTop(b *testing.B) {
 	view.Layout(a.ctx, root, a.w, a.h)
 	const panel = 2
 	top := root.Children()[panel:]
-	screen := ebiten.NewImage(winW, winH)
+	screen := newScreen(winW, winH)
 	for i := 0; i < b.N; i++ {
 		for _, kid := range top {
 			view.Draw(a.ctx, kid, screen)
@@ -87,7 +85,7 @@ func BenchmarkDrawTop(b *testing.B) {
 // Update builds and lays out the tree, Draw builds, lays out and paints it.
 func BenchmarkDragFrame(b *testing.B) {
 	a := newBenchApp(b, true)
-	screen := ebiten.NewImage(winW, winH)
+	screen := newScreen(winW, winH)
 	for i := 0; i < b.N; i++ {
 		a.Step(core.Input{X: 600 + i%40, Y: 300 + i%20})
 		a.dirty = true
@@ -97,7 +95,7 @@ func BenchmarkDragFrame(b *testing.B) {
 
 func BenchmarkDragFrameNoDialog(b *testing.B) {
 	a := newBenchApp(b, false)
-	screen := ebiten.NewImage(winW, winH)
+	screen := newScreen(winW, winH)
 	for i := 0; i < b.N; i++ {
 		a.Step(core.Input{X: 600 + i%40, Y: 300 + i%20})
 		a.dirty = true
@@ -118,7 +116,7 @@ func BenchmarkIdleStep(b *testing.B) {
 // metrics per frame: the counts the batching items bring down.
 func BenchmarkDrawStats(b *testing.B) {
 	a := newBenchApp(b, true)
-	screen := ebiten.NewImage(winW, winH)
+	screen := newScreen(winW, winH)
 	a.ctx.Stats = &core.DrawStats{}
 	for i := 0; i < b.N; i++ {
 		a.Step(core.Input{X: 600 + i%40, Y: 300 + i%20})
@@ -143,7 +141,7 @@ func BenchmarkLongList(b *testing.B) {
 	}
 	root := view.Row(view.AlignItems(view.AlignStart), view.Col(view.W(600), view.H(700), widget.Scroll(&widget.ScrollState{Y: 24 * 1000}, rows...)))
 	view.Layout(a.ctx, root, a.w, a.h)
-	screen := ebiten.NewImage(winW, winH)
+	screen := newScreen(winW, winH)
 	a.ctx.Stats = &core.DrawStats{}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

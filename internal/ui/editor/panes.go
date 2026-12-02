@@ -11,10 +11,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable"
 	kvlogic "github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/ws"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 type paneKind int
@@ -185,7 +185,7 @@ func (c *Component) assertionsView(ctx *w.Ctx, _ pane, tab *tabs.Tab, scroll *wi
 }
 
 func (c *Component) tablePaneView(ctx *w.Ctx, panel pane, tab *tabs.Tab, scroll *widget.ScrollState) Node {
-	return c.tableView(ctx, panel, tab, scroll, w.Gutter)
+	return c.tableView(ctx, panel, tab, scroll, ctx.Sizes.Gutter)
 }
 
 func (c *Component) protoView(ctx *w.Ctx, _ pane, tab *tabs.Tab, scroll *widget.ScrollState) Node {
@@ -449,7 +449,7 @@ func (slots slots) FormTable(tab *tabs.Tab, scroll *widget.ScrollState) Node {
 
 func (slots slots) GraphQL(tab *tabs.Tab) Node { return slots.c.GraphQL.View(slots.c.deps.Ctx, tab) }
 
-func (slots slots) Message(text string) Node { return messagePane(text) }
+func (slots slots) Message(ctx *w.Ctx, text string) Node { return messagePane(ctx, text) }
 
 // bodyWindow is the body's Window with the one thing the pane table
 // answers: which pane is the Body.
@@ -470,9 +470,9 @@ var messagePaneTemplate = markup.Must("messagepane.vml", messagepaneSource)
 
 // messagePane shows a status line in place of a pane's content. The
 // response side keeps a twin of it (ui/window), which also shows errors.
-func messagePane(text string) Node {
+func messagePane(ctx *w.Ctx, text string) Node {
 	return messagePaneTemplate.MustBuild(markup.Scope{
-		"gutter":  w.Gutter,
+		"gutter":  ctx.Sizes.Gutter,
 		"color":   w.Muted,
 		"message": text,
 	})

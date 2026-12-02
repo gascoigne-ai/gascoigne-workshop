@@ -3,7 +3,7 @@ package window
 import (
 	"testing"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Sizes the panes of the request editor are pinned at: the request pane of

@@ -3,13 +3,14 @@ package calltrace
 import (
 	"fmt"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // fakeHost is a window of 1000x800.
@@ -60,7 +61,7 @@ func TestErrorsAreMarkedAsFailures(t *testing.T) {
 
 func TestTheDialogShowsOnlyWhileOpenAndListsTheEntries(t *testing.T) {
 	var log Log
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +96,7 @@ func testTheme() core.Theme {
 func TestTitleBarClosesTheLog(t *testing.T) {
 	var log Log
 	log.Open()
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

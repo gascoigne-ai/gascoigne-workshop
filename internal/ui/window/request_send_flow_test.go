@@ -4,9 +4,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/response/respview"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -109,8 +109,8 @@ func TestSendingTwiceWhileRunningStartsOneRequest(t *testing.T) {
 	a.pointTabAt(tab, srv.URL)
 
 	click(a, sendX, urlBarY)
-	a.Step(combo(ebiten.KeyEnter, true, false, false))
-	a.Step(combo(ebiten.KeyEnter, true, false, false))
+	a.Step(combo(render.KeyEnter, true, false, false))
+	a.Step(combo(render.KeyEnter, true, false, false))
 	<-hits
 	close(release)
 	waitForResponse(t, a, tab)
@@ -213,7 +213,7 @@ func TestCtrlEnterSendsTheRequest(t *testing.T) {
 	a := testApp(t)
 	tab := a.cur()
 	a.pointTabAt(tab, srv.URL)
-	a.Step(combo(ebiten.KeyEnter, true, false, false))
+	a.Step(combo(render.KeyEnter, true, false, false))
 	waitForResponse(t, a, tab)
 	if tab.Resp.Status != 200 {
 		t.Fatalf("resp = %+v", tab.Resp)

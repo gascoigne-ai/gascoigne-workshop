@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/protocol/ws"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/shortcutpage"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // rootRow is the index of the tree row of the collection called name.
@@ -52,7 +52,7 @@ func rememberedFolders(app *Component) []string {
 func TestCtrlOOpensAnotherCollectionBesideTheOpenOne(t *testing.T) {
 	a, alphaDir, _ := twoCollectionsApp(t)
 	gammaDir := savedCollection(t, "Gamma")
-	a.Step(combo(ebiten.KeyO, true, false, false))
+	a.Step(combo(render.KeyO, true, false, false))
 	if a.over.Dialog() == nil {
 		t.Fatal("no prompt for the folder")
 	}
@@ -69,7 +69,7 @@ func TestCtrlOOpensAnotherCollectionBesideTheOpenOne(t *testing.T) {
 	}
 
 	// an open folder is focused, not opened twice
-	a.Step(combo(ebiten.KeyO, true, false, false))
+	a.Step(combo(render.KeyO, true, false, false))
 	a.typeText(alphaDir)
 	a.Step(core.Input{Enter: true})
 	if got := openNames(a); len(got) != 3 {
@@ -155,11 +155,11 @@ func TestCtrlShiftWClosesTheFocusedCollectionAndCtrlWOnlyTheTab(t *testing.T) {
 	}
 	a.openRequest(entryNamed(t, a, "Beta").Collection.Folders[0].Requests[0])
 	tabCount := len(a.tabs.Tabs())
-	a.Step(combo(ebiten.KeyW, true, false, false))
+	a.Step(combo(render.KeyW, true, false, false))
 	if got := openNames(a); len(got) != 2 || len(a.tabs.Tabs()) != tabCount-1 {
 		t.Fatalf("Ctrl+W: open %v, %d tabs, want both open and %d tabs", got, len(a.tabs.Tabs()), tabCount-1)
 	}
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyW}, Ctrl: true, Shift: true}) // Beta's tab is the active one
+	a.Step(core.Input{Keys: []render.Key{render.KeyW}, Ctrl: true, Shift: true}) // Beta's tab is the active one
 	if got := openNames(a); !reflect.DeepEqual(got, []string{"Alpha"}) {
 		t.Fatalf("Ctrl+Shift+W: open %v", got)
 	}
@@ -200,8 +200,8 @@ func TestTheEmptyTreeOffersOpenAndNew(t *testing.T) {
 	a.closeCollection(a.col())
 	a.Step(core.Input{})
 	textCenter(t, a, "No collection is open")
-	a.Step(combo(ebiten.KeyS, true, false, false))
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyS, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if _, err := os.Stat(filepath.Join(base, "collections")); !os.IsNotExist(err) {
 		t.Fatalf("something was written: %v", err)
 	}

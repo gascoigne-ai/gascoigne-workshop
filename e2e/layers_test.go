@@ -28,18 +28,28 @@ type layerEdge struct {
 	Kind     string
 }
 
+// toolkitModule is the UI toolkit, a separate module. Its packages are not listed, but the
+// imports of them are edges, named as if the toolkit still sat at uitoolkit/ in this module, so
+// the rules and zones keep their paths.
+const toolkitModule = "github.com/gascoigne-ai/uitoolkit"
+
 // moduleEdges lists the direct imports of every package that stay inside the
-// module, as module-relative paths. An import of the package itself (an
+// module or go to the toolkit, as module-relative paths. An import of the package itself (an
 // external test package) is not an edge.
 func moduleEdges(module string, pkg listedPackage) []layerEdge {
 	from := relativeTo(module, pkg.ImportPath)
 	var edges []layerEdge
 	add := func(kind string, imports []string) {
 		for _, imported := range imports {
-			if imported != module && !strings.HasPrefix(imported, module+"/") {
+			var to string
+			switch {
+			case imported == toolkitModule || strings.HasPrefix(imported, toolkitModule+"/"):
+				to = "uitoolkit" + strings.TrimPrefix(imported, toolkitModule)
+			case imported == module || strings.HasPrefix(imported, module+"/"):
+				to = relativeTo(module, imported)
+			default:
 				continue
 			}
-			to := relativeTo(module, imported)
 			if to != from {
 				edges = append(edges, layerEdge{From: from, To: to, Kind: kind})
 			}
@@ -145,7 +155,7 @@ func listPackages(t *testing.T, tags string) []listedPackage {
 	if tags != "" {
 		args = append(args, "-tags", tags)
 	}
-	args = append(args, "-json=ImportPath,Imports,TestImports,XTestImports,Error", "./internal/...", "./uitoolkit/...")
+	args = append(args, "-json=ImportPath,Imports,TestImports,XTestImports,Error", "./internal/...")
 	decoder := json.NewDecoder(bytes.NewReader(goList(t, args...)))
 	var packages []listedPackage
 	for {

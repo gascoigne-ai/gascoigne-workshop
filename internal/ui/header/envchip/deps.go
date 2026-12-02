@@ -3,7 +3,7 @@ package envchip
 import (
 	envs "github.com/gascoigne-ai/gascoigne-workshop/internal/feature/environments"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Deps is what the chip asks of the application, each a narrow interface

@@ -1,12 +1,14 @@
 package settingsdialog
 
 import (
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"testing"
 
-	core "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	core "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // Widths the list of pages is pinned at: the dialog's own and one too
@@ -37,11 +39,11 @@ func TestTheSettingsNavLaysOutAsPinned(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			var dialog SettingsDialog
 			root := navList(t, &dialog, "colors")
-			ctx, err := core.NewCtx(testTheme())
+			ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 			if err != nil {
 				t.Fatal(err)
 			}
-			Layout(ctx, root, size.width, len(pages)*core.RowH)
+			Layout(ctx, root, size.width, len(pages)*uitest.Sizes.Row)
 			want, err := os.ReadFile(filepath.Join("testdata", name+".dump"))
 			if err != nil {
 				t.Fatal(err)
@@ -57,12 +59,12 @@ func TestTheSettingsNavLaysOutAsPinned(t *testing.T) {
 func TestClickingAPageInTheNavOpensItAtTheTop(t *testing.T) {
 	dialog := SettingsDialog{Cat: "appearance"}
 	dialog.scroll.Y = 120
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
 	root := navList(t, &dialog, dialog.Cat)
-	Layout(ctx, root, navWideW, len(pages)*core.RowH)
+	Layout(ctx, root, navWideW, len(pages)*uitest.Sizes.Row)
 	found := findAll(root, `text="Requests"`)
 	if len(found) != 1 {
 		t.Fatalf("%d rows show Requests:\n%s", len(found), Dump(root))

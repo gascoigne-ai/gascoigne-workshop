@@ -5,12 +5,12 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
 	// The view DSL is dot-imported so views read like markup.
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 var (
@@ -30,15 +30,15 @@ const assertionsHelp = "One assertion per line: status == 200, time < 500ms, hea
 
 // View is the request's Tests pane of tab: how assertions are written, and
 // the area they are typed in.
-func (c *Component) View(_ *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) Node {
+func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) Node {
 	state := c.state(tab)
 	sync := func() {
 		c.edit(tab, requestedit.TestsTyped{Text: state.tests.Text})
 		state.results = assert.Run(tab.Req.Tests, tab.Resp) // live, against the response on screen
 	}
 	return assertionsTemplate.MustBuild(markup.Scope{
-		"looseGap":  w.LooseGap,
-		"gutter":    w.Gutter,
+		"looseGap":  ctx.Sizes.LooseGap,
+		"gutter":    ctx.Sizes.Gutter,
 		"help":      assertionsHelp,
 		"tests":     &state.tests,
 		"testsText": &state.tests.TextField,
@@ -58,7 +58,7 @@ type resultRow struct {
 func (c *Component) ResultsView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	results := c.Results(tab)
 	if len(results) == 0 {
-		return noResultsTemplate.MustBuild(markup.Scope{"gutter": w.Gutter})
+		return noResultsTemplate.MustBuild(markup.Scope{"gutter": ctx.Sizes.Gutter})
 	}
 	rows := make([]resultRow, 0, len(results))
 	for _, r := range results {
@@ -73,7 +73,7 @@ func (c *Component) ResultsView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.Scroll
 		rows = append(rows, resultRow{Text: mark + text, Color: color})
 	}
 	return sizes.Build(ctx, resultsTemplate, markup.Scope{
-		"gutter":  w.Gutter,
+		"gutter":  ctx.Sizes.Gutter,
 		"scroll":  scroll,
 		"summary": assert.Summary(results),
 		"rows":    rows,

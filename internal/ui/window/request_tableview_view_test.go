@@ -2,14 +2,14 @@ package window
 
 import (
 	kvlogic "github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Sizes the key/value table is pinned at: the request pane of the test
@@ -38,32 +38,32 @@ const longParamValue = "gpu-rendered-desktop-clients-written-in-go-with-custom-w
 // (no padding), a response's headers (read-only, no caption) and the
 // rows as text in bulk mode.
 var tableViewStates = []tableViewState{
-	{"params", kvlogic.Params, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {}},
-	{"params-disabled-long", kvlogic.Params, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
+	{"params", kvlogic.Params, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {}},
+	{"params-disabled-long", kvlogic.Params, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
 		tab.Req.Params[0].Value = longParamValue
 		tab.Req.Params[1].Enabled = false
 	}},
-	{"params-empty", kvlogic.Params, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
+	{"params-empty", kvlogic.Params, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
 		tab.Req.Params = nil
 	}},
-	{"params-selected", kvlogic.Params, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
+	{"params-selected", kvlogic.Params, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
 		app.editor.Tables.Select(kvlogic.Table{Tab: tab.Tab, Kind: kvlogic.Params}, 1)
 	}},
-	{"params-editing", kvlogic.Params, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
+	{"params-editing", kvlogic.Params, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
 		app.editor.Tables.BeginEdit(kvlogic.Table{Tab: tab.Tab, Kind: kvlogic.Params}, 0, 1)
 	}},
-	{"headers-duplicate", kvlogic.Headers, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
+	{"headers-duplicate", kvlogic.Headers, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
 		tab.Req.Headers = []request.KV{
 			{Name: "X-Id", Value: "1", Enabled: true},
 			{Name: "x-id", Value: "2", Enabled: true},
 			{Name: "Accept", Value: "application/json", Enabled: true},
 		}
 	}},
-	{"vars", kvlogic.Vars, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {}},
+	{"vars", kvlogic.Vars, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {}},
 	{"form", kvlogic.Form, 0, func(t *testing.T, app *Component, tab *reqTab) {
 		tab.Req.Form = []request.KV{{Name: "name", Value: "gopher", Enabled: true}}
 	}},
-	{"bulk", kvlogic.Params, core.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
+	{"bulk", kvlogic.Params, uitest.Sizes.Gutter, func(t *testing.T, app *Component, tab *reqTab) {
 		app.editor.Tables.ToggleBulk(kvlogic.Table{Tab: tab.Tab, Kind: kvlogic.Params})
 	}},
 }
@@ -110,7 +110,7 @@ func TestTheBulkTextHasTheTextMenu(t *testing.T) {
 	if !tableBulk(a) {
 		t.Fatal("test setup: the Bulk edit link must open bulk mode")
 	}
-	rightClick(a, valueCellX, chipsY+3*core.RowH)
+	rightClick(a, valueCellX, chipsY+3*uitest.Sizes.Row)
 	if widget.PopupMenu(a.ctx) == nil || menuLabels(a)[0] != "Undo" {
 		t.Fatalf("menu = %v", widget.PopupMenu(a.ctx))
 	}

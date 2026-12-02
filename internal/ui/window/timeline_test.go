@@ -2,7 +2,7 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/protocol"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"net/http"
 	"net/url"
 	"strings"

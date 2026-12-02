@@ -1,6 +1,7 @@
 package header
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"testing"
@@ -11,9 +12,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/header/envchip"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // fake is every dependency of the banner at once: one collection with the
@@ -46,7 +47,7 @@ func (fake *fake) Confirm(string, string, string, func())      {}
 // banner is a banner over a fake of a collection with no environments.
 func banner(t *testing.T) (*Component, *fake, *core.Ctx) {
 	t.Helper()
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -2,7 +2,7 @@ package window
 
 import (
 	"fmt"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -14,10 +14,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 )
 
 // Driver is the way a program outside the app puts the window into a state
@@ -173,7 +173,7 @@ func (d *Driver) RecordShortcut(spec string) error {
 	if err != nil {
 		return fmt.Errorf("record %s: %w", id, err)
 	}
-	d.app.over.Settings.Shortcuts.RecordKey(d.app.over.Settings, core.Input{Keys: []ebiten.Key{binding.Key}, Ctrl: binding.Ctrl, Shift: binding.Shift, Alt: binding.Alt})
+	d.app.over.Settings.Shortcuts.RecordKey(d.app.over.Settings, core.Input{Keys: []render.Key{binding.Key}, Ctrl: binding.Ctrl, Shift: binding.Shift, Alt: binding.Alt})
 	return nil
 }
 

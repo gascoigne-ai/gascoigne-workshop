@@ -1,7 +1,7 @@
 package sidebar
 
 import (
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
 )
@@ -9,8 +9,8 @@ import (
 // Commands are the shortcut actions the sidebar offers, in display order.
 func (c *Component) Commands() []keymap.Command {
 	return []keymap.Command{
-		{ID: "open-workspace", Name: "Open collection folder", Default: keymap.Chord{Key: int(ebiten.KeyO), Ctrl: true}, Run: func() { c.deps.Workspace.OpenFolder() }},
-		{ID: "close-collection", Name: "Close collection", Default: keymap.Chord{Key: int(ebiten.KeyW), Ctrl: true, Shift: true}, Run: c.closeFocused},
+		{ID: "open-workspace", Name: "Open collection folder", Default: keymap.Chord{Key: int(render.KeyO), Ctrl: true}, Run: func() { c.deps.Workspace.OpenFolder() }},
+		{ID: "close-collection", Name: "Close collection", Default: keymap.Chord{Key: int(render.KeyW), Ctrl: true, Shift: true}, Run: c.closeFocused},
 	}
 }
 

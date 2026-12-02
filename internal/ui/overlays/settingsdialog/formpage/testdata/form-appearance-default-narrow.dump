@@ -28,97 +28,97 @@ flow rect=0,0,300,1800
         flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Larger shrink=true lighten=true onClick=true rect=228,178,32,24
           textB text="+" grow=1 fg=chip-text ellipsis=true center=true rect=238,178,12,24
       flow w=32 h=24 alignItems=2 rect=268,178,32,24
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,212,300,72
-    flow gap=8 alignItems=2 rect=0,220,300,56
-      flow grow=1 rect=0,220,160,56
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,212,300,86
+    flow gap=8 alignItems=2 rect=0,220,300,70
+      flow grow=1 rect=0,220,160,70
         flow h=28 gap=6 alignItems=2 rect=0,220,160,28
           textB text="Small text size" bold=true rect=0,226,97,16
         paragraphB text="The size of captions, hints and table headers in pixels, 8 to 24." rect=0,248,160,42
-      flow h=28 gap=6 alignItems=2 rect=168,234,132,28
-        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Smaller shrink=true lighten=true onClick=true rect=168,236,32,24
-          textB text="-" grow=1 fg=chip-text ellipsis=true center=true rect=178,236,12,24
-        fieldB w=56 h=28 bg=sunken control=field onRightClick=true onChange=true rect=206,234,56,28
-        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Larger shrink=true lighten=true onClick=true rect=268,236,32,24
-          textB text="+" grow=1 fg=chip-text ellipsis=true center=true rect=278,236,12,24
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,284,300,120
-    flow gap=8 alignItems=2 rect=0,292,300,70
-      flow grow=1 rect=0,292,300,70
-        flow h=28 gap=6 alignItems=2 rect=0,292,300,28
-          textB text="Code font" bold=true rect=0,298,65,16
-        paragraphB text="Family name of an installed font for bodies and the code views; empty is the built-in font. Size in pixels, 8 to 32." rect=0,320,300,42
-    flow gap=8 alignItems=2 rect=0,368,300,28
-      flow minW=120 grow=1 rect=0,368,120,28
-        flow h=28 padL=8 padR=8 gap=6 bg=sunken control=field tip=Pick an installed font alignItems=2 onClick=true rect=0,368,120,28
-          textB text="Built-in" grow=1 fg=muted rect=8,374,86,16
-          iconB w=12 icon=chevron-down rect=100,378,12,8
-      flow h=28 gap=6 alignItems=2 rect=128,368,132,28
-        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Smaller shrink=true lighten=true onClick=true rect=128,370,32,24
-          textB text="-" grow=1 fg=chip-text ellipsis=true center=true rect=138,370,12,24
-        fieldB w=56 h=28 bg=sunken control=field onRightClick=true onChange=true rect=166,368,56,28
-        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Larger shrink=true lighten=true onClick=true rect=228,370,32,24
-          textB text="+" grow=1 fg=chip-text ellipsis=true center=true rect=238,370,12,24
-      flow w=32 h=24 alignItems=2 rect=268,370,32,24
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,404,300,106
-    flow gap=8 alignItems=2 rect=0,412,300,56
-      flow grow=1 rect=0,412,300,56
-        flow h=28 gap=6 alignItems=2 rect=0,412,300,28
-          textB text="Interface scale" bold=true rect=0,418,100,16
-        paragraphB text="Scale of the whole interface in percent, on top of the display's own scale." rect=0,440,300,28
-    flow h=28 gap=8 rect=0,474,300,28
-      sliderB h=24 grow=1 rect=0,476,252,24
-      textB text="100%" w=40 fg=muted rect=260,474,40,28
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,510,300,58
-    flow gap=8 alignItems=2 rect=0,518,300,42
-      flow grow=1 rect=0,518,109,42
-        flow h=28 gap=6 alignItems=2 rect=0,518,109,28
-          textB text="Corners" bold=true rect=0,524,54,16
-        paragraphB text="How round controls are." rect=0,546,109,28
-      flow h=28 gap=6 rect=117,525,183,28
-        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=117,525,65,28
-          textB text="Square" grow=1 fg=chip-text ellipsis=true center=true rect=127,525,45,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=188,525,45,28
-          textB text="Soft" grow=1 fg=accent-text ellipsis=true center=true rect=198,525,25,28
-        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=239,525,61,28
-          textB text="Round" grow=1 fg=chip-text ellipsis=true center=true rect=249,525,41,28
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,568,300,58
-    flow gap=8 alignItems=2 rect=0,576,300,42
-      flow grow=1 rect=0,576,260,42
-        flow h=28 gap=6 alignItems=2 rect=0,576,260,28
-          textB text="Flat colors" bold=true rect=0,582,71,16
-        paragraphB text="Turn every gradient into a flat fill." rect=0,604,260,14
-      switchB onChange=true rect=268,588,32,18
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,626,300,58
-    flow gap=8 alignItems=2 rect=0,634,300,42
-      flow grow=1 rect=0,634,171,42
-        flow h=28 gap=6 alignItems=2 rect=0,634,171,28
-          textB text="Contrast" bold=true rect=0,640,58,16
-        paragraphB text="High strengthens the selection, find and accent colors." rect=0,662,171,28
-      flow h=28 gap=6 rect=179,641,121,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=179,641,66,28
-          textB text="Normal" grow=1 fg=accent-text ellipsis=true center=true rect=189,641,46,28
-        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=251,641,49,28
-          textB text="High" grow=1 fg=chip-text ellipsis=true center=true rect=261,641,29,28
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,684,300,72
-    flow gap=8 alignItems=2 rect=0,692,300,56
-      flow grow=1 rect=0,692,118,56
-        flow h=28 gap=6 alignItems=2 rect=0,692,118,28
-          textB text="Request and response" bold=true rect=0,698,150,16
-        paragraphB text="Place the request and response panes stacked or side by side." rect=0,720,118,56
-      flow h=28 gap=6 rect=126,706,174,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=126,706,71,28
-          textB text="Stacked" grow=1 fg=accent-text ellipsis=true center=true rect=136,706,51,28
-        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=203,706,97,28
-          textB text="Side by side" grow=1 fg=chip-text ellipsis=true center=true rect=213,706,77,28
-  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,756,300,58
-    flow gap=8 alignItems=2 rect=0,764,300,42
-      flow grow=1 rect=0,764,99,42
-        flow h=28 gap=6 alignItems=2 rect=0,764,99,28
-          textB text="Response view" bold=true rect=0,770,101,16
-        paragraphB text="How a response body is shown when it arrives." rect=0,792,99,42
-      flow h=28 gap=6 rect=107,771,193,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=107,771,76,28
-          textB text="Compact" grow=1 fg=accent-text ellipsis=true center=true rect=117,771,56,28
-        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=189,771,57,28
-          textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=199,771,37,28
-        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=252,771,48,28
-          textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=262,771,28,28
+      flow h=28 gap=6 alignItems=2 rect=168,241,132,28
+        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Smaller shrink=true lighten=true onClick=true rect=168,243,32,24
+          textB text="-" grow=1 fg=chip-text ellipsis=true center=true rect=178,243,12,24
+        fieldB w=56 h=28 bg=sunken control=field onRightClick=true onChange=true rect=206,241,56,28
+        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Larger shrink=true lighten=true onClick=true rect=268,243,32,24
+          textB text="+" grow=1 fg=chip-text ellipsis=true center=true rect=278,243,12,24
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,298,300,120
+    flow gap=8 alignItems=2 rect=0,306,300,70
+      flow grow=1 rect=0,306,300,70
+        flow h=28 gap=6 alignItems=2 rect=0,306,300,28
+          textB text="Code font" bold=true rect=0,312,65,16
+        paragraphB text="Family name of an installed font for bodies and the code views; empty is the built-in font. Size in pixels, 8 to 32." rect=0,334,300,42
+    flow gap=8 alignItems=2 rect=0,382,300,28
+      flow minW=120 grow=1 rect=0,382,120,28
+        flow h=28 padL=8 padR=8 gap=6 bg=sunken control=field tip=Pick an installed font alignItems=2 onClick=true rect=0,382,120,28
+          textB text="Built-in" grow=1 fg=muted rect=8,388,86,16
+          iconB w=12 icon=chevron-down rect=100,392,12,8
+      flow h=28 gap=6 alignItems=2 rect=128,382,132,28
+        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Smaller shrink=true lighten=true onClick=true rect=128,384,32,24
+          textB text="-" grow=1 fg=chip-text ellipsis=true center=true rect=138,384,12,24
+        fieldB w=56 h=28 bg=sunken control=field onRightClick=true onChange=true rect=166,382,56,28
+        flow h=24 padL=10 padR=10 minW=32 bg=sunken control=button tip=Larger shrink=true lighten=true onClick=true rect=228,384,32,24
+          textB text="+" grow=1 fg=chip-text ellipsis=true center=true rect=238,384,12,24
+      flow w=32 h=24 alignItems=2 rect=268,384,32,24
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,418,300,106
+    flow gap=8 alignItems=2 rect=0,426,300,56
+      flow grow=1 rect=0,426,300,56
+        flow h=28 gap=6 alignItems=2 rect=0,426,300,28
+          textB text="Interface scale" bold=true rect=0,432,100,16
+        paragraphB text="Scale of the whole interface in percent, on top of the display's own scale." rect=0,454,300,28
+    flow h=28 gap=8 rect=0,488,300,28
+      sliderB h=24 grow=1 rect=0,490,252,24
+      textB text="100%" w=40 fg=muted rect=260,488,40,28
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,524,300,72
+    flow gap=8 alignItems=2 rect=0,532,300,56
+      flow grow=1 rect=0,532,109,56
+        flow h=28 gap=6 alignItems=2 rect=0,532,109,28
+          textB text="Corners" bold=true rect=0,538,54,16
+        paragraphB text="How round controls are." rect=0,560,109,28
+      flow h=28 gap=6 rect=117,546,183,28
+        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=117,546,65,28
+          textB text="Square" grow=1 fg=chip-text ellipsis=true center=true rect=127,546,45,28
+        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=188,546,45,28
+          textB text="Soft" grow=1 fg=accent-text ellipsis=true center=true rect=198,546,25,28
+        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=239,546,61,28
+          textB text="Round" grow=1 fg=chip-text ellipsis=true center=true rect=249,546,41,28
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,596,300,58
+    flow gap=8 alignItems=2 rect=0,604,300,42
+      flow grow=1 rect=0,604,260,42
+        flow h=28 gap=6 alignItems=2 rect=0,604,260,28
+          textB text="Flat colors" bold=true rect=0,610,71,16
+        paragraphB text="Turn every gradient into a flat fill." rect=0,632,260,14
+      switchB onChange=true rect=268,616,32,18
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,654,300,72
+    flow gap=8 alignItems=2 rect=0,662,300,56
+      flow grow=1 rect=0,662,171,56
+        flow h=28 gap=6 alignItems=2 rect=0,662,171,28
+          textB text="Contrast" bold=true rect=0,668,58,16
+        paragraphB text="High strengthens the selection, find and accent colors." rect=0,690,171,28
+      flow h=28 gap=6 rect=179,676,121,28
+        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=179,676,66,28
+          textB text="Normal" grow=1 fg=accent-text ellipsis=true center=true rect=189,676,46,28
+        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=251,676,49,28
+          textB text="High" grow=1 fg=chip-text ellipsis=true center=true rect=261,676,29,28
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,726,300,100
+    flow gap=8 alignItems=2 rect=0,734,300,84
+      flow grow=1 rect=0,734,118,84
+        flow h=28 gap=6 alignItems=2 rect=0,734,118,28
+          textB text="Request and response" bold=true rect=0,740,150,16
+        paragraphB text="Place the request and response panes stacked or side by side." rect=0,762,118,56
+      flow h=28 gap=6 rect=126,762,174,28
+        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=126,762,71,28
+          textB text="Stacked" grow=1 fg=accent-text ellipsis=true center=true rect=136,762,51,28
+        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=203,762,97,28
+          textB text="Side by side" grow=1 fg=chip-text ellipsis=true center=true rect=213,762,77,28
+  flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,826,300,86
+    flow gap=8 alignItems=2 rect=0,834,300,70
+      flow grow=1 rect=0,834,99,70
+        flow h=28 gap=6 alignItems=2 rect=0,834,99,28
+          textB text="Response view" bold=true rect=0,840,101,16
+        paragraphB text="How a response body is shown when it arrives." rect=0,862,99,42
+      flow h=28 gap=6 rect=107,855,193,28
+        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=107,855,76,28
+          textB text="Compact" grow=1 fg=accent-text ellipsis=true center=true rect=117,855,56,28
+        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=189,855,57,28
+          textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=199,855,37,28
+        flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=252,855,48,28
+          textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=262,855,28,28

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // fakeKeyRepeat is a desktop with a fixed key repeat setting.
@@ -14,7 +14,7 @@ type fakeKeyRepeat struct{ delay, interval time.Duration }
 func (fake fakeKeyRepeat) Timing() (time.Duration, time.Duration) { return fake.delay, fake.interval }
 
 func TestTheWindowRepeatsKeysAtTheDesktopsSpeed(t *testing.T) {
-	want := core.KeyRepeat{Delay: 600 * time.Millisecond, Interval: 25 * time.Millisecond}
+	want := core.Repeat{Delay: 600 * time.Millisecond, Interval: 25 * time.Millisecond}
 	app, err := NewApp(Options{
 		SettingsPath: filepath.Join(t.TempDir(), "settings.json"),
 		KeyRepeat:    fakeKeyRepeat{want.Delay, want.Interval},

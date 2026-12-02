@@ -2,6 +2,7 @@ package response
 
 import (
 	"context"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"slices"
 	"testing"
 	"time"
@@ -11,9 +12,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // toastCall is one message the component showed.
@@ -121,7 +122,7 @@ type world struct {
 func newWorld(t *testing.T) *world {
 	t.Helper()
 	prefs := settings.Default()
-	ctx, err := core.NewCtx(theme.ThemeWith(prefs))
+	ctx, err := core.NewCtx(theme.ThemeWith(prefs), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

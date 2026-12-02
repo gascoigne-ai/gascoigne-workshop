@@ -2,7 +2,7 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sidebar/logic"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // treeDragging reports whether a tree row is held and over another row.

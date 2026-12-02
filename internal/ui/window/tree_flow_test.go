@@ -4,9 +4,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"reflect"
 	"testing"
 )
@@ -49,7 +50,7 @@ func TestTreeScrollsWhenItDoesNotFit(t *testing.T) {
 	}
 	a.Step(core.Input{})
 	rowsN := len(collection.Rows(&a.col().Folder, a.side.Tree().Expanded()))
-	if rowsN*core.RowH <= a.h-headerH-sizes.StatusH {
+	if rowsN*uitest.Sizes.Row <= a.h-headerH-sizes.StatusH {
 		t.Fatalf("test setup: %d rows fit, nothing to scroll", rowsN)
 	}
 
@@ -61,7 +62,7 @@ func TestTreeScrollsWhenItDoesNotFit(t *testing.T) {
 	// scroll to the end, then click the last row: it must open that request
 	a.Step(core.Input{X: 100, Y: 100, Wheel: -50})
 	last := collection.Rows(&a.col().Folder, a.side.Tree().Expanded())[rowsN-1]
-	click(a, 100, a.h-sizes.StatusH-core.RowH/2)
+	click(a, 100, a.h-sizes.StatusH-uitest.Sizes.Row/2)
 	if a.cur().Req != last.Req {
 		t.Fatalf("clicking the bottom row opened %q, want %q", a.cur().Req.Name, last.Name)
 	}
@@ -200,7 +201,7 @@ func TestPlusCreatesTheRequestInTheSelectedFolder(t *testing.T) {
 	a := testApp(t)
 	user := a.col().Folders[0]
 	click(a, 100, treeRowY(rowUser)) // selects (and expands) the User folder
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if len(user.Requests) != 2 || a.cur().Req != user.Requests[1] {
 		t.Fatalf("User now has %v", requestNames(user))
 	}
@@ -307,27 +308,27 @@ func TestFilteredRowsStillOpenTheRightRequest(t *testing.T) {
 func TestTreeKeyboardNavigation(t *testing.T) {
 	a := testApp(t)
 	click(a, 100, treeRowY(rowInfo)) // focuses the tree and selects Repository Info
-	a.Step(combo(ebiten.KeyArrowDown, false, false, false))
+	a.Step(combo(render.KeyArrowDown, false, false, false))
 	if a.side.Tree().Selected() != request.Of(findReq(a, "Repository Tags")) {
 		t.Fatalf("Down selects the next row, selected %v", a.side.Tree().Selected())
 	}
-	a.Step(combo(ebiten.KeyArrowUp, false, false, false))
-	a.Step(combo(ebiten.KeyArrowUp, false, false, false))
+	a.Step(combo(render.KeyArrowUp, false, false, false))
+	a.Step(combo(render.KeyArrowUp, false, false, false))
 	if a.side.Tree().Selected() != request.Of(findReq(a, "Search Repos")) {
 		t.Fatal("Up moves back")
 	}
-	a.Step(combo(ebiten.KeyArrowDown, false, false, false))
-	a.Step(combo(ebiten.KeyEnter, false, false, false))
+	a.Step(combo(render.KeyArrowDown, false, false, false))
+	a.Step(combo(render.KeyEnter, false, false, false))
 	if a.cur().Req.Name != "Repository Info" {
 		t.Fatalf("Enter opens the selected request, got %q", a.cur().Req.Name)
 	}
 
-	a.Step(combo(ebiten.KeyF2, false, false, false))
+	a.Step(combo(render.KeyF2, false, false, false))
 	if a.over.Dialog() == nil || a.over.Dialog().Input.Text != "Repository Info" {
 		t.Fatal("F2 renames the selection")
 	}
 	a.Step(core.Input{Escape: true})
-	a.Step(combo(ebiten.KeyDelete, false, false, false))
+	a.Step(combo(render.KeyDelete, false, false, false))
 	if a.over.Dialog() == nil {
 		t.Fatal("Delete asks before deleting the selection")
 	}
@@ -337,8 +338,8 @@ func TestTreeKeysDoNothingWhileTyping(t *testing.T) {
 	a := testApp(t)
 	click(a, 100, treeRowY(rowInfo))
 	click(a, 1100, urlBarY) // now the URL field has the keyboard
-	a.Step(combo(ebiten.KeyDelete, false, false, false))
-	a.Step(combo(ebiten.KeyF2, false, false, false))
+	a.Step(combo(render.KeyDelete, false, false, false))
+	a.Step(combo(render.KeyF2, false, false, false))
 	if a.over.Dialog() != nil {
 		t.Fatal("Delete and F2 belong to the text field, not the tree")
 	}
@@ -349,8 +350,8 @@ func TestTreeKeysDoNothingWhileTyping(t *testing.T) {
 func TestTreeArrowKeysDoNothingWithoutRows(t *testing.T) {
 	a := driverApp(t, startOptions{})
 	a.Driver().CloseAllCollections()
-	for _, k := range []ebiten.Key{ebiten.KeyArrowDown, ebiten.KeyArrowUp, ebiten.KeyEnter, ebiten.KeyF2, ebiten.KeyDelete} {
+	for _, k := range []render.Key{render.KeyArrowDown, render.KeyArrowUp, render.KeyEnter, render.KeyF2, render.KeyDelete} {
 		a.side.Tree().Focus()
-		a.side.Keys(core.Input{Keys: []ebiten.Key{k}}, false, a.sidebarWidth())
+		a.side.Keys(core.Input{Keys: []render.Key{k}}, false, a.sidebarWidth())
 	}
 }

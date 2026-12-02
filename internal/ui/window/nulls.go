@@ -3,8 +3,8 @@ package window
 import (
 	"context"
 	"errors"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/state"

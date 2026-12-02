@@ -1,13 +1,26 @@
 package welcome
 
 import (
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"strings"
 	"testing"
 
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
+
+// testCtx is a context with the default theme, for building the content.
+func testCtx(t *testing.T) *w.Ctx {
+	t.Helper()
+	ctx, err := w.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ctx
+}
 
 // fakeDialogs records what the component asks the window to show.
 type fakeDialogs struct {
@@ -52,7 +65,7 @@ func TestOpenShowsTheNotesInAWideDialog(t *testing.T) {
 	if dialogs.content == nil {
 		t.Fatal("the dialog has no content")
 	}
-	if dump := Dump(dialogs.content(nil)); !strings.Contains(dump, "Early access") {
+	if dump := Dump(dialogs.content(testCtx(t))); !strings.Contains(dump, "Early access") {
 		t.Fatalf("the content does not show the notes:\n%s", dump)
 	}
 }

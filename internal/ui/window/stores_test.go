@@ -1,6 +1,7 @@
 package window
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 // else: every adapter is left to the null ones.
 func withoutPorts(t *testing.T, ports Ports) *Component {
 	t.Helper()
+	ports.Device = ebitenrender.NewDevice()
 	window, err := New(Stores{Tabs: tabs.NewSet(), Sends: sends.New(), Bus: bus.New(), Ports: ports})
 	if err != nil {
 		t.Fatal(err)

@@ -3,18 +3,20 @@ package shortcutpage
 import (
 	"flag"
 	"fmt"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Window sizes the page is pinned at: wider than the settings dialog gives
@@ -29,7 +31,7 @@ var update = flag.Bool("update", false, "rewrite testdata/*.dump")
 
 func newCtx(t *testing.T) *w.Ctx {
 	t.Helper()
-	ctx, err := w.NewCtx(w.Theme{Colors: map[w.Token]color.RGBA{w.Text: w.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13})
+	ctx, err := w.NewCtx(w.Theme{Colors: map[w.Token]color.RGBA{w.Text: w.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13}, ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,8 +42,8 @@ func newCtx(t *testing.T) *w.Ctx {
 func newHost() *fakeHost { return &fakeHost{current: settings.Default()} }
 
 // press is the frame input of a key combination with Ctrl or without.
-func press(key ebiten.Key, ctrl bool) w.Input {
-	return w.Input{Keys: []ebiten.Key{key}, Ctrl: ctrl}
+func press(key render.Key, ctrl bool) w.Input {
+	return w.Input{Keys: []render.Key{key}, Ctrl: ctrl}
 }
 
 // recordOn records the key combination input for action id, as a click on
@@ -64,15 +66,15 @@ func TestTheShortcutPageLaysOutAsPinned(t *testing.T) {
 		{"default-wide", wideW, wideH, nil},
 		{"default-narrow", narrowW, narrowH, nil},
 		{"recording-wide", wideW, wideH, func(page *Page, _ *fakeHost) { page.Start("send") }},
-		{"conflict-wide", wideW, wideH, recordOn("close-tab", press(ebiten.KeyEnter, true))},
-		{"conflict-narrow", narrowW, narrowH, recordOn("close-tab", press(ebiten.KeyEnter, true))},
-		{"refused-wide", wideW, wideH, recordOn("send", press(ebiten.KeyC, true))},
-		{"plain-key-wide", wideW, wideH, recordOn("close-tab", press(ebiten.KeyJ, false))},
+		{"conflict-wide", wideW, wideH, recordOn("close-tab", press(render.KeyEnter, true))},
+		{"conflict-narrow", narrowW, narrowH, recordOn("close-tab", press(render.KeyEnter, true))},
+		{"refused-wide", wideW, wideH, recordOn("send", press(render.KeyC, true))},
+		{"plain-key-wide", wideW, wideH, recordOn("close-tab", press(render.KeyJ, false))},
 		{"unbound-narrow", narrowW, narrowH, func(page *Page, host *fakeHost) { page.Start("send"); page.Clear(host, "send") }},
 		{"selected-narrow", narrowW, narrowH, func(page *Page, host *fakeHost) {
 			host.current.Shortcuts = map[string]string{"send": "Ctrl+Shift+Tab"}
 			page.Start("send")
-			page.RecordKey(host, w.Input{Keys: []ebiten.Key{ebiten.KeyTab}, Ctrl: true, Shift: true})
+			page.RecordKey(host, w.Input{Keys: []render.Key{render.KeyTab}, Ctrl: true, Shift: true})
 		}},
 		{"no-match-wide", wideW, wideH, func(page *Page, _ *fakeHost) { page.search.Text = "zzzz" }},
 	}
@@ -193,7 +195,7 @@ func TestClickingARowSelectsItAndRecordsItsKey(t *testing.T) {
 	if found := findAll(driver.view(), `text="Press keys..."`); len(found) != 1 {
 		t.Fatalf("the recording row does not ask for keys:\n%s", Dump(driver.view()))
 	}
-	driver.page.RecordKey(driver.host, press(ebiten.KeyK, true))
+	driver.page.RecordKey(driver.host, press(render.KeyK, true))
 	if got := KeyText(driver.host, "send"); got != "Ctrl+K" {
 		t.Fatalf("send is %q, want Ctrl+K", got)
 	}
@@ -334,7 +336,7 @@ func TestUnbindInTheDetailUnbindsOnlyItsAction(t *testing.T) {
 func TestBackspaceWhileRecordingUnbindsTheAction(t *testing.T) {
 	driver := newDriver(t)
 	driver.page.Start("send")
-	driver.page.RecordKey(driver.host, press(ebiten.KeyBackspace, false))
+	driver.page.RecordKey(driver.host, press(render.KeyBackspace, false))
 	if got := KeyText(driver.host, "send"); got != "Unbound" {
 		t.Fatalf("send is %q, want Unbound", got)
 	}
@@ -376,7 +378,7 @@ func TestAnUnparsableOverrideShowsNoResetAndSourceDefault(t *testing.T) {
 // Replace on a conflict gives the row the key and unbinds the other action.
 func TestReplaceOnAConflictRowTakesTheKey(t *testing.T) {
 	driver := newDriver(t)
-	recordOn("close-tab", press(ebiten.KeyEnter, true))(&driver.page, driver.host)
+	recordOn("close-tab", press(render.KeyEnter, true))(&driver.page, driver.host)
 	driver.clickOn(0, `text="Replace"`)
 	if KeyText(driver.host, "close-tab") != "Ctrl+Enter" || KeyText(driver.host, "send") != "Unbound" {
 		t.Fatalf("close-tab %q, send %q", KeyText(driver.host, "close-tab"), KeyText(driver.host, "send"))
@@ -391,9 +393,9 @@ func TestTheDetailShowsOneNoteAtATime(t *testing.T) {
 		input w.Input
 		want  string
 	}{
-		{"conflict", press(ebiten.KeyEnter, true), "Used by Send request"},
-		{"refusal", press(ebiten.KeyC, true), "belongs to text editing"},
-		{"warning", press(ebiten.KeyJ, false), "Plain key"},
+		{"conflict", press(render.KeyEnter, true), "Used by Send request"},
+		{"refusal", press(render.KeyC, true), "belongs to text editing"},
+		{"warning", press(render.KeyJ, false), "Plain key"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -422,7 +424,7 @@ func TestTheDetailShowsOneNoteAtATime(t *testing.T) {
 func TestNavigateMovesTheSelectionAndEnterStartsRecording(t *testing.T) {
 	var page Page
 	host := newHost()
-	down, up, enter := press(ebiten.KeyArrowDown, false), press(ebiten.KeyArrowUp, false), w.Input{Enter: true}
+	down, up, enter := press(render.KeyArrowDown, false), press(render.KeyArrowUp, false), w.Input{Enter: true}
 	steps := []struct {
 		input    w.Input
 		selected string
@@ -463,7 +465,7 @@ func TestNavigateSkipsFilteredOutRows(t *testing.T) {
 	page.search = NewTextField("send")
 	page.Start("close-tab") // selected, but filtered out
 	page.recording = ""
-	page.Navigate(press(ebiten.KeyArrowDown, false), newHost())
+	page.Navigate(press(render.KeyArrowDown, false), newHost())
 	if page.Selected() != "send" {
 		t.Fatalf("selected %q, want the first visible row", page.Selected())
 	}
@@ -525,7 +527,7 @@ func TestDraggingADividerKeepsTheMinimumColumnWidth(t *testing.T) {
 	driver.step(func(*El) w.Input { return w.Input{X: boundary + 4000, Y: header.Rect().Y + 5, Held: true} })
 	source := driver.view()
 	last := findAll(source, "control=table")[0].Children()[0].Children()[0].Children()
-	if got := last[len(last)-1].Rect().W; got < MinColumnPx {
-		t.Fatalf("the Source column is %dpx wide, want at least %d", got, MinColumnPx)
+	if got := last[len(last)-1].Rect().W; got < uitest.Sizes.MinColumnW {
+		t.Fatalf("the Source column is %dpx wide, want at least %d", got, uitest.Sizes.MinColumnW)
 	}
 }

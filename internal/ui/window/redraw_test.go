@@ -2,14 +2,14 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"testing"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
 // settle runs idle frames and clears the dirty flag, as drawing does.
@@ -67,7 +67,7 @@ func TestInputMakesTheNextFrameDirtyOnlyWhenItChangesSomething(t *testing.T) {
 		"the wheel":       {X: 50, Y: 60, Wheel: -1},
 		"a right click":   {X: 50, Y: 60, RightClick: true},
 		"typed text":      {X: 50, Y: 60, Typed: []rune("a")},
-		"a key":           {X: 50, Y: 60, Keys: []ebiten.Key{ebiten.KeyF3}},
+		"a key":           {X: 50, Y: 60, Keys: []render.Key{render.KeyF3}},
 		"an edit key":     {X: 50, Y: 60, Edits: []core.Edit{core.EditLeft}},
 		"Escape":          {X: 50, Y: 60, Escape: true},
 		"a clipboard key": {X: 50, Y: 60, Paste: true},
@@ -199,7 +199,7 @@ func TestUpdateRateDropsAfterIdleAndReturnsWithActivity(t *testing.T) {
 
 func TestDrawingClearsTheDirtyFlagAndAnIdleDrawDoesNothing(t *testing.T) {
 	a := testApp(t)
-	img := ebiten.NewImage(winW, winH)
+	img := newScreen(winW, winH)
 	a.dirty = true
 	a.Draw(img)
 	if a.dirty {

@@ -11,9 +11,10 @@ package toasts
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // kinds is how each severity looks as a toast; the toolkit does not know
@@ -38,7 +39,7 @@ func New(deps Deps) *Component { return &Component{deps: deps} }
 // a draw only when the stack changed.
 func (c *Component) Show(text string, level severity.Level) {
 	c.deps.Window.Stale()
-	if c.stack.Show(text, kinds[level], c.deps.Clock.Now()) {
+	if c.stack.Show(text, kinds[level], c.deps.Clock.Now(), core.Feel{}) {
 		c.deps.Window.Redraw()
 	}
 }

@@ -3,9 +3,9 @@
 package sizes
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // StatusH is the height of the status bar. It lives here, not in the
@@ -95,7 +95,7 @@ var fixedSizes = map[string]any{
 	"sendMsgMinW": SendMsgMinW, "tabStripeW": TabStripeW, "tabLabelInset": TabLabelInset,
 	"tabCloseW": TabCloseW, "newTabW": NewTabW, "titleMinW": TitleMinW, "envMinW": EnvMinW, "envMaxW": EnvMaxW,
 	"treeStripeW": TreeStripeW, "treeStripeH": TreeStripeH, "treeTriangleW": TreeTriangleW,
-	"detailGap": DetailGap, "dialogButtonMinW": core.DialogButtonMinW,
+	"detailGap": DetailGap,
 }
 
 // Sizes the sidebar shares with the window and the tabs.

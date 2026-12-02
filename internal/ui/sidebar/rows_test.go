@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // treeRows are the elements of the tree's scroll box that are rows of the tree.

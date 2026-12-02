@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 func TestTableCellsColorVariablesLikeTheURLField(t *testing.T) {

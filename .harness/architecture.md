@@ -50,7 +50,7 @@ feature directory under `internal/feature/` (root, controllers, `adapter/`; its 
 | `internal/feature/workspace/FEATURE.md` | `internal/feature/workspace` | tabs, remembered state, bus, file browser, autosave, overlays, app icon, user's files |
 | `internal/ui/format` (see `internal/CLAUDE.md`) | `internal/ui/format` | display formatting (merged from two older leaf packages); documented in its package doc and in the module files that use it |
 | `architecture/app.md` | `internal/app`, `internal/ui/window` | the game loop and composition root (`App`), the window composite, its handlers and keys |
-| `architecture/toolkit.md` | `uitoolkit` | core, view, widgets, markup API and drawing |
+| `architecture/toolkit.md` | `uitoolkit` (external) | pointer to the toolkit module and how the app uses it |
 | `architecture/persistence.md` | shared | formats and versions of every persisted file |
 | `architecture/limits.md` | shared | limits, fuzzing, known gaps |
 

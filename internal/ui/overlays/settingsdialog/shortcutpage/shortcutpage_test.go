@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/engine"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 type fakeHost struct {
@@ -31,8 +31,8 @@ func (host *fakeHost) Settings() settings.Settings        { return host.current 
 func (host *fakeHost) Edit(edit func(*settings.Settings)) { edit(&host.current) }
 func (host *fakeHost) Keymap() keymap.Keymap {
 	commands := []keymap.Command{
-		{ID: "close-tab", Name: "Close tab", Default: keymap.Chord{Key: int(ebiten.KeyW), Ctrl: true}},
-		{ID: "send", Name: "Send request", Default: keymap.Chord{Key: int(ebiten.KeyEnter), Ctrl: true}},
+		{ID: "close-tab", Name: "Close tab", Default: keymap.Chord{Key: int(render.KeyW), Ctrl: true}},
+		{ID: "send", Name: "Send request", Default: keymap.Chord{Key: int(render.KeyEnter), Ctrl: true}},
 	}
 	return keymap.Resolve(host.current.Shortcuts, commands, ParseChord)
 }

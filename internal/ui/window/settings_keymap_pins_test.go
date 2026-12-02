@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // wantActionIDs is the order the Shortcuts page lists the actions in.
@@ -40,7 +40,7 @@ func TestShortcutsPageListsTheActionsInDisplayOrder(t *testing.T) {
 func TestEveryActionOnAChordRuns(t *testing.T) {
 	a := testApp(t)
 	a.settings.Shortcuts = map[string]string{"settings": "Ctrl+F"}
-	a.Step(combo(ebiten.KeyF, true, false, false))
+	a.Step(combo(render.KeyF, true, false, false))
 	if !a.over.Settings.Open() {
 		t.Fatal("the settings dialog did not open on its rebound chord")
 	}
@@ -54,7 +54,7 @@ func TestShortcutsAreOffWhileAnOverlayIsOpen(t *testing.T) {
 	a.confirm("Delete request?", "This cannot be undone.", "Delete", func() {})
 	a.Step(core.Input{})
 	tabs := len(a.tabs.Tabs())
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if len(a.tabs.Tabs()) != tabs {
 		t.Fatal("Ctrl+T must not open a tab behind a dialog")
 	}
@@ -67,7 +67,7 @@ func TestAnUndoClaimInTextStillRunsAUserBindingOnIt(t *testing.T) {
 	a.settings.Shortcuts = map[string]string{"new-request": "Ctrl+Z"}
 	tabs := len(a.tabs.Tabs())
 	a.editor.URLBar.Field(a.cur().Tab).Focused = true
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyZ}, Ctrl: true, Undo: true})
+	a.Step(core.Input{Keys: []render.Key{render.KeyZ}, Ctrl: true, Undo: true})
 	if len(a.tabs.Tabs()) != tabs+1 {
 		t.Fatalf("tabs %d, want %d: the binding on Ctrl+Z must run", len(a.tabs.Tabs()), tabs+1)
 	}
@@ -81,7 +81,7 @@ func TestTableUndoRunsAfterAUserBindingOnCtrlZ(t *testing.T) {
 	if len(req.Params) != 2 {
 		t.Fatal("test setup")
 	}
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyZ}, Ctrl: true, Undo: true})
+	a.Step(core.Input{Keys: []render.Key{render.KeyZ}, Ctrl: true, Undo: true})
 	if !a.over.Settings.Open() || len(req.Params) != 3 {
 		t.Fatalf("menu %v params %d: both the binding and the table undo must run", a.over.Settings.Open(), len(req.Params))
 	}

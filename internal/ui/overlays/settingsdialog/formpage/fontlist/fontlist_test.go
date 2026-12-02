@@ -14,8 +14,8 @@ import (
 	"golang.org/x/image/font/gofont/gomonobold"
 	"golang.org/x/image/font/gofont/goregular"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // testFamilies are real font files (the Go fonts) written to a folder and

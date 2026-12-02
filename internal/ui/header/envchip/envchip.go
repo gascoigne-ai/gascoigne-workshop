@@ -6,7 +6,7 @@ package envchip
 
 import (
 	envs "github.com/gascoigne-ai/gascoigne-workshop/internal/feature/environments"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // noEnvironment is the label of the chip with no environment active.

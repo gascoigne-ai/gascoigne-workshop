@@ -8,23 +8,22 @@ package destpicker
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/transfer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // The size of the dialog and what its footer is made of.
 const (
 	dialogW    = 440
 	dialogMaxH = 480
-	margin     = w.DialogMargin
 	stripeW    = 3
 	stripeH    = 14
 )
 
 // footH is the height of the footer: its buttons and the padding around them.
-func footH(sizes w.Sizes) int { return sizes.Row + 2*w.Gutter }
+func footH(sizes w.Sizes) int { return sizes.Row + 2*sizes.Gutter }
 
 // Host is what the dialog needs from the application that shows it.
 type Host interface {
@@ -159,7 +158,7 @@ type rowItem struct {
 func (picker *Picker) View(ctx *w.Ctx, host Host) Node {
 	sizes := ctx.Sizes
 	_, windowH := host.Size()
-	height := min(dialogMaxH, windowH-2*margin)
+	height := min(dialogMaxH, windowH-2*sizes.DialogMargin)
 	listH := height - sizes.DialogTitle - footH(sizes)
 	first, last := shownRows(picker.scroll.Y, listH, sizes.Row, len(picker.entries))
 	rows := make([]Node, 0, last-first)
@@ -181,7 +180,7 @@ func (picker *Picker) View(ctx *w.Ctx, host Host) Node {
 		"canPick":    picker.selected >= 0,
 		"primary":    picker.mode.primary,
 		"pick":       func() { picker.choose(host) },
-		"buttonMinW": w.DialogButtonMinW,
+		"buttonMinW": sizes.DialogButtonMinW,
 	}, ctx.SizesScope())
 }
 
@@ -189,7 +188,7 @@ func (picker *Picker) row(ctx *w.Ctx, index int, host Host) Node {
 	entry := picker.entries[index]
 	item := rowItem{
 		Name:     entry.Name,
-		Indent:   w.Gutter * (1 + entry.Depth),
+		Indent:   ctx.Sizes.Gutter * (1 + entry.Depth),
 		Root:     entry.Depth == 0,
 		Stripe:   entry.Stripe,
 		Reason:   entry.Reason,

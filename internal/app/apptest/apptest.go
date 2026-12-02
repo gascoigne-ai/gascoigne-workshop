@@ -24,14 +24,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/app"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // The test window in logical pixels.
@@ -177,8 +177,8 @@ func Drag(a *app.App, fromX, toX, posY int) {
 func Type(a *app.App, text string) { a.Step(core.Input{Typed: []rune(text)}) }
 
 // Combo is a key press with the modifiers held.
-func Combo(key ebiten.Key, ctrl, shift, alt bool) core.Input {
-	return core.Input{Keys: []ebiten.Key{key}, Ctrl: ctrl, Shift: shift, Alt: alt}
+func Combo(key render.Key, ctrl, shift, alt bool) core.Input {
+	return core.Input{Keys: []render.Key{key}, Ctrl: ctrl, Shift: shift, Alt: alt}
 }
 
 // Until steps the app until cond holds.

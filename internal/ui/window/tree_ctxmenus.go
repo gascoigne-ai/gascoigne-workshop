@@ -3,7 +3,7 @@ package window
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Right-click menus for tabs, table rows and text widgets; the response's is in ui/response.

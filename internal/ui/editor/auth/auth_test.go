@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -14,7 +15,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // dialog is a question the pane put to the user.
@@ -79,7 +80,7 @@ type world struct {
 // newWorld is a pane over one open request.
 func newWorld(t *testing.T, req *request.Request) *world {
 	t.Helper()
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

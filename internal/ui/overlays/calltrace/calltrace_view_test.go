@@ -2,14 +2,15 @@ package calltrace
 
 import (
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // sizedHost is a window of any size.
@@ -26,7 +27,7 @@ var (
 
 func newCtx(t *testing.T) *core.Ctx {
 	t.Helper()
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

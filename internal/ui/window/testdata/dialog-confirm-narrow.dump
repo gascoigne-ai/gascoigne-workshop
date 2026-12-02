@@ -1,14 +1,15 @@
 stack rect=0,0,480,360
   flow bg=shadow rect=0,0,480,360
-  flow w=380 floatMode=2 bg=bg control=menu float=true modal=true focusScope=true shadow=true onDismiss=true moved=true rect=50,111,380,138
+  flow w=380 floatMode=2 mL=40 mT=40 mR=40 mB=40 maxH=560 bg=bg control=menu float=true modal=true focusScope=true shadow=true onDismiss=true clip=true moved=true rect=50,111,380,138
     flow h=44 padL=16 padR=16 gap=8 bg=hero borderB=border control=hero roundCtl=menu roundCorners=3 alignItems=2 onDismiss=true dragHandle=true rect=50,111,380,44
       textB text="Delete Search Repos?" fg=hero-text bold=true rect=66,125,148,16
       plain grow=1 rect=222,133,152,0
       flow w=32 h=24 control=row tip=Close (Esc) hoverBg=shadow onClick=true rect=382,121,32,24
         iconB grow=1 fg=hero-muted icon=cross rect=382,121,32,24
-    flow padL=16 padT=16 padR=16 padB=16 gap=12 rect=50,155,380,94
-      flow rect=66,171,348,22
-        textB text="This cannot be undone." h=22 fg=muted rect=66,171,348,22
+    flow padL=16 padT=16 padR=16 padB=16 gap=12 shrink=true rect=50,155,380,94
+      scrollB gap=12 grow=1 clip=true rect=66,171,348,22
+        flow rect=66,171,348,22
+          textB text="This cannot be undone." h=22 fg=muted rect=66,171,348,22
       flow h=28 gap=8 rect=66,205,348,28
         plain grow=1 rect=66,205,172,28
         flow padL=10 padR=10 minW=80 bg=sunken control=button lighten=true onClick=true rect=246,205,80,28

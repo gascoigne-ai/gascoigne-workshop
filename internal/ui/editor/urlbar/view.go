@@ -4,11 +4,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 var template = markup.Must("urlbar.vml", source)
@@ -35,10 +35,10 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	grpcMethod, grpcMethodColor := MethodLabel(tab.Req)
 	streaming := c.deps.GRPC.Streaming(tab)
 	return sizes.Build(ctx, template, markup.Scope{
-		"looseGap":         w.LooseGap,
+		"looseGap":         ctx.Sizes.LooseGap,
 		"urlH":             sizes.URLBarH,
-		"gutter":           w.Gutter,
-		"urlTextGap":       w.Gutter - w.NearGap,
+		"gutter":           ctx.Sizes.Gutter,
+		"urlTextGap":       ctx.Sizes.Gutter - ctx.Sizes.NearGap,
 		"urlTip":           c.deps.Styles.Tip(tab),
 		"protocol":         info.Label,
 		"divided":          httpMethod || rpcMethod,

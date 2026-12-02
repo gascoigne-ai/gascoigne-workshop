@@ -5,9 +5,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"reflect"
 	"strings"
 	"testing"
@@ -89,8 +89,8 @@ func TestClickingOutsideClosesTheMenuWithoutReachingWhatIsBelow(t *testing.T) {
 
 func TestMenuKeyboardNavigationSkipsSeparatorsAndDisabledRows(t *testing.T) {
 	a, r := openTestMenu(t)
-	down := func() { a.Step(combo(ebiten.KeyArrowDown, false, false, false)) }
-	up := func() { a.Step(combo(ebiten.KeyArrowUp, false, false, false)) }
+	down := func() { a.Step(combo(render.KeyArrowDown, false, false, false)) }
+	up := func() { a.Step(combo(render.KeyArrowUp, false, false, false)) }
 	if widget.PopupMenu(a.ctx).Hot != 0 {
 		t.Fatalf("the first enabled row starts highlighted, hot = %d", widget.PopupMenu(a.ctx).Hot)
 	}
@@ -106,7 +106,7 @@ func TestMenuKeyboardNavigationSkipsSeparatorsAndDisabledRows(t *testing.T) {
 	if widget.PopupMenu(a.ctx).Hot != 3 {
 		t.Fatalf("Up wraps backwards: hot = %d", widget.PopupMenu(a.ctx).Hot)
 	}
-	a.Step(combo(ebiten.KeyEnter, false, false, false))
+	a.Step(combo(render.KeyEnter, false, false, false))
 	if len(r.log) != 1 || r.log[0] != "Delete" || widget.PopupMenu(a.ctx) != nil {
 		t.Fatalf("Enter runs the highlighted row: ran %v", r.log)
 	}
@@ -136,7 +136,7 @@ func TestMenuNearTheWindowEdgeStaysOnScreen(t *testing.T) {
 
 func TestShortcutsAreIgnoredWhileAMenuIsOpen(t *testing.T) {
 	a, _ := openTestMenu(t)
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if len(a.tabs.Tabs()) != 1 {
 		t.Fatal("Ctrl+T must not open a tab behind a menu")
 	}
@@ -220,7 +220,7 @@ func TestDialogTrapsFocusAndBlocksShortcuts(t *testing.T) {
 	if !a.over.Dialog().Input.Focused || a.editor.URLBar.Field(a.cur().Tab).Focused {
 		t.Fatal("Tab must stay inside the dialog")
 	}
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if len(a.tabs.Tabs()) != 1 {
 		t.Fatal("global shortcuts are off while a dialog is open")
 	}
@@ -548,7 +548,7 @@ func TestDeleteButtonIsATrashCanWithATooltip(t *testing.T) {
 func TestTooltipKeepsFramesComingWhileItWaits(t *testing.T) {
 	a := testApp(t)
 	a.Step(core.Input{X: sendX, Y: urlBarY})
-	a.Draw(ebiten.NewImage(winW, winH))
+	a.Draw(newScreen(winW, winH))
 	if !a.tips.Waiting() {
 		t.Fatal("hovering a button with a tooltip must be waiting")
 	}

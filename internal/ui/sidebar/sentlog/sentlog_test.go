@@ -3,6 +3,7 @@ package sentlog
 import (
 	"fmt"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"strings"
 	"testing"
@@ -10,8 +11,8 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/history"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	core "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	core "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // fakeHost keeps what the log asks the application to do.
@@ -149,7 +150,7 @@ func TestRowTemplateMatchesTheGoView(t *testing.T) {
 	var log Log
 	host := &fakeHost{}
 	sent := history.Sent{Path: "Users/List", URL: "https://one.test", Protocol: "rest", Method: "GET", Status: 200, At: clock}
-	goView := Col(PadX(core.Gutter), PadY(4), HoverBg(core.Hover), Control("row"), OnClick(func() { log.Open(host, sent) }),
+	goView := Col(PadXOf(core.GutterOf), PadY(4), HoverBg(core.Hover), Control("row"), OnClick(func() { log.Open(host, sent) }),
 		Row(Gap(6), AlignItems(AlignBaseline),
 			host.Badge(sent.Protocol, sent.Method),
 			Text(sent.Path, Ellipsis(), Grow(1)),
@@ -157,7 +158,7 @@ func TestRowTemplateMatchesTheGoView(t *testing.T) {
 		),
 		Row(Text(sent.URL+"  "+sent.At.Format("15:04:05"), Small(), Muted(), Ellipsis(), Grow(1))),
 	)
-	ctx, err := core.NewCtx(core.Theme{Colors: map[core.Token]color.RGBA{core.Text: core.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13})
+	ctx, err := core.NewCtx(core.Theme{Colors: map[core.Token]color.RGBA{core.Text: core.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13}, ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

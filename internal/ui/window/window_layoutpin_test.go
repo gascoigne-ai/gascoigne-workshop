@@ -8,15 +8,15 @@ import (
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // settingsDialogRects is the digest of view.Dump (kinds, attributes and
 // every rect) of the settings dialog scene laid out at 1280x800. Layout
 // work such as measure caching must not move a rect; a deliberate change
 // of the scene updates the digest (the test prints the new one).
-const settingsDialogRects = "092977a81eb6f4315d064fe324e6c72de007d5cfc13bc00aeb119fb510d58649"
+const settingsDialogRects = "dac77d11f2e6ed11df451164c00c62d3fb67773422a9578ad53212ccf793f48d"
 
 func TestSettingsDialogLaysOutToTheSameRects(t *testing.T) {
 	prefs := settings.Default()

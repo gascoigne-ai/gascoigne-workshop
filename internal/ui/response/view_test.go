@@ -9,9 +9,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/viewer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // responseState is a named look of the response pane and how to give
@@ -96,7 +96,7 @@ func TestTheResponseWidgetsShowTheTabsState(t *testing.T) {
 	if picture == nil {
 		t.Fatal("the picture pane has no image")
 	}
-	if got, want := fmt.Sprintf("%+v", picture.Behavior()), fmt.Sprintf("img:%p", world.pane.state(world.tab).picture); !strings.Contains(got, want) {
+	if got, want := fmt.Sprintf("%+v", picture.Behavior()), fmt.Sprintf("img:%p", world.pane.state(world.tab).shown); !strings.Contains(got, want) {
 		t.Errorf("the image lacks %q: %s", want, got)
 	}
 }

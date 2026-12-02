@@ -3,7 +3,7 @@ package window
 import (
 	"bytes"
 	"errors"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"os"
 	"path/filepath"
 	"strings"

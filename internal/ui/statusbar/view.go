@@ -2,9 +2,9 @@ package statusbar
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
 )
 

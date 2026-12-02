@@ -7,11 +7,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 const (
@@ -97,7 +97,7 @@ func fieldText(field request.SchemaField) string {
 // skeleton of them. It asks for the message when the request changed.
 func (c *Component) SchemaView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	if !methodChosen(tab.Req) {
-		return c.deps.Slots.Message("Pick a method to see its request message")
+		return c.deps.Slots.Message(ctx, "Pick a method to see its request message")
 	}
 	c.loadSchema(tab)
 	state := c.state(tab).schema

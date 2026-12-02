@@ -2,15 +2,16 @@ package formpage
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	core "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	core "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Sizes the form is pinned at: about the width of the dialog's page, and a
@@ -75,7 +76,7 @@ func TestTheSettingsFormLaysOutAsPinned(t *testing.T) {
 				tc.prepare(t, &page, host)
 			}
 			root := page.View(testCtx(t), host, tc.category, tc.search)
-			ctx, err := core.NewCtx(testTheme())
+			ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -104,7 +105,7 @@ type formDriver struct {
 
 func newFormDriver(t *testing.T, category string) *formDriver {
 	t.Helper()
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

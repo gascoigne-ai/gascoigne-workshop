@@ -1,8 +1,8 @@
 package window
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"os"
 	"strings"
 	"testing"
@@ -12,8 +12,8 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/transfer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // release is a drag of node that ends on target with the pointer released,
@@ -345,7 +345,7 @@ func TestPickerKeysAreIgnoredWhileAPromptIsOpen(t *testing.T) {
 	alpha := entryNamed(t, a, "Alpha").Collection
 	a.openTransferPicker(request.Of(alpha.Requests[0]), transfer.Move)
 	a.prompt("Name", "x", "OK", func(string) {})
-	a.Step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	a.Step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
 	if a.over.Picker() == nil {
 		t.Fatal("Enter under a prompt reached the picker")
 	}

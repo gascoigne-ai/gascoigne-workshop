@@ -11,6 +11,7 @@ package window
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/cookiejar"
@@ -53,11 +54,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/statusbar"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/tabstrip"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 const version = "v0.1.0-alpha"
@@ -120,10 +121,13 @@ type Component struct {
 // and the start collection. A port the caller leaves out is replaced by a null
 // one, so no code below checks it.
 func New(stores Stores) (*Component, error) {
+	if stores.Ports.Device == nil {
+		return nil, errors.New("window: Ports.Device is required")
+	}
 	stores = withDefaults(stores)
 	start := stores.Start
 	st, loadErr, themeProblems := loadSettings(stores)
-	ctx, err := core.NewCtx(theme.ThemeWith(st))
+	ctx, err := core.NewCtx(theme.ThemeWith(st), stores.Ports.Device)
 	if err != nil {
 		return nil, err
 	}

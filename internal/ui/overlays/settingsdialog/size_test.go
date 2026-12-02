@@ -2,12 +2,13 @@ package settingsdialog
 
 import (
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 var dialogRect = regexp.MustCompile(`resizableB w=(\d+) h=(\d+)`)
@@ -15,7 +16,7 @@ var dialogRect = regexp.MustCompile(`resizableB w=(\d+) h=(\d+)`)
 // dialogSize is the size the laid out dialog has.
 func dialogSize(t *testing.T, dialog *SettingsDialog, host Host) (int, int) {
 	t.Helper()
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +86,7 @@ func TestResizingTheDialogByAnEdgeKeepsItOpenAndInsideTheWindow(t *testing.T) {
 		t.Run(p.name, func(t *testing.T) {
 			var d SettingsDialog
 			host := newHost(t)
-			ctx, err := core.NewCtx(testTheme())
+			ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 			if err != nil {
 				t.Fatal(err)
 			}

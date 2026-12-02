@@ -2,15 +2,16 @@ package settingsdialog
 
 import (
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
-	core "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	core "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Windows the dialog is pinned in: the default one, and one small enough
@@ -88,7 +89,7 @@ func TestTheSettingsDialogLaysOutAsPinned(t *testing.T) {
 				tc.prepare(t, &dialog, host)
 			}
 			host.path = "/config/settings.json" // the title row's tooltip shows it, so it is fixed after the case has written its files: a temp dir would change every run
-			ctx, err := core.NewCtx(testTheme())
+			ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -116,7 +117,7 @@ type frameDriver struct {
 
 func newFrameDriver(t *testing.T) *frameDriver {
 	t.Helper()
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

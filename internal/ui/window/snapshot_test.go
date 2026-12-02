@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 func TestChangesBase(t *testing.T) {
@@ -63,6 +63,7 @@ func TestPointerOnlyInputCoversEveryField(t *testing.T) {
 		{"Ctrl", core.Input{Ctrl: true}, false},
 		{"Alt", core.Input{Alt: true}, false},
 		{"Clicks", core.Input{Clicks: 2}, false},
+		{"TPS", core.Input{TPS: 60}, false},
 		{"Click", core.Input{Click: true}, true},
 		{"MiddleClick", core.Input{MiddleClick: true}, true},
 		{"RightClick", core.Input{RightClick: true}, true},
@@ -79,7 +80,7 @@ func TestPointerOnlyInputCoversEveryField(t *testing.T) {
 		{"Paste", core.Input{Paste: true}, true},
 		{"Undo", core.Input{Undo: true}, true},
 		{"Redo", core.Input{Redo: true}, true},
-		{"Keys", core.Input{Keys: []ebiten.Key{ebiten.KeyF3}}, true},
+		{"Keys", core.Input{Keys: []render.Key{render.KeyF3}}, true},
 	}
 	fields := reflect.TypeOf(core.Input{}).NumField()
 	if fields != len(tests) {

@@ -5,7 +5,7 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/filebrowser"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // Deps is what the composite asks of the application. The children's own

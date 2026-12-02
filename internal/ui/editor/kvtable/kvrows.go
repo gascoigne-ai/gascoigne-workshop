@@ -5,7 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // kvRows turns key/value rows into table rows of a name, a value and a

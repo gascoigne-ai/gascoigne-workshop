@@ -2,14 +2,14 @@ package mcp
 
 import (
 	"errors"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/mcpexplorer"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // The laid-out explorer is pinned as text (testdata/explorer-*.dump,
@@ -197,7 +197,7 @@ func TestExplorerListInsetsItsNoteAndRulesTheTabStrip(t *testing.T) {
 	if match == nil {
 		t.Fatalf("no note in:\n%s", dump)
 	}
-	if x, _ := strconv.Atoi(match[1]); x < core.Gutter {
-		t.Errorf("the note starts at x=%d, want at least the gutter %d", x, core.Gutter)
+	if x, _ := strconv.Atoi(match[1]); x < uitest.Sizes.Gutter {
+		t.Errorf("the note starts at x=%d, want at least the gutter %d", x, uitest.Sizes.Gutter)
 	}
 }

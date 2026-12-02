@@ -2,6 +2,7 @@ package window
 
 import (
 	"context"
+	"github.com/gascoigne-ai/uitoolkit/render"
 	"time"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections"
@@ -15,8 +16,8 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/bus"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/systeminfo"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/desktop/systeminfo"
 )
 
 // Stores is everything New builds the window from: the three stores the
@@ -37,6 +38,7 @@ type Stores struct {
 // null one (nulls.go) or, for the optional ones, kept nil and checked where
 // it is used; New says which.
 type Ports struct {
+	Device        render.Device                                 // the renderer that loads fonts and makes images and offscreens; required
 	Protocols     func(request.ProtocolConfig) request.Registry // builds the registry; nil has no protocols
 	GRPCMethods   request.GRPCMethods
 	GRPCSchema    request.GRPCSchema

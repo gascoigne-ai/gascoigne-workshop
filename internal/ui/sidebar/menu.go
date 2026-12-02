@@ -8,7 +8,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/transfer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sidebar/logic"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 var separator = MenuItem{Separator: true}

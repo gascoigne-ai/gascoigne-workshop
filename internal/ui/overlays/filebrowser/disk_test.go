@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
 	browsing "github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/filebrowser"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // treeFolders lists a fixed tree of folders, keyed by the folder they list.
@@ -56,8 +56,8 @@ func browserDir(t *testing.T, world *world) string {
 	return world.c.session.model.Dir
 }
 
-func pressEdit(world *world, edit core.Edit, keyDown ebiten.Key, alt bool) {
-	world.step(core.Input{Edits: []core.Edit{edit}, Keys: []ebiten.Key{keyDown}, Alt: alt})
+func pressEdit(world *world, edit core.Edit, keyDown render.Key, alt bool) {
+	world.step(core.Input{Edits: []core.Edit{edit}, Keys: []render.Key{keyDown}, Alt: alt})
 }
 
 // typePath puts path in the browser's field as if it was typed.
@@ -101,12 +101,12 @@ func TestTheBrowserIsDrivenByTheKeyboard(t *testing.T) {
 	var got string
 	world.c.Pick("Pick", filedialog.OpenFile, "", func(path string) { got = path })
 	world.step(core.Input{})
-	pressEdit(world, core.EditDown, ebiten.KeyArrowDown, false) // sub
-	world.step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	pressEdit(world, core.EditDown, render.KeyArrowDown, false) // sub
+	world.step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
 	if browserDir(t, world) != filepath.Join(dir, "sub") {
 		t.Fatalf("Down and Enter open the folder: %q", world.c.session.model.Dir)
 	}
-	pressEdit(world, core.EditBackspace, ebiten.KeyBackspace, false)
+	pressEdit(world, core.EditBackspace, render.KeyBackspace, false)
 	if browserDir(t, world) != dir {
 		t.Fatalf("Backspace with nothing typed goes up: %q", world.c.session.model.Dir)
 	}
@@ -116,7 +116,7 @@ func TestTheBrowserIsDrivenByTheKeyboard(t *testing.T) {
 	// A selected text is the field's to delete, even when it is the whole
 	// folder: Backspace must not also go up.
 	world.c.session.path.SelectAll()
-	pressEdit(world, core.EditBackspace, ebiten.KeyBackspace, false)
+	pressEdit(world, core.EditBackspace, render.KeyBackspace, false)
 	if browserDir(t, world) != dir || world.c.session.path.Text != "" {
 		t.Fatalf("Backspace over a selection deletes it: dir %q text %q", world.c.session.model.Dir, world.c.session.path.Text)
 	}
@@ -125,12 +125,12 @@ func TestTheBrowserIsDrivenByTheKeyboard(t *testing.T) {
 	if visible := world.c.session.model.Visible(); len(visible) != 1 || visible[0].Name != "notes.txt" {
 		t.Fatalf("typing filters the list: %+v", visible)
 	}
-	pressEdit(world, core.EditUp, ebiten.KeyArrowUp, true)
+	pressEdit(world, core.EditUp, render.KeyArrowUp, true)
 	if browserDir(t, world) != filepath.Dir(dir) {
 		t.Fatalf("Alt+Up goes up: %q", world.c.session.model.Dir)
 	}
 	typePath(world, filepath.Join(dir, "notes.txt"))
-	world.step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	world.step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
 	if world.c.Shown() || got != filepath.Join(dir, "notes.txt") {
 		t.Fatalf("Enter on a typed path chooses it: got %q, browser %v", got, world.c.Shown())
 	}

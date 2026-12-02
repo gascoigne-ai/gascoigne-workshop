@@ -3,7 +3,7 @@ package shortcutpage
 import (
 	"testing"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
 // A key binding typed into the settings file parses to a binding that

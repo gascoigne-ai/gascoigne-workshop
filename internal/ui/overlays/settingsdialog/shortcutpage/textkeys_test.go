@@ -3,7 +3,7 @@ package shortcutpage
 import (
 	"testing"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
 func TestEveryTextKeyIsRefused(t *testing.T) {

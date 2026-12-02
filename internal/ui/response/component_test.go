@@ -3,11 +3,11 @@ package response
 import (
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/viewer"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 func TestStateIsMadeOnFirstUseWithTheSettingsView(t *testing.T) {
@@ -57,16 +57,16 @@ func TestKeysClaimsTypingAndUndoOnlyWhileTheFindFieldIsFocused(t *testing.T) {
 		input   core.Input
 		want    bool
 	}{
-		{"letter while unfocused", false, false, core.Input{Keys: []ebiten.Key{ebiten.KeyQ}}, false},
-		{"letter while focused", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyQ}}, true},
-		{"undo while focused", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyZ}, Ctrl: true, Undo: true}, true},
-		{"redo while focused", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyY}, Ctrl: true, Redo: true}, true},
-		{"undo while unfocused", false, false, core.Input{Keys: []ebiten.Key{ebiten.KeyZ}, Ctrl: true, Undo: true}, false},
-		{"escape while focused", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyEscape}, Escape: true}, false},
-		{"ctrl+enter while focused", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyEnter}, Ctrl: true}, false},
-		{"ctrl+f while focused", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyF}, Ctrl: true}, false},
+		{"letter while unfocused", false, false, core.Input{Keys: []render.Key{render.KeyQ}}, false},
+		{"letter while focused", true, false, core.Input{Keys: []render.Key{render.KeyQ}}, true},
+		{"undo while focused", true, false, core.Input{Keys: []render.Key{render.KeyZ}, Ctrl: true, Undo: true}, true},
+		{"redo while focused", true, false, core.Input{Keys: []render.Key{render.KeyY}, Ctrl: true, Redo: true}, true},
+		{"undo while unfocused", false, false, core.Input{Keys: []render.Key{render.KeyZ}, Ctrl: true, Undo: true}, false},
+		{"escape while focused", true, false, core.Input{Keys: []render.Key{render.KeyEscape}, Escape: true}, false},
+		{"ctrl+enter while focused", true, false, core.Input{Keys: []render.Key{render.KeyEnter}, Ctrl: true}, false},
+		{"ctrl+f while focused", true, false, core.Input{Keys: []render.Key{render.KeyF}, Ctrl: true}, false},
 		{"no keys while focused", true, false, core.Input{}, false},
-		{"letter, field of a hidden tab", true, true, core.Input{Keys: []ebiten.Key{ebiten.KeyQ}}, false},
+		{"letter, field of a hidden tab", true, true, core.Input{Keys: []render.Key{render.KeyQ}}, false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -87,7 +87,7 @@ func TestKeysClaimsTypingAndUndoOnlyWhileTheFindFieldIsFocused(t *testing.T) {
 
 func TestTypingAsksWithoutMakingState(t *testing.T) {
 	world := newWorld(t)
-	if world.pane.Typing() || world.pane.Keys(core.Input{Keys: []ebiten.Key{ebiten.KeyQ}}) {
+	if world.pane.Typing() || world.pane.Keys(core.Input{Keys: []render.Key{render.KeyQ}}) {
 		t.Fatal("nothing is focused at the start")
 	}
 	if len(world.pane.states) != 0 {

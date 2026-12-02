@@ -2,6 +2,7 @@ package tabstrip
 
 import (
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"testing"
@@ -11,8 +12,8 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // Widths the strip is pinned at: the main column of a 1280px window with
@@ -76,7 +77,7 @@ func rest(name, method string) *request.Request {
 // newWorld is a strip of width over the requests, the one at active shown.
 func newWorld(t *testing.T, width int, active int, reqs ...*request.Request) *world {
 	t.Helper()
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -281,7 +282,7 @@ func TestTabWidthDoesNotChangeWhenTheRequestChanges(t *testing.T) {
 
 func TestTheTabSlotsFitTheirContentAtEveryTextSize(t *testing.T) {
 	for size := settings.MinFontSize; size <= settings.MaxFontSize; size++ {
-		ctx, err := core.NewCtx(theme.ThemeFor("dark", theme.FontSizes{UI: size, Small: max(size-2, 9), Code: size - 1}))
+		ctx, err := core.NewCtx(theme.ThemeFor("dark", theme.FontSizes{UI: size, Small: max(size-2, 9), Code: size - 1}), ebitenrender.NewDevice())
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -1,7 +1,7 @@
 package window
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
 // The window is drawn when something may have changed and, whatever

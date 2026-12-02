@@ -1,6 +1,6 @@
 stack rect=0,0,1000,800
   flow bg=shadow rect=0,0,1000,800
-  flow w=820 h=560 floatMode=2 bg=bg control=menu float=true modal=true focusScope=true shadow=true onDismiss=true moved=true rect=90,120,820,560
+  flow w=820 h=560 floatMode=2 mL=40 mT=40 mR=40 mB=40 maxH=560 bg=bg control=menu float=true modal=true focusScope=true shadow=true onDismiss=true clip=true moved=true rect=90,120,820,560
     flow h=44 padL=16 padR=16 gap=8 bg=hero borderB=border control=hero roundCtl=menu roundCorners=3 alignItems=2 onDismiss=true dragHandle=true rect=90,120,820,44
       textB text="Log" fg=hero-text bold=true rect=106,134,26,16
       textB text="3 entries" fg=hero-muted small=true ellipsis=true shrink=true rect=140,135,46,14

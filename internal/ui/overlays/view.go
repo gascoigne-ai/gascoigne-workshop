@@ -4,9 +4,9 @@ import (
 	"cmp"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/menus"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 var dialogTemplate = markup.Must("dialog.vml", dialogSource)
@@ -53,7 +53,7 @@ func (c *Component) dialogView(ctx *w.Ctx) Node {
 		return nil
 	}
 	return dialogTemplate.MustBuild(markup.Scope{
-		"width":   cmp.Or(open.width, w.DialogW),
+		"width":   cmp.Or(open.width, ctx.Sizes.DialogW),
 		"state":   &open.DialogState,
 		"move":    &open.move,
 		"dismiss": c.CloseDialog,

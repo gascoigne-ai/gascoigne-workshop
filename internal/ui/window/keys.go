@@ -2,7 +2,7 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/overlay"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // Keys hands the keys of the frame to the overlays, the tree, the editor and

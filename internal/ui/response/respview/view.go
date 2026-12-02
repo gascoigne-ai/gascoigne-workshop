@@ -6,12 +6,12 @@ package respview
 import (
 	"bytes"
 	"fmt"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // Tokens colors the spans of a JSON response.

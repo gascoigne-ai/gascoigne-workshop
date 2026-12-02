@@ -1,12 +1,13 @@
 package formpage
 
 import (
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"strings"
 	"testing"
 
-	core "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	core "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // The widths a row is laid out at: the dialog's page at its default and at
@@ -69,7 +70,7 @@ func TestTheSwitchOfABooleanSettingSitsRightOfItsTitle(t *testing.T) {
 			t.Errorf("width %d: switch at x=%d overlaps the description ending at %d", width, toggle.X, paragraph.X+paragraph.W)
 		}
 		block := core.Rect{X: 0, Y: title.Y, W: width, H: paragraph.Y + paragraph.H - title.Y}
-		if mid := toggle.Y + toggle.H/2; mid < block.Y+block.H/2-core.RowH/2 || mid > block.Y+block.H/2+core.RowH/2 {
+		if mid := toggle.Y + toggle.H/2; mid < block.Y+block.H/2-uitest.Sizes.Row/2 || mid > block.Y+block.H/2+uitest.Sizes.Row/2 {
 			t.Errorf("width %d: switch centered at y=%d, the title block spans %d..%d", width, mid, block.Y, block.Y+block.H)
 		}
 	}

@@ -1,6 +1,7 @@
 package assertions
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"testing"
 	"time"
 
@@ -9,7 +10,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // setVar is one captured value the component stored.
@@ -56,7 +57,7 @@ type world struct {
 func newWorld(t *testing.T, req *request.Request) *world {
 	t.Helper()
 	prefs := settings.Default()
-	ctx, err := core.NewCtx(theme.ThemeWith(prefs))
+	ctx, err := core.NewCtx(theme.ThemeWith(prefs), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

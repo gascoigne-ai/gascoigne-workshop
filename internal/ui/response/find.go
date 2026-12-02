@@ -8,8 +8,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/response/respview"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // SetMode picks the response view of tab: pretty-printed, as received, or
@@ -24,10 +23,10 @@ func (c *Component) SetMode(tab *tabs.Tab, mode viewer.Mode) {
 // redoes an open search. Bodies that are not text are not loaded.
 func (c *Component) Refresh(tab *tabs.Tab) {
 	state := c.state(tab)
-	state.picture, state.pictureInfo = nil, ""
+	state.picture, state.shown, state.pictureInfo = nil, nil, ""
 	if tab.Resp != nil {
 		if picture, ok := respview.Decode(tab.Resp.Body); ok {
-			state.picture = ebiten.NewImageFromImage(picture.Image)
+			state.picture = picture.Image
 			state.pictureInfo = fmt.Sprintf("%s %dx%d, %s", strings.ToUpper(picture.Format), picture.Width, picture.Height, format.Size(len(tab.Resp.Body)))
 			state.view.SetLines(nil)
 			return

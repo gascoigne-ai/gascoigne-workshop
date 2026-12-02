@@ -1,17 +1,18 @@
 package fontlist
 
 import (
+	"reflect"
 	"strings"
 
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist/logic"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // chevronW is the width of the chevron of the font control.
@@ -21,10 +22,10 @@ const chevronW = 12
 // family in use in the font control.
 type choice struct {
 	Name     string
-	Face     *text.GoTextFaceSource // nil draws the name in the interface font
-	Muted    bool                   // Built-in, which has no font of its own, or a family not installed
-	Ellipsis bool                   // a family name, which can be long
-	Pick     func()                 // the list's rows only
+	Face     render.FontSource // the name is drawn in it; the interface font when unset
+	Muted    bool              // Built-in, which has no font of its own, or a family not installed
+	Ellipsis bool              // a family name, which can be long
+	Pick     func()            // the list's rows only
 }
 
 var (
@@ -41,10 +42,11 @@ func (l *List) Control(ctx *w.Ctx, host Host, role form.FontRole) Node {
 	current := choice{Name: builtIn, Muted: true}
 	switch {
 	case found:
-		current = choice{Name: family.Name, Face: l.face(host, family), Ellipsis: true}
+		current = choice{Name: family.Name, Face: l.face(ctx, host, family), Ellipsis: true}
 	case name != "":
 		current = choice{Name: name + " (not installed)", Muted: true, Ellipsis: true}
 	}
+	current.Face = orInterfaceFont(ctx, current.Face)
 	return sizes.Build(ctx, controlTemplate, markup.Scope{
 		"current":  current,
 		"open":     func() { l.Open(ctx, host, role) },
@@ -79,7 +81,7 @@ func (l *List) View(ctx *w.Ctx, host Host) Node {
 			index = i - 1 // the first row is Built-in
 		}
 		family := families[index]
-		shown := choice{Name: family.Name, Face: l.face(host, family), Ellipsis: true}
+		shown := choice{Name: family.Name, Face: l.face(ctx, host, family), Ellipsis: true}
 		rows = append(rows, l.row(ctx, host, shown, strings.EqualFold(family.Name, current), family.Name))
 	}
 	return sizes.Build(ctx, listTemplate, markup.Scope{
@@ -102,6 +104,7 @@ func (l *List) View(ctx *w.Ctx, host Host) Node {
 // for Built-in.
 func (l *List) row(ctx *w.Ctx, host Host, shown choice, selected bool, name string) Node {
 	shown.Pick = func() { l.Pick(host, name) }
+	shown.Face = orInterfaceFont(ctx, shown.Face)
 	return sizes.Build(ctx, rowTemplate, markup.Scope{"row": shown, "selected": selected})
 }
 
@@ -134,3 +137,17 @@ const (
 </list-row>
 `
 )
+
+// orInterfaceFont is face, or when there is none the nil source of the
+// renderer's own type: font-source takes it as "not set", so the text is drawn
+// in the interface font and is not marked as custom. A plain nil interface is
+// rejected by the markup, and the renderer's source type is not exported, hence
+// reflect. Rejected: a second template for the rows without a face, which
+// would repeat the whole row. Revisit if the toolkit exports a way to say "no
+// face".
+func orInterfaceFont(ctx *w.Ctx, face render.FontSource) render.FontSource {
+	if face != nil {
+		return face
+	}
+	return reflect.Zero(reflect.TypeOf(ctx.F.UI.Source)).Interface().(render.FontSource)
+}

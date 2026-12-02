@@ -12,10 +12,10 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Limit is how many entries the log keeps.
@@ -23,9 +23,7 @@ const Limit = 500
 
 // The size of the dialog, like the other dialogs.
 const (
-	dialogW    = 820
-	dialogMaxH = w.DialogMaxH
-	margin     = w.DialogMargin
+	dialogW = 820
 )
 
 // clearBtnW is the width of the Clear button.
@@ -174,7 +172,7 @@ func (l *Log) View(ctx *w.Ctx, host Host) Node {
 	_, height := host.Size()
 	return dialogTemplate.MustBuild(markup.Scope{
 		"width":   dialogW,
-		"height":  min(dialogMaxH, height-2*margin),
+		"height":  min(ctx.Sizes.DialogMaxH, height-2*ctx.Sizes.DialogMargin),
 		"close":   l.Close,
 		"move":    &l.move,
 		"title":   l.titleBar(),

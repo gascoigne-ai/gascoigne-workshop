@@ -1,16 +1,16 @@
 package window
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
 	"os"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 func setRaw(app *Component, text string) {
@@ -168,7 +168,7 @@ func TestEnterAcceptingACompletionDoesNotStartANewLine(t *testing.T) {
 	if widget.PopupMenu(a.ctx) == nil {
 		t.Fatal("no menu")
 	}
-	a.Step(core.Input{X: 5000, Y: 5000, Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	a.Step(core.Input{X: 5000, Y: 5000, Enter: true, Keys: []render.Key{render.KeyEnter}})
 	if strings.Count(a.over.Settings.Shell.RawText.Text, "\n") != 1 {
 		t.Fatalf("Enter added a line break: %q", a.over.Settings.Shell.RawText.Text)
 	}
@@ -185,8 +185,8 @@ func TestTheMenuKeysDoNotMoveTheCaretOfTheEditorUnderIt(t *testing.T) {
 	a.over.Settings.Shell.RawText.Focused = true
 	a.completeVariable()
 	caret := a.over.Settings.Shell.RawText.Cursor
-	a.Step(core.Input{X: 5000, Y: 5000, Edits: []core.Edit{core.EditUp}, Keys: []ebiten.Key{ebiten.KeyArrowUp}})
-	a.Step(core.Input{X: 5000, Y: 5000, Edits: []core.Edit{core.EditDown}, Keys: []ebiten.Key{ebiten.KeyArrowDown}})
+	a.Step(core.Input{X: 5000, Y: 5000, Edits: []core.Edit{core.EditUp}, Keys: []render.Key{render.KeyArrowUp}})
+	a.Step(core.Input{X: 5000, Y: 5000, Edits: []core.Edit{core.EditDown}, Keys: []render.Key{render.KeyArrowDown}})
 	if a.over.Settings.Shell.RawText.Cursor != caret {
 		t.Fatalf("the caret moved from %d to %d while the menu used the arrows", caret, a.over.Settings.Shell.RawText.Cursor)
 	}

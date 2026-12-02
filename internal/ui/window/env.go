@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Environments are named sets of variables (Dev, Prod...) that override
@@ -207,7 +207,7 @@ func (a *Component) completeVariable() {
 	for i, name := range names {
 		items[i] = MenuItem{Label: name, Run: func() { a.insertVariable(t, name, from) }}
 	}
-	a.openMenu(sidebarW+120, headerH+tabsH+urlH-w.LooseGap, items)
+	a.openMenu(sidebarW+120, headerH+tabsH+urlH-a.ctx.Sizes.LooseGap, items)
 }
 
 // insertVariable writes {{name}} at the cursor of the URL field, replacing

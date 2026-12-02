@@ -3,15 +3,17 @@ package settingsdialog
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // fakeHost keeps the settings in memory and records what the dialog asked.
@@ -169,7 +171,7 @@ func TestToolbarHoldsSaveOnlyWhenThereIsSomethingToSave(t *testing.T) {
 	if bar == nil {
 		t.Fatal("auto-save is off but there is no toolbar")
 	}
-	Layout(testCtx(t), bar, 900, w.DialogToolbarH)
+	Layout(testCtx(t), bar, 900, uitest.Sizes.DialogToolbar)
 	dump := Dump(bar)
 	if !strings.Contains(dump, `text="Save"`) || strings.Contains(dump, "fieldB") {
 		t.Errorf("toolbar:\n%s", dump)
@@ -183,18 +185,18 @@ func TestNavItemTemplateMatchesTheGoView(t *testing.T) {
 	var d SettingsDialog
 	p := pages[0]
 	for _, open := range []bool{true, false} {
-		items := []Item{H(w.RowH), PadX(12), AlignItems(AlignCenter), Control("button"), OnClick(func() { d.Cat, d.scroll.Y = p.id, 0 })}
+		items := []Item{H(uitest.Sizes.Row), PadX(12), AlignItems(AlignCenter), Control("button"), OnClick(func() { d.Cat, d.scroll.Y = p.id, 0 })}
 		goView := Row(append(items, HoverBg(w.Hover), Text(p.label, Muted(), Grow(1)))...)
 		if open {
 			goView = Row(append(items, Bg(w.AccentSoft), Text(p.label, Bold(), Color(w.AccentLine), Grow(1)))...)
 		}
-		assertSameDump(t, d.navItem(testCtx(t), p, open), goView, 170, w.RowH)
+		assertSameDump(t, d.navItem(testCtx(t), p, open), goView, 170, uitest.Sizes.Row)
 	}
 }
 
 func assertSameDump(t *testing.T, tplView, goView Node, width, height int) {
 	t.Helper()
-	ctx, err := w.NewCtx(w.Theme{Colors: map[w.Token]color.RGBA{w.Text: w.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13})
+	ctx, err := w.NewCtx(w.Theme{Colors: map[w.Token]color.RGBA{w.Text: w.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13}, ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,6 +1,6 @@
 # gascoigne-workshop
 
-Desktop GUI client in Go for REST, WebSocket, MCP and other protocol calls: Ebitengine, own widget toolkit, three panes (collections tree, request editor, response viewer).
+Desktop GUI client in Go for REST, WebSocket, MCP and other protocol calls: Ebitengine, the `uitoolkit` module, three panes (collections tree, request editor, response viewer).
 
 - The check command is `make check`.
 - Start with `.harness/overview.md`. Read only the part of `.harness/architecture.md` (index at its top; one file per module in `.harness/architecture/`) for the area you touch. Reasons for a choice are in the doc comment of the code it shapes (else in the matching architecture file), the look in `style.md`.

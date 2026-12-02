@@ -2,11 +2,11 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/response"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // paneKind is what builds a pane of the response area.
@@ -154,7 +154,7 @@ func (a *Component) messagePane(panel pane, msg string, isErr bool) Node {
 		color = w.Error
 	}
 	return messagePaneTemplate.MustBuild(markup.Scope{
-		"gutter":  w.Gutter,
+		"gutter":  a.ctx.Sizes.Gutter,
 		"color":   color,
 		"message": msg,
 	})

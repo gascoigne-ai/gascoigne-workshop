@@ -4,10 +4,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/shortcutpage"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/theming"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/theming"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -98,7 +99,7 @@ func TestSettingsStartFromTheSavedChoice(t *testing.T) {
 func TestCtrlLFocusesAndSelectsTheURL(t *testing.T) {
 	a := testApp(t)
 	click(a, 1100, 600) // click on empty space so nothing is focused
-	a.Step(combo(ebiten.KeyL, true, false, false))
+	a.Step(combo(render.KeyL, true, false, false))
 	url := a.editor.URLBar.Field(a.cur().Tab)
 	if !url.Focused || url.SelectedText() != url.Text {
 		t.Fatalf("focused %v selection %q", url.Focused, url.SelectedText())
@@ -107,15 +108,15 @@ func TestCtrlLFocusesAndSelectsTheURL(t *testing.T) {
 
 func TestCtrlTOpensAndCtrlWClosesTabs(t *testing.T) {
 	a := testApp(t)
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if len(a.tabs.Tabs()) != 2 || a.tabs.Active() != 1 {
 		t.Fatalf("Ctrl+T: %d tabs, active %d", len(a.tabs.Tabs()), a.tabs.Active())
 	}
-	a.Step(combo(ebiten.KeyW, true, false, false))
+	a.Step(combo(render.KeyW, true, false, false))
 	if len(a.tabs.Tabs()) != 1 || a.tabs.Active() != 0 || a.cur().Req.Name != "Search Repos" {
 		t.Fatalf("Ctrl+W: %d tabs, active %d (%s)", len(a.tabs.Tabs()), a.tabs.Active(), a.cur().Req.Name)
 	}
-	a.Step(combo(ebiten.KeyW, true, false, false))
+	a.Step(combo(render.KeyW, true, false, false))
 	if len(a.tabs.Tabs()) != 1 || a.cur().Req.Name != "New Request" {
 		t.Fatalf("closing the last tab must leave a blank request, got %d tabs (%s)", len(a.tabs.Tabs()), a.cur().Req.Name)
 	}
@@ -125,11 +126,11 @@ func TestCtrlTabSwitchesTabsAndWraps(t *testing.T) {
 	a := testApp(t)
 	a.newRequest()
 	a.newRequest() // three tabs, the last active
-	a.Step(combo(ebiten.KeyTab, true, false, false))
+	a.Step(combo(render.KeyTab, true, false, false))
 	if a.tabs.Active() != 0 {
 		t.Fatalf("Ctrl+Tab from the last tab must wrap to the first, active %d", a.tabs.Active())
 	}
-	a.Step(combo(ebiten.KeyTab, true, true, false))
+	a.Step(combo(render.KeyTab, true, true, false))
 	if a.tabs.Active() != 2 {
 		t.Fatalf("Ctrl+Shift+Tab must go back and wrap, active %d", a.tabs.Active())
 	}
@@ -137,7 +138,7 @@ func TestCtrlTabSwitchesTabsAndWraps(t *testing.T) {
 
 func TestCtrlCommaOpensTheSettingsMenu(t *testing.T) {
 	a := testApp(t)
-	a.Step(combo(ebiten.KeyComma, true, false, false))
+	a.Step(combo(render.KeyComma, true, false, false))
 	if !a.over.Settings.Open() {
 		t.Fatal("Ctrl+, must open the settings menu")
 	}
@@ -145,7 +146,7 @@ func TestCtrlCommaOpensTheSettingsMenu(t *testing.T) {
 
 func TestShortcutsNeedTheirModifiers(t *testing.T) {
 	a := testApp(t)
-	for _, k := range []ebiten.Key{ebiten.KeyT, ebiten.KeyW, ebiten.KeyL, ebiten.KeyEnter, ebiten.KeyComma, ebiten.KeyTab} {
+	for _, k := range []render.Key{render.KeyT, render.KeyW, render.KeyL, render.KeyEnter, render.KeyComma, render.KeyTab} {
 		a.Step(combo(k, false, false, false)) // plain letters must never trigger anything
 	}
 	if len(a.tabs.Tabs()) != 1 || a.over.Settings.Open() || a.sends.Sending(a.cur().Req) {
@@ -180,7 +181,7 @@ const (
 
 func typeColor(app *Component, tok core.Token, row int, text string) {
 	in := app.over.Settings.Colors.Input(app.over.Settings, tok)
-	click(app, colorFieldX, colorRow0Y+row*core.RowH)
+	click(app, colorFieldX, colorRow0Y+row*uitest.Sizes.Row)
 	in.SelectAll()
 	app.typeText(text)
 }
@@ -325,18 +326,18 @@ func TestRecordingANewBindingRebindsTheAction(t *testing.T) {
 	if a.over.Settings.Shortcuts.Recording() != "close-tab" {
 		t.Fatal("recording must start")
 	}
-	a.Step(combo(ebiten.KeyQ, true, false, false))
+	a.Step(combo(render.KeyQ, true, false, false))
 	if a.over.Settings.Shortcuts.Recording() != "" || a.settings.Shortcuts["close-tab"] != "Ctrl+Q" {
 		t.Fatalf("recording %q shortcuts %v", a.over.Settings.Shortcuts.Recording(), a.settings.Shortcuts)
 	}
 	if saved, _ := settingsDisk.Load(path); saved.Shortcuts["close-tab"] != "Ctrl+Q" {
 		t.Fatalf("saved %+v", saved.Shortcuts)
 	}
-	a.Step(combo(ebiten.KeyW, true, false, false)) // the old key does nothing now
+	a.Step(combo(render.KeyW, true, false, false)) // the old key does nothing now
 	if len(a.tabs.Tabs()) != 2 {
 		t.Fatal("Ctrl+W must no longer close a tab")
 	}
-	a.Step(combo(ebiten.KeyQ, true, false, false))
+	a.Step(combo(render.KeyQ, true, false, false))
 	if len(a.tabs.Tabs()) != 1 {
 		t.Fatal("Ctrl+Q closes a tab")
 	}
@@ -355,11 +356,11 @@ func TestEscapeCancelsRecordingAndBackspaceUnbinds(t *testing.T) {
 
 	a.newRequest()
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyBackspace, false, false, false))
+	a.Step(combo(render.KeyBackspace, false, false, false))
 	if v, ok := a.settings.Shortcuts["close-tab"]; !ok || v != "" {
 		t.Fatalf("shortcuts = %v: Backspace stores an empty (unbound) binding", a.settings.Shortcuts)
 	}
-	a.Step(combo(ebiten.KeyW, true, false, false))
+	a.Step(combo(render.KeyW, true, false, false))
 	if len(a.tabs.Tabs()) != 2 {
 		t.Fatal("an unbound action fires nothing")
 	}
@@ -374,14 +375,14 @@ func TestEscapeCancelsRecordingAndBackspaceUnbinds(t *testing.T) {
 func TestRecordingRefusesKeysThatBelongToTextEditingAndKeepsListening(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyC, true, false, false))
+	a.Step(combo(render.KeyC, true, false, false))
 	if !strings.Contains(a.over.Settings.Shortcuts.Note("close-tab"), "text") || a.over.Settings.Shortcuts.Recording() != "close-tab" {
 		t.Fatalf("note %q recording %q", a.over.Settings.Shortcuts.Note("close-tab"), a.over.Settings.Shortcuts.Recording())
 	}
 	if len(a.settings.Shortcuts) != 0 {
 		t.Fatal("refused combinations must change nothing")
 	}
-	a.Step(combo(ebiten.KeyQ, true, false, false)) // a good one ends it and clears the note
+	a.Step(combo(render.KeyQ, true, false, false)) // a good one ends it and clears the note
 	if a.over.Settings.Shortcuts.Recording() != "" || a.over.Settings.Shortcuts.Note("close-tab") != "" || a.settings.Shortcuts["close-tab"] != "Ctrl+Q" {
 		t.Fatalf("recording %q note %q shortcuts %v", a.over.Settings.Shortcuts.Recording(), a.over.Settings.Shortcuts.Note("close-tab"), a.settings.Shortcuts)
 	}
@@ -390,7 +391,7 @@ func TestRecordingRefusesKeysThatBelongToTextEditingAndKeepsListening(t *testing
 func TestAModifierKeyAloneDoesNotEndRecording(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyControlLeft}, Ctrl: true})
+	a.Step(core.Input{Keys: []render.Key{render.KeyControlLeft}, Ctrl: true})
 	if a.over.Settings.Shortcuts.Recording() != "close-tab" || len(a.settings.Shortcuts) != 0 {
 		t.Fatalf("recording %q shortcuts %v", a.over.Settings.Shortcuts.Recording(), a.settings.Shortcuts)
 	}
@@ -399,13 +400,13 @@ func TestAModifierKeyAloneDoesNotEndRecording(t *testing.T) {
 func TestRebindingToTheDefaultStoresNothingAndResetRestoresIt(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyQ, true, false, false))
+	a.Step(combo(render.KeyQ, true, false, false))
 	a.over.Settings.Shortcuts.Reset(a.over.Settings, "close-tab")
 	if _, ok := a.settings.Shortcuts["close-tab"]; ok || shortcutpage.KeyText(a.over.Settings, "close-tab") != "Ctrl+W" {
 		t.Fatalf("shortcuts %v text %q", a.settings.Shortcuts, shortcutpage.KeyText(a.over.Settings, "close-tab"))
 	}
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyW, true, false, false)) // its own default
+	a.Step(combo(render.KeyW, true, false, false)) // its own default
 	if _, ok := a.settings.Shortcuts["close-tab"]; ok {
 		t.Fatalf("a binding equal to the default must not be stored: %v", a.settings.Shortcuts)
 	}
@@ -423,11 +424,11 @@ func TestSavedBindingsApplyFromTheStart(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.w, a.h = winW, winH
-	a.Step(combo(ebiten.KeyN, true, false, false))
+	a.Step(combo(render.KeyN, true, false, false))
 	if len(a.tabs.Tabs()) != 2 {
 		t.Fatal("the saved binding must work")
 	}
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	if len(a.tabs.Tabs()) != 2 {
 		t.Fatal("the replaced default must not")
 	}
@@ -436,7 +437,7 @@ func TestSavedBindingsApplyFromTheStart(t *testing.T) {
 func TestMenusShowTheConfiguredKey(t *testing.T) {
 	a := jsonResponse(t, `{"ok":true}`)
 	a.over.Settings.Shortcuts.Start("find")
-	a.Step(combo(ebiten.KeyG, true, false, false))
+	a.Step(combo(render.KeyG, true, false, false))
 	rightClick(a, 1000, 400)
 	if got := itemByLabel(t, a, "Find").Shortcut; got != "Ctrl+G" {
 		t.Fatalf("the Find item shows %q", got)
@@ -446,7 +447,7 @@ func TestMenusShowTheConfiguredKey(t *testing.T) {
 func TestShortcutSettingsRenderWhileRecording(t *testing.T) {
 	a, _ := openSettingsPage(t, "shortcuts")
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyC, true, false, false)) // refused: it belongs to text editing, so a note shows
+	a.Step(combo(render.KeyC, true, false, false)) // refused: it belongs to text editing, so a note shows
 	a.Step(core.Input{})                           // the menu with a recording row and a note must lay out
 	if !a.over.Settings.Open() || a.over.Settings.Shortcuts.Recording() != "close-tab" {
 		t.Fatal("the menu stays open while recording")

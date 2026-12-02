@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
 )
 
 // browsingApp is a test app without a dialog program whose file browser
@@ -39,7 +39,7 @@ func typePath(a *Component, path string) {
 }
 
 // pressEnter is the Enter key of one frame.
-func pressEnter(a *Component) { a.Step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}}) }
+func pressEnter(a *Component) { a.Step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}}) }
 
 func TestTheBrowserHoldsTheKeyboardLikeADialog(t *testing.T) {
 	a, _ := browsingApp(t)
@@ -66,7 +66,7 @@ func TestSavingOverAFileAsksFirst(t *testing.T) {
 	if !strings.HasSuffix(a.over.Browser.Path(), "api.json") {
 		t.Fatalf("the save name follows the folder: %q", a.over.Browser.Path())
 	}
-	a.Step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	a.Step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
 	if a.over.Dialog() == nil || a.over.Dialog().Title != "Replace file" || got != "" {
 		t.Fatalf("dialog %+v got %q", a.over.Dialog(), got)
 	}
@@ -74,7 +74,7 @@ func TestSavingOverAFileAsksFirst(t *testing.T) {
 	if a.over.Dialog() != nil || !a.over.Browser.Shown() {
 		t.Fatal("Escape takes back the question first and leaves the browser open")
 	}
-	a.Step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	a.Step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
 	a.dialogDefault()
 	if a.over.Browser.Shown() || got != filepath.Join(dir, "api.json") {
 		t.Fatalf("Replace takes the path: %q, browser %v", got, a.over.Browser.Shown())

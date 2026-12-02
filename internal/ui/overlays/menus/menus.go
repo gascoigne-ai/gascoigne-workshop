@@ -9,11 +9,11 @@
 package menus
 
 import (
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Open shows a context menu of items at the pointer position x, y. Items
@@ -34,7 +34,7 @@ func Keys(ctx *w.Ctx, in w.Input) { PopupMenuKeys(ctx, in) }
 // Swallow removes the keys a menu used from this frame's input, so the text
 // widget that still has the focus under it does not act on them too.
 func Swallow(ctx *w.Ctx) {
-	ctx.In.Consume(ebiten.KeyEnter, ebiten.KeyArrowUp, ebiten.KeyArrowDown, ebiten.KeyEscape, ebiten.KeyTab)
+	ctx.In.Consume(render.KeyEnter, render.KeyArrowUp, render.KeyArrowDown, render.KeyEscape, render.KeyTab)
 }
 
 // View is the menu's layer of the window, nothing while none is open.

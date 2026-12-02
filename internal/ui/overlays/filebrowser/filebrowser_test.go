@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
 	browsing "github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/filebrowser"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
 )
 
 func homeWith(names ...string) fakeFolders {
@@ -101,7 +101,7 @@ func TestTheReplaceQuestionGoesThroughDialogs(t *testing.T) {
 	world := newWorld(t, homeWith("api.json"))
 	got := ""
 	world.c.Pick("Save", filedialog.SaveFile, "api.json", func(path string) { got = path })
-	world.step(core.Input{Enter: true, Keys: []ebiten.Key{ebiten.KeyEnter}})
+	world.step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
 	if len(world.dialogs.asked) != 1 {
 		t.Fatalf("questions %+v, want one about replacing", world.dialogs.asked)
 	}
@@ -126,7 +126,7 @@ func TestTheBrowserKeysWaitForAQuestion(t *testing.T) {
 	world.step(core.Input{})
 	before := world.c.session.model.Selected
 	world.dialogs.asked = append(world.dialogs.asked, question{}) // a dialog is open over the browser
-	world.step(core.Input{Edits: []core.Edit{core.EditDown}, Keys: []ebiten.Key{ebiten.KeyArrowDown}})
+	world.step(core.Input{Edits: []core.Edit{core.EditDown}, Keys: []render.Key{render.KeyArrowDown}})
 	if world.c.session.model.Selected != before {
 		t.Fatalf("Down moved the selection under a question: %d -> %d", before, world.c.session.model.Selected)
 	}

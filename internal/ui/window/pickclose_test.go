@@ -3,7 +3,7 @@ package window
 import (
 	"context"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
 	"strings"
 	"testing"
 	"time"

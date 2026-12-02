@@ -3,7 +3,9 @@ package window
 import (
 	"context"
 	"fmt"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
 	"cmp"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections"
@@ -36,7 +38,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/bus"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -86,6 +88,7 @@ func newWindow(opts startOptions) (*Component, error) {
 	return New(Stores{
 		Tabs: tabs.NewSet(), Sends: sends.New(), Bus: bus.New(),
 		Ports: Ports{
+			Device:    ebitenrender.NewDevice(),
 			Protocols: opts.Protocols, GRPCMethods: opts.GRPCMethods, GRPCSchema: opts.GRPCSchema, Curl: opts.Curl,
 			Store: opts.Store, States: opts.States, Clients: opts.Clients, Files: opts.Files, Folders: opts.Folders,
 			History: opts.History, Fonts: opts.Fonts, System: opts.System, SettingsFiles: opts.SettingsFiles, Previews: opts.Previews,
@@ -390,8 +393,8 @@ func itemByLabel(t *testing.T, app *Component, label string) *widget.MenuItem {
 // ---- input and files -------------------------------------------------------
 
 // combo is a key press with the modifiers held.
-func combo(key ebiten.Key, ctrl, shift, alt bool) core.Input {
-	return core.Input{Keys: []ebiten.Key{key}, Ctrl: ctrl, Shift: shift, Alt: alt}
+func combo(key render.Key, ctrl, shift, alt bool) core.Input {
+	return core.Input{Keys: []render.Key{key}, Ctrl: ctrl, Shift: shift, Alt: alt}
 }
 
 // fileText is the text of the file at path, empty when it cannot be read.
@@ -464,7 +467,7 @@ const (
 	menuBtnY   = headerH / 2
 )
 
-func treeRowY(index int) int { return headerH + index*core.RowH + core.RowH/2 }
+func treeRowY(index int) int { return headerH + index*uitest.Sizes.Row + uitest.Sizes.Row/2 }
 
 // withAdapters gives opts the real history and font adapters, as main does.
 func withAdapters(opts startOptions) startOptions {
@@ -651,12 +654,14 @@ const (
 	findBtnX   = 1176
 	copyBtnX   = 1214
 	curlBtnX   = 1252
-	findBarY   = chipsY + core.RowH // the find bar is the row below the toolbar
 	findFieldX = 900
 	findPrevX  = 1176
 	findNextX  = 1214
 	findCloseX = 1252
 )
+
+// findBarY is the row below the toolbar, where the find bar is.
+var findBarY = chipsY + uitest.Sizes.Row
 
 // jsonResponse points the current tab at a server returning body and sends.
 func jsonResponse(t *testing.T, body string) *Component {
@@ -705,11 +710,11 @@ func pickMenu(t *testing.T, app *Component, label string) {
 	if m == nil {
 		t.Fatal("no menu is open")
 	}
-	y := m.Y + widget.MenuPad
+	y := m.Y + app.ctx.Sizes.MenuPad
 	for _, it := range m.Items {
 		h := widget.MenuRowHeight(app.ctx)
 		if it.Separator {
-			h = widget.MenuSepH
+			h = app.ctx.Sizes.MenuSepH
 		}
 		if it.Label == label {
 			click(app, m.X+100, y+h/2)
@@ -779,7 +784,7 @@ func openSettingsMenu(t *testing.T) (*Component, string) {
 // tipAt hovers (x, y) long enough and draws; it returns the tooltip shown.
 func tipAt(app *Component, posX, posY int) string {
 	app.Step(core.Input{X: posX, Y: posY})
-	img := ebiten.NewImage(winW, winH)
+	img := newScreen(winW, winH)
 	app.Draw(img) // the pointer comes to rest on the element
 	app.ctx.Tick += 100
 	app.dirty = true
@@ -875,3 +880,6 @@ func openBodyInBrowser(t *testing.T, a *Component, tab *reqTab) {
 	rightClick(a, findFieldX, findBarY)
 	pickMenu(t, a, "Open in browser")
 }
+
+// newScreen is a canvas of w by h device pixels to draw a frame on.
+func newScreen(w, h int) render.Offscreen { return ebitenrender.NewDevice().NewOffscreen(w, h) }

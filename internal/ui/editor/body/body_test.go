@@ -1,20 +1,21 @@
 package body
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"reflect"
 	"slices"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Widths the pane is pinned at: the main column of a 1280px window with the
@@ -62,7 +63,7 @@ func (fake *fake) IsOpen(tab *tabs.Tab) bool {
 // FormTable is a plain node: the real table is another component's.
 func (fake *fake) FormTable(*tabs.Tab, *widget.ScrollState) Node { return Text("form table") }
 func (fake *fake) GraphQL(*tabs.Tab) Node                        { return Text("graphql body") }
-func (fake *fake) Message(text string) Node                      { return Text(text) }
+func (fake *fake) Message(_ *core.Ctx, text string) Node         { return Text(text) }
 
 func (fake *fake) VarsFor(*request.Request) []request.KV { return fake.vars }
 
@@ -101,7 +102,7 @@ type world struct {
 // newWorld is a pane over one open request.
 func newWorld(t *testing.T, req *request.Request) *world {
 	t.Helper()
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +158,7 @@ func TestTickDropsTheStateOfAClosedTab(t *testing.T) {
 // keyboard, so a table's Undo and a shortcut with no Ctrl or Alt wait; Escape and
 // Ctrl shortcuts are never claimed.
 func TestTheBodyClaimsUndoAndTypedKeysWhileFocused(t *testing.T) {
-	letter := core.Input{Keys: []ebiten.Key{ebiten.KeyA}}
+	letter := core.Input{Keys: []render.Key{render.KeyA}}
 	tests := []struct {
 		name   string
 		focus  string // "area", "file" or "" for none
@@ -165,18 +166,18 @@ func TestTheBodyClaimsUndoAndTypedKeysWhileFocused(t *testing.T) {
 		input  core.Input
 		want   bool
 	}{
-		{"area and Undo", "area", false, core.Input{Undo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyZ}}, true},
-		{"area and Redo", "area", false, core.Input{Redo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyY}}, true},
+		{"area and Undo", "area", false, core.Input{Undo: true, Ctrl: true, Keys: []render.Key{render.KeyZ}}, true},
+		{"area and Redo", "area", false, core.Input{Redo: true, Ctrl: true, Keys: []render.Key{render.KeyY}}, true},
 		{"area and a letter", "area", false, letter, true},
-		{"area and an arrow", "area", false, core.Input{Keys: []ebiten.Key{ebiten.KeyArrowLeft}}, true},
-		{"area and Escape", "area", false, core.Input{Escape: true, Keys: []ebiten.Key{ebiten.KeyEscape}}, false},
-		{"area and Ctrl+Enter", "area", false, core.Input{Ctrl: true, Keys: []ebiten.Key{ebiten.KeyEnter}}, false},
-		{"area and a function key", "area", false, core.Input{Keys: []ebiten.Key{ebiten.KeyF5}}, false},
+		{"area and an arrow", "area", false, core.Input{Keys: []render.Key{render.KeyArrowLeft}}, true},
+		{"area and Escape", "area", false, core.Input{Escape: true, Keys: []render.Key{render.KeyEscape}}, false},
+		{"area and Ctrl+Enter", "area", false, core.Input{Ctrl: true, Keys: []render.Key{render.KeyEnter}}, false},
+		{"area and a function key", "area", false, core.Input{Keys: []render.Key{render.KeyF5}}, false},
 		{"area and no key", "area", false, core.Input{}, false},
 		{"file and a letter", "file", false, letter, true},
-		{"file and Undo", "file", false, core.Input{Undo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyZ}}, true},
+		{"file and Undo", "file", false, core.Input{Undo: true, Ctrl: true, Keys: []render.Key{render.KeyZ}}, true},
 		{"nothing focused and a letter", "", false, letter, false},
-		{"nothing focused and Undo", "", false, core.Input{Undo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyZ}}, false},
+		{"nothing focused and Undo", "", false, core.Input{Undo: true, Ctrl: true, Keys: []render.Key{render.KeyZ}}, false},
 		{"area of a hidden tab", "area", true, letter, false},
 	}
 	for _, test := range tests {

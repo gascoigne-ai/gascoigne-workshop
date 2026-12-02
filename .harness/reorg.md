@@ -17,7 +17,7 @@ tiny packages next to the one real one (`request`).
 
 Goal: reading one directory explains one component (state, callbacks, keys, layout); the `ui/` tree mirrors the
 screen; the domain is grouped by feature; no object runs all actions; the outside world is reached through ports
-and adapters. `uitoolkit/` is not touched (the one task that may touch it, 048, asks first).
+and adapters. The toolkit is not touched (it has since moved to its own module).
 
 ## Target tree
 

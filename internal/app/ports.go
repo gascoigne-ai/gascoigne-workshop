@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/systeminfo"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/desktop/systeminfo"
 )
 
 // The ports below are the ones a program gives Options that are about the

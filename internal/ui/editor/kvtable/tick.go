@@ -1,6 +1,6 @@
 package kvtable
 
-import "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+import "github.com/gascoigne-ai/uitoolkit/core"
 
 // BeginFrame ends a row drag when the button was released. It runs before
 // the view is built, so the build already sees no drag.

@@ -8,7 +8,7 @@ import (
 	_ "embed"
 	"image"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 //go:embed appicon.svg

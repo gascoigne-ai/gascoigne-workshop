@@ -1,13 +1,14 @@
 package systempage
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/systeminfo"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
+	"github.com/gascoigne-ai/uitoolkit/desktop/systeminfo"
 	"image/color"
 	"strings"
 	"testing"
 
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 type fakeHost struct {
@@ -27,7 +28,7 @@ func newHost() *fakeHost {
 
 func newCtx(t *testing.T) *w.Ctx {
 	t.Helper()
-	ctx, err := w.NewCtx(w.Theme{Colors: map[w.Token]color.RGBA{w.Text: w.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13})
+	ctx, err := w.NewCtx(w.Theme{Colors: map[w.Token]color.RGBA{w.Text: w.RGB(0xffffff)}, FontSize: 14, SmallSize: 12, MonoSize: 13}, ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

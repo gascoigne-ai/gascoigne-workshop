@@ -3,11 +3,11 @@ package window
 import (
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	kvlogic "github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // The tree reads Enter and the arrows while it has the keyboard, and the
@@ -19,7 +19,7 @@ func TestKeysTheTreeTakesLeaveTheShortcutsRunning(t *testing.T) {
 		input core.Input
 		check func(t *testing.T, a *Component, selectedBefore request.Node)
 	}{
-		{"Ctrl+Enter opens the row and sends", combo(ebiten.KeyEnter, true, false, false), func(t *testing.T, a *Component, selectedBefore request.Node) {
+		{"Ctrl+Enter opens the row and sends", combo(render.KeyEnter, true, false, false), func(t *testing.T, a *Component, selectedBefore request.Node) {
 			if a.cur().Req.Name != "Repository Tags" {
 				t.Fatalf("the tree did not open the selected row, current is %q", a.cur().Req.Name)
 			}
@@ -28,7 +28,7 @@ func TestKeysTheTreeTakesLeaveTheShortcutsRunning(t *testing.T) {
 				t.Fatalf("the send shortcut did not run: %+v", a.cur().Resp)
 			}
 		}},
-		{"Alt+Down steps the tree and moves the selected row", combo(ebiten.KeyArrowDown, false, false, true), func(t *testing.T, a *Component, selectedBefore request.Node) {
+		{"Alt+Down steps the tree and moves the selected row", combo(render.KeyArrowDown, false, false, true), func(t *testing.T, a *Component, selectedBefore request.Node) {
 			if a.side.Tree().Selected() == selectedBefore {
 				t.Fatalf("the tree did not step down from %v", selectedBefore)
 			}
@@ -44,7 +44,7 @@ func TestKeysTheTreeTakesLeaveTheShortcutsRunning(t *testing.T) {
 			click(a, 100, treeRowY(rowInfo)) // the tree has the keyboard, Repository Info is open
 			a.cur().Req.Params = []request.KV{{Name: "q", Enabled: true}, {Name: "order", Enabled: true}}
 			a.editor.Tables.Select(kvlogic.Table{Tab: a.cur().Tab, Kind: kvlogic.Params}, 0)
-			a.Step(combo(ebiten.KeyArrowDown, false, false, false)) // selects the next row, opens nothing
+			a.Step(combo(render.KeyArrowDown, false, false, false)) // selects the next row, opens nothing
 			if a.cur().Req.Name != "Repository Info" {
 				t.Fatal("test setup: an arrow only selects")
 			}
@@ -73,7 +73,7 @@ func TestAUserBindingOnUndoStillFires(t *testing.T) {
 			req := a.cur().Req
 			tt.setup(a)
 			params := len(req.Params)
-			a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyZ}, Ctrl: true, Undo: true})
+			a.Step(core.Input{Keys: []render.Key{render.KeyZ}, Ctrl: true, Undo: true})
 			if !a.over.Settings.Open() {
 				t.Fatal("the binding on Ctrl+Z did not fire")
 			}

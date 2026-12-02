@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // Build reads the fixed widths and the context sizes in two layers, so a name

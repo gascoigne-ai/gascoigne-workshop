@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/shortcutpage"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
 func TestEveryDefaultBindingRoundTripsAndHasAnID(t *testing.T) {
@@ -147,12 +147,12 @@ func TestAPlainKeyBindingFiresOnlyWhileNoTextFieldHasFocus(t *testing.T) {
 	a.newRequest() // closing the only tab opens a fresh one, which would hide the effect
 	tabs := len(a.tabs.Tabs())
 	a.editor.URLBar.Field(a.cur().Tab).Focused = true
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyQ}})
+	a.Step(core.Input{Keys: []render.Key{render.KeyQ}})
 	if len(a.tabs.Tabs()) != tabs {
 		t.Fatal("typing Q in the URL field must not close the tab")
 	}
 	a.editor.URLBar.Field(a.cur().Tab).Focused = false
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyQ}})
+	a.Step(core.Input{Keys: []render.Key{render.KeyQ}})
 	if len(a.tabs.Tabs()) == tabs {
 		t.Fatal("Q with no text field focused closes the tab")
 	}

@@ -10,10 +10,10 @@
 package welcome
 
 import (
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 const (
@@ -50,12 +50,12 @@ func (c *Component) Open() {
 }
 
 // content builds the notes between the lead text and the button.
-func (c *Component) content(*w.Ctx) Node {
+func (c *Component) content(ctx *w.Ctx) Node {
 	_, height := c.deps.Window.Size()
 	return template.MustBuild(markup.Scope{
-		"looseGap": w.LooseGap,
-		"gutter":   w.Gutter,
-		"nearGap":  w.NearGap,
+		"looseGap": ctx.Sizes.LooseGap,
+		"gutter":   ctx.Sizes.Gutter,
+		"nearGap":  ctx.Sizes.NearGap,
 		"sections": wrapped(welcomeNotes, welcomeCols),
 		"scroll":   &c.scroll,
 		"maxH":     max(height-welcomeChrome, 120),

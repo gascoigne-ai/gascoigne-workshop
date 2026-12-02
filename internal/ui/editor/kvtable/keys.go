@@ -1,6 +1,6 @@
 package kvtable
 
-import "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+import "github.com/gascoigne-ai/uitoolkit/core"
 
 // Keys claims Undo and Redo for the table that is showing, and reports
 // whether it did. Inside a cell or the bulk text, or while any other text

@@ -9,18 +9,20 @@ package app
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/state"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/window"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // App is the whole program's window. It implements ebiten.Game.
 type App struct {
 	window    *window.Component
-	sampler   core.Sampler // the input of a frame, with the desktop's key repeat
-	tps       int          // the update rate last set
-	title     string       // the window title last set
-	baseScale float64      // the platform's interface factor under the user's scale
-	display   DisplayScale // the desktop's display scale when the window system hides it; nil has none
+	device    *ebitenrender.Device // makes the canvas of each frame
+	sampler   core.Sampler         // the input of a frame, with the desktop's key repeat
+	tps       int                  // the update rate last set
+	title     string               // the window title last set
+	baseScale float64              // the platform's interface factor under the user's scale
+	display   DisplayScale         // the desktop's display scale when the window system hides it; nil has none
 }
 
 // The forwards below are what the program, the end-to-end screenshots and

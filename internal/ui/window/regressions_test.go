@@ -6,9 +6,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/bus"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/filedialog"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
+	"github.com/gascoigne-ai/uitoolkit/render"
 	"io"
 	"math"
 	"net/http"
@@ -236,8 +236,8 @@ func TestTheFindFieldKeepsPlainKeysAndUndoToItself(t *testing.T) {
 		a := jsonResponse(t, `{"id":1}`) // the find bar shows over a response
 		a.settings.Shortcuts = map[string]string{"new-request": "Q"}
 		count := len(a.tabs.Tabs())
-		a.Step(combo(ebiten.KeyF, true, false, false)) // opens the find bar with its field focused
-		a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyQ}, Typed: []rune("q")})
+		a.Step(combo(render.KeyF, true, false, false)) // opens the find bar with its field focused
+		a.Step(core.Input{Keys: []render.Key{render.KeyQ}, Typed: []rune("q")})
 		if len(a.tabs.Tabs()) != count {
 			t.Fatal("typing Q in the find field must not run its shortcut")
 		}

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
 )
@@ -13,9 +13,9 @@ func TestTheTablesOfferRowCommandsWithTheirDefaultKeys(t *testing.T) {
 	world := newWorld(t)
 	var ids []keymap.ID
 	defaults := map[keymap.ID]keymap.Chord{
-		"duplicate-row": {Key: int(ebiten.KeyD), Ctrl: true},
-		"move-row-up":   {Key: int(ebiten.KeyArrowUp), Alt: true},
-		"move-row-down": {Key: int(ebiten.KeyArrowDown), Alt: true},
+		"duplicate-row": {Key: int(render.KeyD), Ctrl: true},
+		"move-row-up":   {Key: int(render.KeyArrowUp), Alt: true},
+		"move-row-down": {Key: int(render.KeyArrowDown), Alt: true},
 	}
 	for _, command := range world.kv.Commands() {
 		ids = append(ids, command.ID)

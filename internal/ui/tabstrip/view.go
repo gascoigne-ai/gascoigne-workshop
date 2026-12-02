@@ -4,10 +4,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 var template = markup.Must("requesttabs.vml", source)
@@ -40,9 +40,9 @@ func (c *Component) View(ctx *w.Ctx) Node {
 		items = append(items, c.item(i, tab))
 	}
 	return sizes.Build(ctx, template, markup.Scope{
-		"looseGap":   w.LooseGap,
+		"looseGap":   ctx.Sizes.LooseGap,
 		"tabsH":      sizes.TabsH,
-		"tabGap":     w.TabGap,
+		"tabGap":     ctx.Sizes.TabGap,
 		"tabsScroll": &c.scroll,
 		"tabs":       items,
 		"tabBadgeW":  sizes.BadgeSlot(ctx, sizes.TabBadgeW),

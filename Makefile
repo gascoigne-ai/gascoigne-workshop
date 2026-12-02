@@ -15,7 +15,7 @@ test:
 # use); not part of check. Compare two runs with benchstat when installed.
 BENCHCOUNT ?= 6
 bench:
-	go test -run '^$$' -bench . -benchmem -count $(BENCHCOUNT) ./internal/ui/window ./uitoolkit/...
+	go test -run '^$$' -bench . -benchmem -count $(BENCHCOUNT) ./internal/ui/window
 
 # Short run of every fuzz target (package:Target pairs below); not part of
 # check. A crasher lands in the package's testdata/fuzz and becomes a
@@ -33,11 +33,6 @@ FUZZ_TARGETS = \
 	./internal/ui/format:FuzzCompact \
 	./internal/feature/send/adapter/protocol/ws:FuzzReadFrame \
 	./internal/feature/send/adapter/protocol:FuzzMCPDeliver \
-	./uitoolkit/markup:FuzzParse \
-	./uitoolkit/widget:FuzzEdit \
-	./uitoolkit/widget:FuzzFind \
-	./uitoolkit/widget:FuzzParseSVG \
-	./uitoolkit/widget:FuzzWrapRunes \
 	./internal/feature/send:FuzzParseSchema \
 	./internal/feature/request:FuzzParseMCPLists \
 	./internal/feature/request:FuzzParseServerInfo \
@@ -51,7 +46,6 @@ FUZZ_TARGETS = \
 	./internal/feature/history/adapter/historyfile:FuzzLoad \
 	./internal/feature/history/adapter/historyfile:FuzzLoadSent \
 	./internal/ui/response/respview:FuzzDecode \
-	./uitoolkit/theming:FuzzParseTheme \
 	./internal/feature/send/adapter/protocol:FuzzReadEvents \
 	./internal/feature/settings:FuzzParse \
 	./internal/feature/request:FuzzParseBulk \
@@ -61,13 +55,7 @@ FUZZ_TARGETS = \
 	./internal/feature/send/adapter/protocol:FuzzSample \
 	./internal/feature/request:FuzzToolFields \
 	./internal/feature/request:FuzzArguments \
-	./internal/ui/format:FuzzLines \
-	./uitoolkit/desktop/displayscale:FuzzParseMonitors \
-	./uitoolkit/desktop/keyrepeat:FuzzParseHyprland \
-	./uitoolkit/desktop/keyrepeat:FuzzParseGSettings \
-	./uitoolkit/desktop/keyrepeat:FuzzParseXset \
-	./uitoolkit/desktop/keyrepeat:FuzzParseMac \
-	./uitoolkit/desktop/keyrepeat:FuzzParseWindows
+	./internal/ui/format:FuzzLines
 fuzz:
 	@for target in $(FUZZ_TARGETS); do \
 		package=$${target%%:*}; name=$${target##*:}; \

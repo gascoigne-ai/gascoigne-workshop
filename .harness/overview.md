@@ -11,7 +11,7 @@ A desktop client in Go for REST, WebSocket, SSE, MCP and gRPC calls. One window,
 ```
 cmd/workshop         the program: flags, window, wiring of adapters into `Options`
 cmd/example-server   one local server per protocol, for the example requests
-uitoolkit/           the GPU toolkit; knows nothing of requests (`uitoolkit/doc.go`)
+(module)             github.com/gascoigne-ai/uitoolkit: the toolkit, in its own repo; knows nothing of requests
   core               primitives: tokens, colors, geometry, input, fonts, drawing
   view               the framework: element tree, layout, runtime, extension point
   widget             every component: buttons, menus, dialogs, tabs, fields, tables
@@ -70,7 +70,7 @@ Every frame the whole window tree is rebuilt from the window's state and the com
 | To add | Do |
 |---|---|
 | a protocol | implement `request.Sender` (and `Streamer` if it stays connected) in `feature/send/adapter/protocol`, add a row to `NewRegistry`; add its panes to the tables in `internal/ui/editor/panes.go` (the request side and the stream panes) and `internal/ui/window/panes.go` (the response side) |
-| a widget | `uitoolkit/widget`: a composition of `view` elements, or a `view.Custom` behavior when it needs its own layout, input or drawing; options, tests, the package doc index and the markup tables (`rules.md`, toolkit API rules) |
+| a widget | `widget` of the toolkit module (change it there): a composition of `view` elements, or a `view.Custom` behavior when it needs its own layout, input or drawing; options, tests, the package doc index and the markup tables (`rules.md`, toolkit API rules) |
 | a view | a package under `internal/ui/<area>/` (anatomy in `internal/CLAUDE.md`): a template string (a `const` at the end of the Go file) and a `Scope` in the file of the view; pinned with a `view.Dump` test; a state of the window that has no widget in it goes to a controller package first |
 | a setting | one row in `settings.Schema` (`feature/settings/schema.go`); the form, raw view, validation and reset read it |
 | a rule or state with no widget | a controller package directly under its domain: a `Model`, typed messages, a pure `Update` (`architecture/app.md`, State changes) |

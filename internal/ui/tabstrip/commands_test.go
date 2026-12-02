@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
 )
@@ -31,10 +31,10 @@ func TestTheStripOffersTabCommandsWithTheirDefaultKeys(t *testing.T) {
 		t.Fatalf("ids %v, want %v", ids, want)
 	}
 	defaults := map[keymap.ID]keymap.Chord{
-		"new-request": {Key: int(ebiten.KeyT), Ctrl: true},
-		"close-tab":   {Key: int(ebiten.KeyW), Ctrl: true},
-		"next-tab":    {Key: int(ebiten.KeyTab), Ctrl: true},
-		"prev-tab":    {Key: int(ebiten.KeyTab), Ctrl: true, Shift: true},
+		"new-request": {Key: int(render.KeyT), Ctrl: true},
+		"close-tab":   {Key: int(render.KeyW), Ctrl: true},
+		"next-tab":    {Key: int(render.KeyTab), Ctrl: true},
+		"prev-tab":    {Key: int(render.KeyTab), Ctrl: true, Shift: true},
 	}
 	for _, command := range commands {
 		if command.Default != defaults[command.ID] || command.Name == "" {

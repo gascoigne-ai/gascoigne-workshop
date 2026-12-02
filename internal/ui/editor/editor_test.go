@@ -1,6 +1,7 @@
 package editor
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"slices"
 	"testing"
 
@@ -20,8 +21,8 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/urlbar"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/ws"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // host answers every child's Tabs over real tabs, and the Connections the
@@ -59,7 +60,7 @@ func newEditor(t *testing.T) (*Component, *host) {
 	fake.set.Open(&request.Request{Name: "first", URL: "https://one.test", Params: []request.KV{{Name: "q", Value: "1", Enabled: true}}})
 	fake.set.Open(&request.Request{Name: "second", URL: "https://two.test", Params: []request.KV{{Name: "q", Value: "2", Enabled: true}}})
 	fake.set.Apply(tabs.Activate{Index: 0})
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

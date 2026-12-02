@@ -2,21 +2,22 @@ package urlbar
 
 import (
 	"context"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Widths the bar is pinned at: the main column of a 1280px window with the
@@ -99,7 +100,7 @@ type world struct {
 // newWorld is a bar over one open request.
 func newWorld(t *testing.T, req *request.Request) *world {
 	t.Helper()
-	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()))
+	ctx, err := core.NewCtx(theme.ThemeWith(settings.Default()), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,18 +214,18 @@ func TestURLFieldClaimsUndoAndTypedKeysWhileFocused(t *testing.T) {
 		input   core.Input
 		want    bool
 	}{
-		{"focused and Undo", true, false, core.Input{Undo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyZ}}, true},
-		{"focused and Redo", true, false, core.Input{Redo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyY}}, true},
-		{"focused and a letter", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyA}}, true},
-		{"focused and an arrow", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyArrowLeft}}, true},
-		{"focused and Escape", true, false, core.Input{Escape: true, Keys: []ebiten.Key{ebiten.KeyEscape}}, false},
-		{"focused and Ctrl+Enter", true, false, core.Input{Ctrl: true, Keys: []ebiten.Key{ebiten.KeyEnter}}, false},
-		{"focused and Ctrl+Space", true, false, core.Input{Ctrl: true, Keys: []ebiten.Key{ebiten.KeySpace}}, false},
-		{"focused and a function key", true, false, core.Input{Keys: []ebiten.Key{ebiten.KeyF5}}, false},
+		{"focused and Undo", true, false, core.Input{Undo: true, Ctrl: true, Keys: []render.Key{render.KeyZ}}, true},
+		{"focused and Redo", true, false, core.Input{Redo: true, Ctrl: true, Keys: []render.Key{render.KeyY}}, true},
+		{"focused and a letter", true, false, core.Input{Keys: []render.Key{render.KeyA}}, true},
+		{"focused and an arrow", true, false, core.Input{Keys: []render.Key{render.KeyArrowLeft}}, true},
+		{"focused and Escape", true, false, core.Input{Escape: true, Keys: []render.Key{render.KeyEscape}}, false},
+		{"focused and Ctrl+Enter", true, false, core.Input{Ctrl: true, Keys: []render.Key{render.KeyEnter}}, false},
+		{"focused and Ctrl+Space", true, false, core.Input{Ctrl: true, Keys: []render.Key{render.KeySpace}}, false},
+		{"focused and a function key", true, false, core.Input{Keys: []render.Key{render.KeyF5}}, false},
 		{"focused and no key", true, false, core.Input{}, false},
-		{"not focused and Undo", false, false, core.Input{Undo: true, Ctrl: true, Keys: []ebiten.Key{ebiten.KeyZ}}, false},
-		{"not focused and a letter", false, false, core.Input{Keys: []ebiten.Key{ebiten.KeyA}}, false},
-		{"focused field of a hidden tab", true, true, core.Input{Keys: []ebiten.Key{ebiten.KeyA}}, false},
+		{"not focused and Undo", false, false, core.Input{Undo: true, Ctrl: true, Keys: []render.Key{render.KeyZ}}, false},
+		{"not focused and a letter", false, false, core.Input{Keys: []render.Key{render.KeyA}}, false},
+		{"focused field of a hidden tab", true, true, core.Input{Keys: []render.Key{render.KeyA}}, false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

@@ -2,13 +2,14 @@ package formpage
 
 import (
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/theming"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/theming"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // faceSizeRow is one of the three size rows of the Appearance page: each is
@@ -161,7 +162,7 @@ func ctxAtFont(t *testing.T, font int) *core.Ctx {
 	t.Helper()
 	theme := testTheme()
 	theme = theme.WithTextSize(theming.FontSizes{UI: font, Small: max(font-2, 9), Code: font - 1}.Resolved())
-	ctx, err := core.NewCtx(theme)
+	ctx, err := core.NewCtx(theme, ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}

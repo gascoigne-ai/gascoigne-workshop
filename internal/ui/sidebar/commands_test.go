@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
@@ -22,8 +22,8 @@ func TestTheSidebarOffersCollectionCommandsWithTheirDefaultKeys(t *testing.T) {
 	_, side, _, _ := withShop(t)
 	var ids []keymap.ID
 	defaults := map[keymap.ID]keymap.Chord{
-		"open-workspace":   {Key: int(ebiten.KeyO), Ctrl: true},
-		"close-collection": {Key: int(ebiten.KeyW), Ctrl: true, Shift: true},
+		"open-workspace":   {Key: int(render.KeyO), Ctrl: true},
+		"close-collection": {Key: int(render.KeyW), Ctrl: true, Shift: true},
 	}
 	for _, command := range side.Commands() {
 		ids = append(ids, command.ID)

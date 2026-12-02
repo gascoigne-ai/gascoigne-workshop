@@ -2,6 +2,7 @@ package destpicker
 
 import (
 	"flag"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"image/color"
 	"os"
 	"path/filepath"
@@ -12,8 +13,8 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/collections"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/transfer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/*.dump")
@@ -66,7 +67,8 @@ func newCtx(t *testing.T) *core.Ctx {
 	ctx, err := core.NewCtx(core.Theme{
 		Colors:   map[core.Token]color.RGBA{core.Text: core.RGB(0xffffff), core.Bg: core.RGB(0x101010)},
 		FontSize: 14, SmallSize: 12, MonoSize: 13,
-	})
+	}, ebitenrender.NewDevice())
+
 	if err != nil {
 		t.Fatal(err)
 	}

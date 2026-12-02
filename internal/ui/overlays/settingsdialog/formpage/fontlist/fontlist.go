@@ -18,15 +18,13 @@
 package fontlist
 
 import (
-	"bytes"
-
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist/logic"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // builtIn is the name the list shows for the embedded font.
@@ -49,7 +47,7 @@ type List struct {
 
 	open   *logic.Opened // nil while closed
 	scroll ScrollState
-	faces  map[string]*text.GoTextFaceSource // by file; nil when the file could not be read
+	faces  map[string]render.FontSource // by file; nil when the file could not be read
 }
 
 // Open opens the list for role below the pointer, on the family in use.
@@ -113,18 +111,19 @@ func (l *List) names() []string {
 
 // face is the font of family, read the first time it is asked for; nil
 // when the file cannot be read, which draws the name in the interface font.
-func (l *List) face(host Host, family fonts.Family) *text.GoTextFaceSource {
-	if source, seen := l.faces[family.Regular]; seen {
-		return source
+func (l *List) face(ctx *w.Ctx, host Host, family fonts.Family) render.FontSource {
+	source, seen := l.faces[family.Regular]
+	if !seen {
+		if l.faces == nil {
+			l.faces = map[string]render.FontSource{}
+		}
+		if regular, _, err := host.FontStore().Load(fonts.Family{Name: family.Name, Regular: family.Regular}); err == nil {
+			if loaded, err := ctx.Device.NewFontSource(regular); err == nil {
+				source = loaded
+			}
+		}
+		l.faces[family.Regular] = source
 	}
-	if l.faces == nil {
-		l.faces = map[string]*text.GoTextFaceSource{}
-	}
-	var source *text.GoTextFaceSource
-	if regular, _, err := host.FontStore().Load(fonts.Family{Name: family.Name, Regular: family.Regular}); err == nil {
-		source, _ = text.NewGoTextFaceSource(bytes.NewReader(regular))
-	}
-	l.faces[family.Regular] = source
 	return source
 }
 

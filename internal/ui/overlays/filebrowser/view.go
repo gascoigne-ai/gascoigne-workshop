@@ -4,10 +4,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
 	browsing "github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/filebrowser"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // The size of the browser.
@@ -19,7 +19,7 @@ const (
 )
 
 // browserFootH is the footer's buttons and its padding.
-func browserFootH(faces w.Sizes) int { return faces.Row + 2*w.Gutter }
+func browserFootH(faces w.Sizes) int { return faces.Row + 2*faces.Gutter }
 
 var (
 	browserTemplate    = markup.Must("filebrowser.vml", filebrowserSource)

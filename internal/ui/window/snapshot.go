@@ -3,10 +3,9 @@ package window
 import (
 	"image"
 
-	"github.com/hajimehoshi/ebiten/v2"
-
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // baseSnapshot is the window under a modal overlay (the base column and the
@@ -35,7 +34,7 @@ import (
 // Invariant: image is nil exactly when phase is snapNone.
 type baseSnapshot struct {
 	phase    snapshotPhase
-	image    *ebiten.Image
+	image    render.Offscreen
 	geometry snapshotGeometry // what the image was drawn for
 	paints   int              // how often the base was drawn into the image, for tests
 }
@@ -140,7 +139,7 @@ func (snap *baseSnapshot) mark() {
 // release frees the image.
 func (snap *baseSnapshot) release() {
 	if snap.image != nil {
-		snap.image.Deallocate()
+		snap.image.Release()
 	}
 	*snap = baseSnapshot{paints: snap.paints}
 }
@@ -155,7 +154,7 @@ func caretNow(ctx *core.Ctx) caretUse {
 
 // draw paints root into screen: the base from the image (drawn first when
 // it is missing or stale) and the layers above it into screen.
-func (snap *baseSnapshot) draw(ctx *core.Ctx, root view.Node, screen *ebiten.Image) {
+func (snap *baseSnapshot) draw(ctx *core.Ctx, root view.Node, screen render.Canvas) {
 	layer := view.ModalLayer(ctx, root)
 	current := snapshotGeometry{size: screen.Bounds().Size(), scale: ctx.Scale, layer: layer}
 	if snap.geometry.caret != caretUnused {
@@ -168,14 +167,14 @@ func (snap *baseSnapshot) draw(ctx *core.Ctx, root view.Node, screen *ebiten.Ima
 		return
 	case snapReallocate:
 		if snap.image != nil {
-			snap.image.Deallocate()
+			snap.image.Release()
 		}
-		snap.image = ebiten.NewImage(current.size.X, current.size.Y)
+		snap.image = ctx.Device.NewOffscreen(current.size.X, current.size.Y)
 		snap.paint(ctx, root, current)
 	case snapRedraw:
 		snap.paint(ctx, root, current)
 	}
-	screen.DrawImage(snap.image, nil)
+	screen.DrawImage(snap.image, 0, 0, 1, render.FilterNearest)
 	view.DrawFrom(ctx, root, layer, screen)
 }
 

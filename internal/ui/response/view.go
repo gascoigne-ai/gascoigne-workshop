@@ -9,12 +9,12 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/response/respview"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
 	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 // paneViews draws each pane, by its Pane. An array over the enum: the panes
@@ -62,9 +62,12 @@ var (
 func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) Node {
 	state := c.state(tab)
 	if state.picture != nil {
+		if state.shown == nil {
+			state.shown = ctx.Device.NewImage(state.picture)
+		}
 		return sizes.Build(ctx, responsePictureTemplate, markup.Scope{
 			"pictureInfo": state.pictureInfo,
-			"picture":     state.picture,
+			"picture":     state.shown,
 			"save":        func() { c.saveBody(tab) },
 		})
 	}
@@ -130,7 +133,7 @@ func (c *Component) headersView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.Scroll
 		},
 	}
 	return sizes.Build(ctx, headersTemplate, markup.Scope{
-		"pad":    w.Gutter,
+		"pad":    ctx.Sizes.Gutter,
 		"scroll": scroll,
 		"spec":   spec,
 	})
@@ -148,9 +151,9 @@ func headerRows(headers []request.KV) []widget.TableRow {
 var timelineTemplate = markup.Must("notepane.vml", notepaneSource)
 
 // timelineView is the timing of the response as text.
-func (c *Component) timelineView(_ *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
+func (c *Component) timelineView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	return timelineTemplate.MustBuild(markup.Scope{
-		"gutter": w.Gutter,
+		"gutter": ctx.Sizes.Gutter,
 		"scroll": scroll,
 		"note":   respview.Timeline(tab.Resp),
 	})

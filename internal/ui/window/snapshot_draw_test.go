@@ -2,21 +2,20 @@ package window
 
 import (
 	"fmt"
+	"github.com/gascoigne-ai/uitoolkit/render"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
-
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // drawnElements draws the frame as the app does and says how many elements
 // the draw walked.
-func drawnElements(app *Component, screen *ebiten.Image) int {
+func drawnElements(app *Component, screen render.Offscreen) int {
 	app.ctx.Stats = &core.DrawStats{}
 	app.dirty = true
 	app.Draw(screen)
@@ -26,7 +25,7 @@ func drawnElements(app *Component, screen *ebiten.Image) int {
 // wholeElements is how many elements a full draw of the frame's tree walks.
 func wholeElements(app *Component) int {
 	app.ctx.Stats = &core.DrawStats{}
-	view.Draw(app.ctx, app.frameTree(), ebiten.NewImage(app.w, app.h))
+	view.Draw(app.ctx, app.frameTree(), newScreen(app.w, app.h))
 	return app.ctx.Stats.Elements
 }
 
@@ -34,14 +33,14 @@ func wholeElements(app *Component) int {
 func topElements(app *Component) int {
 	tree := app.frameTree()
 	app.ctx.Stats = &core.DrawStats{}
-	view.DrawFrom(app.ctx, tree, view.ModalLayer(app.ctx, tree), ebiten.NewImage(app.w, app.h))
+	view.DrawFrom(app.ctx, tree, view.ModalLayer(app.ctx, tree), newScreen(app.w, app.h))
 	return app.ctx.Stats.Elements
 }
 
 // A fixed clock the caret blinks by, with the tree filter focused (a base
 // field that keeps the focus under the dialog) and the settings dialog open
 // and drawn once.
-func snapshotApp(t *testing.T) (*Component, *time.Time, *ebiten.Image) {
+func snapshotApp(t *testing.T) (*Component, *time.Time, render.Offscreen) {
 	t.Helper()
 	a := testApp(t)
 	clock := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
@@ -51,7 +50,7 @@ func snapshotApp(t *testing.T) (*Component, *time.Time, *ebiten.Image) {
 	scripted.click("focus the tree filter", 180, headerH/2)
 	a.over.Settings.Show()
 	scripted.idle("dialog opens", 2)
-	screen := ebiten.NewImage(a.w, a.h)
+	screen := newScreen(a.w, a.h)
 	drawnElements(a, screen)
 	return a, &clock, screen
 }
@@ -150,7 +149,7 @@ func TestABaseChangeUnderTheDialogRedrawsTheBase(t *testing.T) {
 			a.Step(core.Input{X: a.lastIn.X, Y: a.lastIn.Y})
 		}},
 		{"the caret phase of a focused base field", func(t *testing.T, a *Component, clock *time.Time) {
-			*clock = clock.Add(core.CaretHalfPeriod + time.Millisecond)
+			*clock = clock.Add(a.ctx.Feel().CaretHalfPeriod + time.Millisecond)
 			a.Step(core.Input{X: a.lastIn.X, Y: a.lastIn.Y})
 		}},
 	}
@@ -166,7 +165,7 @@ func TestABaseChangeUnderTheDialogRedrawsTheBase(t *testing.T) {
 				for range quietSteps {
 					a.Step(core.Input{X: a.lastIn.X, Y: a.lastIn.Y})
 				}
-				screen = ebiten.NewImage(a.w, a.h)
+				screen = newScreen(a.w, a.h)
 				got := drawnElements(a, screen)
 				if whole := wholeElements(a); got != whole {
 					t.Errorf("the draw walked %d elements, want the whole %d", got, whole)
@@ -185,7 +184,7 @@ func TestTheSnapshotMatchesTheBaseAcrossASession(t *testing.T) {
 	a := testApp(t)
 	clock := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 	a.now = func() time.Time { return clock }
-	screen := ebiten.NewImage(a.w, a.h)
+	screen := newScreen(a.w, a.h)
 	var drawnDump string
 	lastPaints := 0
 	reuses := 0
@@ -274,10 +273,10 @@ func TestTheSnapshotMatchesTheBaseAcrossASession(t *testing.T) {
 	idle("response shown", 2)
 
 	a.setSize(1000, 700, 1)
-	screen = ebiten.NewImage(a.w, a.h)
+	screen = newScreen(a.w, a.h)
 	idle("after the resize", 2)
 	a.setSize(1000, 700, 1.25)
-	screen = ebiten.NewImage(int(float64(a.w)*1.25), int(float64(a.h)*1.25))
+	screen = newScreen(int(float64(a.w)*1.25), int(float64(a.h)*1.25))
 	idle("after the scale change", 2)
 
 	a.confirm("Sure?", "Really?", "OK", func() {})

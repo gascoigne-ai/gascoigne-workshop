@@ -2,21 +2,21 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/shortcutpage"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
 func TestRecordingATakenKeyOffersReplaceAndSavesNothingYet(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyT, true, false, false)) // Ctrl+T is "New request"
+	a.Step(combo(render.KeyT, true, false, false)) // Ctrl+T is "New request"
 	if a.over.Settings.Shortcuts.Recording() != "" {
 		t.Fatal("recording should end: the user decides now")
 	}
@@ -36,7 +36,7 @@ func TestReplaceGivesTheKeyToThisActionAndUnbindsTheOther(t *testing.T) {
 	a := testApp(t)
 	path := a.SettingsPath()
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	a.over.Settings.Shortcuts.Replace(a.over.Settings, "close-tab")
 	if shortcutpage.KeyText(a.over.Settings, "close-tab") != "Ctrl+T" || shortcutpage.KeyText(a.over.Settings, "new-request") != "Unbound" {
 		t.Fatalf("close-tab %q, new-request %q", shortcutpage.KeyText(a.over.Settings, "close-tab"), shortcutpage.KeyText(a.over.Settings, "new-request"))
@@ -52,7 +52,7 @@ func TestReplaceGivesTheKeyToThisActionAndUnbindsTheOther(t *testing.T) {
 func TestRecordingAgainDropsAPendingReplace(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyT, true, false, false))
+	a.Step(combo(render.KeyT, true, false, false))
 	a.over.Settings.Shortcuts.Start("close-tab")
 	if _, ok := a.over.Settings.Shortcuts.Pending("close-tab"); ok {
 		t.Fatal("a new recording keeps the old pending choice")
@@ -74,7 +74,7 @@ func TestClearUnbindsAnActionAndResetBringsTheDefaultBack(t *testing.T) {
 func TestAKeyThatTypesTextIsAWarningNotARefusal(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Shortcuts.Start("close-tab")
-	a.Step(combo(ebiten.KeyJ, false, false, false)) // a plain letter types text
+	a.Step(combo(render.KeyJ, false, false, false)) // a plain letter types text
 	if a.settings.Shortcuts["close-tab"] != "J" {
 		t.Fatalf("shortcuts = %v", a.settings.Shortcuts)
 	}
@@ -102,11 +102,11 @@ func TestArrowKeysMoveTheShortcutSelectionOnTheShownPage(t *testing.T) {
 	a := testApp(t)
 	shortcutsPageOpen(a)
 	first, second := string(a.keymap().Commands()[0].ID), string(a.keymap().Commands()[1].ID)
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyArrowDown}})
+	a.Step(core.Input{Keys: []render.Key{render.KeyArrowDown}})
 	if got := a.over.Settings.Shortcuts.Selected(); got != first {
 		t.Fatalf("selected %q after Down, want %q", got, first)
 	}
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyArrowDown}})
+	a.Step(core.Input{Keys: []render.Key{render.KeyArrowDown}})
 	if got := a.over.Settings.Shortcuts.Selected(); got != second {
 		t.Fatalf("selected %q after Down again, want %q", got, second)
 	}
@@ -118,12 +118,12 @@ func TestEnterRecordsTheSelectedShortcutAndTheKeyIsSaved(t *testing.T) {
 	a := testApp(t)
 	shortcutsPageOpen(a)
 	first := string(a.keymap().Commands()[0].ID)
-	a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyArrowDown}})
+	a.Step(core.Input{Keys: []render.Key{render.KeyArrowDown}})
 	a.Step(core.Input{Enter: true})
 	if got := a.over.Settings.Shortcuts.Recording(); got != first {
 		t.Fatalf("recording %q after Enter, want %q", got, first)
 	}
-	a.Step(combo(ebiten.KeyF9, false, false, false))
+	a.Step(combo(render.KeyF9, false, false, false))
 	if got := a.settings.Shortcuts[first]; got != "F9" {
 		t.Fatalf("saved shortcuts %v, want %s=F9", a.settings.Shortcuts, first)
 	}
@@ -142,7 +142,7 @@ func TestArrowKeysLeaveTheShortcutSelectionWhenThePageIsNotShown(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			a := testApp(t)
 			prepare(a)
-			a.Step(core.Input{Keys: []ebiten.Key{ebiten.KeyArrowDown}})
+			a.Step(core.Input{Keys: []render.Key{render.KeyArrowDown}})
 			if got := a.over.Settings.Shortcuts.Selected(); got != "" {
 				t.Fatalf("selected %q, want none", got)
 			}

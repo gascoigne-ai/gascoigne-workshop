@@ -14,19 +14,19 @@ import (
 	"strings"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // The size of the dialog: a title bar, a list of pages on the left and the
 // page on the right.
 const (
 	DialogWidth  = 760
-	DialogMaxH   = w.DialogMaxH
-	ScreenMargin = w.DialogMargin // kept free around the dialog in a small window
-	MinWidth     = 520            // the smallest the user can make it
+	DialogMaxH   = 560 // the tallest the dialog grows by itself
+	ScreenMargin = 40  // kept free around the dialog in a small window
+	MinWidth     = 520 // the smallest the user can make it
 	MinHeight    = 360
 	DialogNavW   = 170
 )
@@ -37,9 +37,6 @@ const (
 	toolbarBtnW = 60
 	editBtnW    = 150
 )
-
-// navGap is the gap between two pages in the list beside the form.
-const navGap = w.StepHair
 
 // Host is what the dialog needs from the application: reads, and Send for
 // everything it asks to be done.
@@ -164,7 +161,7 @@ func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 		"raw":      d.Raw,
 		"rawView":  raw,
 		"navW":     DialogNavW,
-		"navGap":   navGap,
+		"navGap":   ctx.Sizes.Steps.Hair, // the gap between two pages in the list beside the form,
 		"nav":      nav,
 		"scroll":   &d.scroll,
 		"page":     d.pageContent(ctx, host, cur),

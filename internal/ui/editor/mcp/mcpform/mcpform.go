@@ -4,18 +4,15 @@ package mcpform
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 	"maps"
 )
 
 // maxH is the tallest the form's fields grow before they scroll.
 const maxH = 360
-
-// fieldGap is the gap between the name row of a field and its input.
-const fieldGap = w.StepHair
 
 // Form is the dialog content of a tool call: one input per property.
 type Form struct {
@@ -122,7 +119,7 @@ func (form *Form) View(ctx *w.Ctx, host Host) Node {
 		fields[i] = form.fieldRow(field)
 	}
 	return formTemplate.MustBuild(markup.Scope{
-		"fieldGap":    fieldGap,
+		"fieldGap":    ctx.Sizes.Steps.Hair, // the gap between the name row of a field and its input
 		"description": form.Tool.Description,
 		"scroll":      &form.scroll,
 		"maxH":        maxH,

@@ -6,10 +6,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sidebar/logic"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
 var (
@@ -118,7 +118,7 @@ func (c *Component) treeItemOf(ctx *w.Ctx, row collection.Row) treeItem {
 	node := row.Node()
 	item := treeItem{
 		Name:     row.Name,
-		Indent:   w.Gutter + row.Depth*sizes.TreeIndent,
+		Indent:   ctx.Sizes.Gutter + row.Depth*sizes.TreeIndent,
 		Press:    func() { c.press(row) },
 		Menu:     func(pointerX, pointerY int) { c.deps.Menus.Open(pointerX, pointerY, c.RowMenu(row)) },
 		DragOver: func() { c.tree.Over(node) },

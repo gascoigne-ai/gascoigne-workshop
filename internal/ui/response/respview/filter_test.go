@@ -1,7 +1,7 @@
 package respview
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 	"testing"
 )
 

@@ -40,8 +40,10 @@ package response
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/viewer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/widget"
+	"image"
+
+	"github.com/gascoigne-ai/uitoolkit/render"
 )
 
 // Pane is one of the four tabs of the response area.
@@ -65,7 +67,8 @@ type Component struct {
 // state is what one tab keeps of its response between frames.
 type state struct {
 	view        widget.CodeView  // the body as lines
-	picture     *ebiten.Image    // the body when it is an image
+	picture     image.Image      // the body when it is an image, decoded
+	shown       render.Image     // picture as the renderer draws it, made when the view first needs it
 	pictureInfo string           // "PNG 640x480, 12.5KB"
 	look        viewer.Model     // the view mode, the find bar and its active match
 	compactAll  []widget.Line    // the unfiltered compact lines, kept while a search filters the view

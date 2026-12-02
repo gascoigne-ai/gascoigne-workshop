@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
@@ -15,9 +15,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/storage"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/shortcutpage"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // fakeApp answers every Deps interface of the component and records what the
@@ -78,8 +78,8 @@ func (f *fakeApp) Pick(title string, done func(path string)) func() {
 }
 func (f *fakeApp) Keymap() keymap.Keymap {
 	commands := []keymap.Command{
-		{ID: "send", Name: "Send request", Default: keymap.Chord{Key: int(ebiten.KeyEnter), Ctrl: true}},
-		{ID: "focus-url", Name: "Focus URL", Default: keymap.Chord{Key: int(ebiten.KeyL), Ctrl: true}},
+		{ID: "send", Name: "Send request", Default: keymap.Chord{Key: int(render.KeyEnter), Ctrl: true}},
+		{ID: "focus-url", Name: "Focus URL", Default: keymap.Chord{Key: int(render.KeyL), Ctrl: true}},
 	}
 	return keymap.Resolve(f.current.Shortcuts, commands, shortcutpage.ParseChord)
 }
@@ -292,7 +292,7 @@ func TestTheSettingsCommandOpensTheDialog(t *testing.T) {
 	if len(commands) != 1 || commands[0].ID != "settings" || commands[0].Name != "Settings" {
 		t.Fatalf("commands %+v", commands)
 	}
-	if want := (keymap.Chord{Key: int(ebiten.KeyComma), Ctrl: true}); commands[0].Default != want {
+	if want := (keymap.Chord{Key: int(render.KeyComma), Ctrl: true}); commands[0].Default != want {
 		t.Fatalf("default %+v, want %+v", commands[0].Default, want)
 	}
 	commands[0].Run()
@@ -307,7 +307,7 @@ func TestKeysBelongToTheRecordingWhileAKeyIsRecorded(t *testing.T) {
 	if !component.Recording() {
 		t.Fatal("Start did not begin recording")
 	}
-	if !component.Keys(w.Input{Keys: []ebiten.Key{ebiten.KeyQ}, Ctrl: true}) {
+	if !component.Keys(w.Input{Keys: []render.Key{render.KeyQ}, Ctrl: true}) {
 		t.Fatal("the recording did not swallow the keys")
 	}
 	if component.Recording() || app.current.Shortcuts["send"] != "Ctrl+Q" {
@@ -317,7 +317,7 @@ func TestKeysBelongToTheRecordingWhileAKeyIsRecorded(t *testing.T) {
 
 func TestKeysMoveThroughTheShortcutsPageOnlyWhileItIsShown(t *testing.T) {
 	component, _, _ := newComponent(t, storage.Writable)
-	down := w.Input{Keys: []ebiten.Key{ebiten.KeyArrowDown}}
+	down := w.Input{Keys: []render.Key{render.KeyArrowDown}}
 	if component.Keys(down) {
 		t.Fatal("a closed dialog took the keys")
 	}

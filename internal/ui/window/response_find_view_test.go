@@ -3,10 +3,10 @@ package window
 import (
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
 	"io"
 	"net/http"
@@ -20,7 +20,7 @@ const findBody = `{"id":1,"ids":[1]}`
 // empty query, the active hit of all hits, or that there is none.
 func TestTheFindCounterFollowsTheQuery(t *testing.T) {
 	a := jsonResponse(t, findBody)
-	a.Step(combo(ebiten.KeyF, true, false, false))
+	a.Step(combo(render.KeyF, true, false, false))
 	a.typeText("id")
 	textCenter(t, a, "1/2")
 	a.Step(core.Input{Enter: true})
@@ -77,7 +77,7 @@ func TestTheFindFieldHasTheTextMenu(t *testing.T) {
 func TestCtrlFOpensFindAndTypingSearches(t *testing.T) {
 	a := jsonResponse(t, `{"id":1,"name":"x","ids":[1,2]}`)
 	tab := a.cur()
-	a.Step(combo(ebiten.KeyF, true, false, false))
+	a.Step(combo(render.KeyF, true, false, false))
 	if !a.resp.Look(tab.Tab).FindOpen || !a.resp.Field(tab.Tab).Focused {
 		t.Fatalf("findOpen %v focused %v", a.resp.Look(tab.Tab).FindOpen, a.resp.Field(tab.Tab).Focused)
 	}
@@ -125,7 +125,7 @@ func TestFindButtonsAndClose(t *testing.T) {
 func TestEscapeClosesFindBeforeAnythingElse(t *testing.T) {
 	a := jsonResponse(t, `{"id":1}`)
 	tab := a.cur()
-	a.Step(combo(ebiten.KeyF, true, false, false))
+	a.Step(combo(render.KeyF, true, false, false))
 	a.typeText("id")
 	a.Step(core.Input{Escape: true})
 	if a.resp.Look(tab.Tab).FindOpen || len(a.resp.Code(tab.Tab).Find("")) != 0 {
@@ -139,7 +139,7 @@ func TestEscapeClosesFindBeforeAnythingElse(t *testing.T) {
 func TestANewResponseRerunsAnOpenSearch(t *testing.T) {
 	a := jsonResponse(t, `{"id":1}`)
 	tab := a.cur()
-	a.Step(combo(ebiten.KeyF, true, false, false))
+	a.Step(combo(render.KeyF, true, false, false))
 	a.typeText("id")
 
 	srv := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {

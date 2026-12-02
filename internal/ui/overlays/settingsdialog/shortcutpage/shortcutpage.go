@@ -14,16 +14,16 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/render"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/keymap"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
-	w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/engine"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/markup"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/engine"
+	"github.com/gascoigne-ai/uitoolkit/markup"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // ParseChord reads the text of a binding in the settings as a keymap.Parse:
@@ -47,7 +47,7 @@ func ChordOf(binding engine.Binding) (keymap.Chord, bool) {
 
 // BindingOf is the binding of a chord.
 func BindingOf(chord keymap.Chord) engine.Binding {
-	return engine.Binding{Key: ebiten.Key(chord.Key), Ctrl: chord.Ctrl, Shift: chord.Shift, Alt: chord.Alt, Bound: true}
+	return engine.Binding{Key: render.Key(chord.Key), Ctrl: chord.Ctrl, Shift: chord.Shift, Alt: chord.Alt, Bound: true}
 }
 
 // Host is what the page needs of the application.
@@ -123,7 +123,7 @@ func Refuse(binding engine.Binding) error {
 			}
 		}
 	}
-	if binding.Key == ebiten.KeyEscape && !binding.Ctrl && !binding.Alt {
+	if binding.Key == render.KeyEscape && !binding.Ctrl && !binding.Alt {
 		return errors.New("Escape closes menus and dialogs")
 	}
 	return nil
@@ -244,11 +244,11 @@ func (p *Page) RecordKey(host Host, input w.Input) bool {
 func (p *Page) record(host Host, id string, binding engine.Binding) {
 	plain := !binding.Ctrl && !binding.Alt && !binding.Shift
 	switch {
-	case plain && binding.Key == ebiten.KeyEscape:
+	case plain && binding.Key == render.KeyEscape:
 		p.recording = ""
 		p.notes.SetNote(id, "")
 		return
-	case plain && binding.Key == ebiten.KeyBackspace:
+	case plain && binding.Key == render.KeyBackspace:
 		p.set(host, id, keymap.Chord{}, false)
 	default:
 		if err := Refuse(binding); err != nil {
@@ -329,9 +329,9 @@ func (p *Page) Navigate(input w.Input, host Host) {
 	shown := p.visible(host)
 	index := p.selection(shown)
 	switch {
-	case input.Pressed(ebiten.KeyArrowDown) && len(shown) > 0:
+	case input.Pressed(render.KeyArrowDown) && len(shown) > 0:
 		p.selected = string(shown[min(index+1, len(shown)-1)].ID)
-	case input.Pressed(ebiten.KeyArrowUp) && index > 0:
+	case input.Pressed(render.KeyArrowUp) && index > 0:
 		p.selected = string(shown[index-1].ID)
 	case input.Enter && index >= 0:
 		p.Start(p.selected)
@@ -446,7 +446,7 @@ func (p *Page) keystrokes(host Host, keys keymap.Keymap, command keymap.Command)
 	_, bound := keys.Chord(command.ID)
 	switch {
 	case p.recording == string(command.ID):
-		return Row(Bg(w.Accent), Control("primary"), PadX(w.NearGap), HOf(w.CompactOf),
+		return Row(Bg(w.Accent), Control("primary"), PadXOf(w.NearGapOf), HOf(w.CompactOf),
 			Text("Press keys...", Small(), Color(w.AccentText)))
 	case !bound:
 		return Text("Unbound", Small(), Muted())

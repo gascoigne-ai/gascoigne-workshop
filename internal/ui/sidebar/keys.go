@@ -1,8 +1,8 @@
 package sidebar
 
 import (
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
 )
 
 // Keys handles Up, Down, Enter, F2 and Delete while the tree has the
@@ -23,17 +23,17 @@ func (c *Component) Keys(in core.Input, textFocused bool, width int) bool {
 	acted := false
 	for _, key := range in.Keys {
 		switch key {
-		case ebiten.KeyArrowDown:
+		case render.KeyArrowDown:
 			c.tree.Step(rows, 1)
-		case ebiten.KeyArrowUp:
+		case render.KeyArrowUp:
 			c.tree.Step(rows, -1)
-		case ebiten.KeyEnter:
+		case render.KeyEnter:
 			c.activateSelected(rows)
-		case ebiten.KeyF2:
+		case render.KeyF2:
 			if node := c.tree.Selected(); !node.None() {
 				c.deps.Nodes.Rename(node)
 			}
-		case ebiten.KeyDelete:
+		case render.KeyDelete:
 			c.deps.Nodes.Delete(c.tree.Selected())
 		default:
 			continue

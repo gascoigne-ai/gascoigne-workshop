@@ -1,6 +1,6 @@
 package settingsdialog
 
-import w "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
+import w "github.com/gascoigne-ai/uitoolkit/core"
 
 // Recording reports whether the Shortcuts page waits for the key of an
 // action. While it does, every key belongs to the recording.

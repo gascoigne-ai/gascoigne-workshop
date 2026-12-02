@@ -3,15 +3,16 @@ package fontlist
 import (
 	"fmt"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
-	"github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/desktop/fonts"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
+	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	core "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/core"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/view"
-	. "github.com/gascoigne-ai/gascoigne-workshop/uitoolkit/widget"
+	core "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
+	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Window sizes the open list is pinned at: the fake host's own size, and a
@@ -63,7 +64,7 @@ func TestTheFontListLaysOutAsPinned(t *testing.T) {
 			d.Open(testCtx(t), host, tc.role)
 			d.Search = NewTextField(tc.search)
 			root := inWindow(d.View(testCtx(t), host))
-			ctx, err := core.NewCtx(testTheme())
+			ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -94,7 +95,7 @@ type listDriver struct {
 
 func newListDriver(t *testing.T, families []fonts.Family) *listDriver {
 	t.Helper()
-	ctx, err := core.NewCtx(testTheme())
+	ctx, err := core.NewCtx(testTheme(), ebitenrender.NewDevice())
 	if err != nil {
 		t.Fatal(err)
 	}
