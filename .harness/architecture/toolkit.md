@@ -6,16 +6,18 @@ pinned in `go.mod`. Its architecture, API rules and look are in that repo's `.ha
 
 - `core`, `view`, `widget`, `markup`, `theming`, `engine`: the widgets, layout, templates and themes.
 - `desktop/*`: Dock icon, display scale, key repeat, file chooser, installed fonts, system report.
-- `backend/ebiten` (package `ebitenrender`, its own module): the renderer. Only `internal/app`, `cmd` and
-  test code import it; views draw on a `render.Canvas` and make images and fonts through `ctx.Device`.
+- `backend/wgpu` (packages `wgpurender`, `wgpuwindow`, its own module): the renderer and the window, wgpu-native
+  bound without cgo; it downloads the pinned library on the first run. `cmd/workshop` opens the window; `internal/app`
+  and the views see only `render.Host`, `render.Canvas` and `ctx.Device`.
+- `backend/ebiten` is used by tests (`ebitenrender.NewDevice` as the headless device) and by the screenshot tool
+  `e2e/cmd/shot`, whose goldens are Ebitengine's.
 
 **What the app owns.**
-- `app.App` is an `ebiten.Game` that samples input with `ebitenrender.ReadInput`, wraps the screen with
-  `Device.NewCanvas` and calls `ui/window`. The window calls (title, size, icon, TPS) stay in `cmd/workshop`.
-  Why not `ebitenrender.Window` with a `render.Scheduler` host: it paces frames on its own and would fight the
-  app's pacer. Revisit when the pacer moves into the toolkit.
-- `window.Ports.Device` is the renderer; it is required. `app.NewApp` makes an Ebitengine one when
-  `Options.Device` is nil.
+- `app.App` is a `render.Host`: `Layout`, `Update` (samples input from the window's `ReadInput`), `Draw`, `Cursor`.
+  The wgpu window has no call for the title, the TPS or the window position, so the title is fixed at start, the pacer's
+  TPS is not applied and only the size of the last run is restored (clamped to 3840 px). The window runs under
+  XWayland at scale 1 on Wayland until the toolkit has a native window (its task 016z).
+- `window.Ports.Device` is the renderer; it is required. `cmd/workshop` passes the window's device in `Options.Device`.
 - Layer check (`e2e/layers_test.go`): imports of the toolkit count as the zone `toolkit` under the path
   `uitoolkit/...`, so the rules in `internal/CLAUDE.md` still apply to them.
 - Sizes are not constants: read them from `ctx.Sizes`, or pass `...Of` options (`PadOf(w.GutterOf)`); tests read

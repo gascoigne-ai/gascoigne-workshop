@@ -34,6 +34,7 @@ import (
 	"github.com/gascoigne-ai/uitoolkit/desktop/keyrepeat"
 	"github.com/gascoigne-ai/uitoolkit/desktop/systeminfo"
 
+	"github.com/gascoigne-ai/uitoolkit/window"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -76,6 +77,8 @@ func main() {
 		log.Fatal("-screenshot PATH is required")
 	}
 	run.opts.DrawEveryFrame = true
+	device := ebitenrender.NewDevice()
+	run.opts.Device = device
 	window, err := app.NewApp(run.opts)
 	if err != nil {
 		log.Fatal(err)
@@ -83,7 +86,8 @@ func main() {
 	if run.openMenu {
 		window.Driver().OpenSettingsMenu()
 	}
-	shot := newCapture(window, run.path, run.sendOnStart, run.scene.steps())
+	window.UseInput(ebitenrender.ReadInput)
+	shot := newCapture(window, device, run.path, run.sendOnStart, run.scene.steps())
 	if err := openWindow(shot, run.windowW, run.windowH); err != nil {
 		log.Fatal(err)
 	}
@@ -150,14 +154,10 @@ func adapters(opts *app.Options) {
 	opts.DefaultWorkspace = settingsfile.DefaultWorkspace()
 }
 
-// openWindow sizes the window and runs the game until it ends.
-func openWindow(game ebiten.Game, width, height int) error {
-	ebiten.SetWindowSize(width, height)
-	ebiten.SetWindowTitle("Gascoigne Workshop")
-	ebiten.SetWindowSizeLimits(720, 480, -1, -1) // below this the panes cannot show their controls
-	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	ebiten.SetScreenClearedEveryFrame(false) // frames without changes are skipped in App.Draw
-	if err := ebiten.RunGame(game); err != nil && !errors.Is(err, ebiten.Termination) {
+// openWindow opens the window and runs the capture in it until it ends.
+func openWindow(shot *capture, width, height int) error {
+	config := window.NewConfig(window.Title("Gascoigne Workshop"), window.Size(width, height), window.MinSize(720, 480), window.Resizable())
+	if err := ebitenrender.NewWindow(config).Run(shot); err != nil && !errors.Is(err, ebiten.Termination) {
 		return err
 	}
 	return nil

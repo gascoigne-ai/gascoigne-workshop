@@ -2,7 +2,6 @@ package app
 
 import (
 	"cmp"
-	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"time"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections"
@@ -18,11 +17,12 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/window"
 	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
 )
 
 // Options are the startup switches of the command line.
 type Options struct {
-	Device           *ebitenrender.Device                          // the renderer; nil makes a new one
+	Device           render.Device                                 // the renderer; required
 	DrawEveryFrame   bool                                          // build and draw every frame, even an idle one: a capture reads the frame it just drew
 	SettingsPath     string                                        // settings file; "" keeps settings in memory
 	Welcome          bool                                          // open the welcome dialog when this version has not been welcomed yet
@@ -83,14 +83,11 @@ func (opts Options) stores() window.Stores {
 // NewApp builds the window from opts and the app's own state around it: the
 // desktop's key repeat and display scale and the platform's base scale.
 func NewApp(opts Options) (*App, error) {
-	if opts.Device == nil {
-		opts.Device = ebitenrender.NewDevice()
-	}
 	win, err := window.New(opts.stores())
 	if err != nil {
 		return nil, err
 	}
-	app := &App{window: win, device: opts.Device, baseScale: cmp.Or(opts.BaseScale, 1), display: opts.Display}
+	app := &App{window: win, baseScale: cmp.Or(opts.BaseScale, 1), display: opts.Display}
 	app.sampler.HostOS = win.HostOS()
 	if opts.KeyRepeat != nil {
 		delay, interval := opts.KeyRepeat.Timing()

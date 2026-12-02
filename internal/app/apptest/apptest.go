@@ -13,6 +13,7 @@ package apptest
 import (
 	"context"
 	"fmt"
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -119,6 +120,9 @@ func Start(t testing.TB, adapters Adapters, options ...Option) *app.App {
 		started.opts.WorkspaceDir = started.dir
 	}
 	opts := adapters(started.opts)
+	if opts.Device == nil {
+		opts.Device = ebitenrender.NewDevice()
+	}
 	if started.written {
 		if opts.SettingsFiles == nil {
 			t.Fatal("apptest.Start: the adapters give no SettingsFiles to write the test settings with")

@@ -1,6 +1,7 @@
 package app
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"testing"
 	"time"
 )
@@ -11,7 +12,7 @@ func (clock fixedClock) Now() time.Time { return time.Time(clock) }
 
 func TestAppReadsTimeFromTheClockPort(t *testing.T) {
 	want := time.Date(2026, 11, 9, 12, 0, 0, 0, time.UTC)
-	app, err := NewApp(Options{Clock: fixedClock(want)})
+	app, err := NewApp(Options{Device: ebitenrender.NewDevice(), Clock: fixedClock(want)})
 	if err != nil {
 		t.Fatal(err)
 	}

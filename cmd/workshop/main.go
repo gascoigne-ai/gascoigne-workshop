@@ -4,7 +4,6 @@ package main
 
 import (
 	"bytes"
-	"errors"
 	"flag"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/adapter/collectionstore"
@@ -13,20 +12,18 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/preview"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/adapter/protocol"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/adapter/folders"
-	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
+	wgpuwindow "github.com/gascoigne-ai/uitoolkit/backend/wgpu/window"
 	"github.com/gascoigne-ai/uitoolkit/desktop"
 	"github.com/gascoigne-ai/uitoolkit/desktop/displayscale"
 	"github.com/gascoigne-ai/uitoolkit/desktop/filedialog"
 	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 	"github.com/gascoigne-ai/uitoolkit/desktop/keyrepeat"
-	"image"
+	"github.com/gascoigne-ai/uitoolkit/window"
 	"image/png"
 	"log"
 	"os"
 	"runtime"
 	"time"
-
-	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/app"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
@@ -72,11 +69,19 @@ func main() {
 	run.opts.WelcomeEvery = welcomeEveryStart
 	run.opts.BaseScale = settings.BaseScale(runtime.GOOS)
 
+	opened, err := openWindow(run.opts.StatePath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer opened.Close()
+	run.opts.Device = opened.Device()
+	run.opts.System = systeminfo.Info{Graphics: opened.ReadGraphics}
 	window, err := app.NewApp(run.opts)
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := openWindow(window, windowWidth, windowHeight); err != nil {
+	window.UseInput(opened.ReadInput)
+	if err := opened.Run(window); err != nil {
 		log.Fatal(err)
 	}
 	if err := window.FlushWorkspace(); err != nil {
@@ -126,33 +131,32 @@ func adapters(opts *app.Options) {
 	opts.KeyRepeat = keyrepeat.New()
 	opts.Previews = preview.Browser{Lifetime: previewLifetime}
 	opts.SettingsFiles = settingsfile.Files{}
-	opts.System = systeminfo.Info{Graphics: ebitenrender.ReadGraphics}
 	opts.DefaultWorkspace = settingsfile.DefaultWorkspace()
 }
 
-// openWindow sizes the window, restores its last place and runs the game
-// until the window closes.
-func openWindow(window *app.App, width, height int) error {
-	ebiten.SetWindowSize(width, height)
-	if mw, mh := ebiten.Monitor().Size(); mw > 0 && mh > 0 {
-		if restored := window.RestoredWindow(mw, mh); restored.W > 0 {
-			ebiten.SetWindowSize(restored.W, restored.H)
-			ebiten.SetWindowPosition(restored.X, restored.Y)
-		}
+// monitorLimit bounds a remembered window size: the renderer's window cannot
+// say how big the screen is before it exists, and cannot be placed, so only
+// the size is restored.
+const monitorLimit = 3840
+
+// openWindow opens the window at the size of the last run, or the default
+// one, and sets its icon. The caller closes it.
+func openWindow(statePath string) (*wgpuwindow.Window, error) {
+	width, height := windowWidth, windowHeight
+	if stored, _ := (statefile.Files{}).Load(statePath); stored.Window.W > 0 {
+		restored := stored.Window.Clamp(monitorLimit, monitorLimit)
+		width, height = restored.W, restored.H
 	}
-	ebiten.SetWindowIcon([]image.Image{appicon.Image(32), appicon.Image(64), appicon.Image(128)})
 	var dock bytes.Buffer
 	if png.Encode(&dock, appicon.Image(512)) == nil {
 		desktop.SetDockIcon(dock.Bytes()) // the Dock ignores the window icon
 	}
-	ebiten.SetWindowTitle("Gascoigne Workshop")
-	ebiten.SetWindowSizeLimits(720, 480, -1, -1) // below this the panes cannot show their controls
-	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
-	ebiten.SetScreenClearedEveryFrame(false) // frames without changes are skipped in App.Draw
-	if err := ebiten.RunGame(window); err != nil && !errors.Is(err, ebiten.Termination) {
-		return err
-	}
-	return nil
+	config := window.NewConfig(
+		window.Title("Gascoigne Workshop"), window.Size(width, height),
+		window.MinSize(720, 480), // below this the panes cannot show their controls
+		window.Resizable(),
+		window.Icon(appicon.Image(32), appicon.Image(64), appicon.Image(128)))
+	return wgpuwindow.New(config)
 }
 
 // writeIcon saves the program icon as a PNG file.

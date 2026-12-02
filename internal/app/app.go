@@ -1,6 +1,6 @@
 // Package app is the composition root: the App that builds the three shared
 // stores, hands the adapters the program was given to the window composite
-// (ui/window), and runs the frame loop around it as an ebiten.Game. It holds
+// (ui/window), and runs the frame loop around it as a render.Host. It holds
 // no handler: what a click or a key does lives in the window and its screen
 // areas. What stays here is what only a running program knows: the window
 // system's scale, the desktop's key repeat, the window title and the cursor.
@@ -9,20 +9,18 @@ package app
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/state"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/window"
-	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"github.com/gascoigne-ai/uitoolkit/core"
+	"github.com/gascoigne-ai/uitoolkit/render"
 	"github.com/gascoigne-ai/uitoolkit/view"
 )
 
-// App is the whole program's window. It implements ebiten.Game.
+// App is the whole program's window. It implements render.Host.
 type App struct {
 	window    *window.Component
-	device    *ebitenrender.Device // makes the canvas of each frame
-	sampler   core.Sampler         // the input of a frame, with the desktop's key repeat
-	tps       int                  // the update rate last set
-	title     string               // the window title last set
-	baseScale float64              // the platform's interface factor under the user's scale
-	display   DisplayScale         // the desktop's display scale when the window system hides it; nil has none
+	sampler   core.Sampler             // the input of a frame, with the desktop's key repeat
+	readInput func() render.InputState // the window's raw input, set by UseInput
+	baseScale float64                  // the platform's interface factor under the user's scale
+	display   DisplayScale             // the desktop's display scale when the window system hides it; nil has none
 }
 
 // The forwards below are what the program, the end-to-end screenshots and

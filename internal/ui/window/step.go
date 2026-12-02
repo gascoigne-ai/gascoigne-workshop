@@ -79,13 +79,14 @@ func (a *Component) endFrame(signals frameSignals) {
 }
 
 // Draw paints the tree of the last step, built again only when something
-// changed after that tree was built.
-func (a *Component) Draw(screen render.Canvas) {
+// changed after that tree was built, and reports whether it painted.
+func (a *Component) Draw(screen render.Canvas) bool {
 	if !a.dirty && !a.alwaysDraw() {
-		return // nothing changed: the screen keeps what it has and the GPU stays idle
+		return false // nothing changed: the screen keeps what it has and the GPU stays idle
 	}
 	a.snap.draw(a.ctx, a.frameTree(), screen)
 	a.dirty = false
+	return true
 }
 
 // buildTree builds the window's view; the count is for tests.

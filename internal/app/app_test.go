@@ -1,6 +1,7 @@
 package app
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"path/filepath"
 	"testing"
 	"time"
@@ -16,6 +17,7 @@ func (fake fakeKeyRepeat) Timing() (time.Duration, time.Duration) { return fake.
 func TestTheWindowRepeatsKeysAtTheDesktopsSpeed(t *testing.T) {
 	want := core.Repeat{Delay: 600 * time.Millisecond, Interval: 25 * time.Millisecond}
 	app, err := NewApp(Options{
+		Device:       ebitenrender.NewDevice(),
 		SettingsPath: filepath.Join(t.TempDir(), "settings.json"),
 		KeyRepeat:    fakeKeyRepeat{want.Delay, want.Interval},
 	})
@@ -31,7 +33,7 @@ func TestTheWindowRepeatsKeysAtTheDesktopsSpeed(t *testing.T) {
 // window shows of them tells that none was dropped on the way.
 func TestNewAppHandsTheOptionsToTheWindow(t *testing.T) {
 	settingsPath := filepath.Join(t.TempDir(), "settings.json")
-	app, err := NewApp(Options{SettingsPath: settingsPath, HostOS: "windows"})
+	app, err := NewApp(Options{Device: ebitenrender.NewDevice(), SettingsPath: settingsPath, HostOS: "windows"})
 	if err != nil {
 		t.Fatal(err)
 	}

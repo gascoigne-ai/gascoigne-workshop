@@ -1,6 +1,7 @@
 package app
 
 import (
+	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
@@ -66,7 +67,7 @@ func (display fakeDisplay) Factor() float64 { return float64(display) }
 // The platform's base factor multiplies the user's scale, so the slider can
 // read 100% while the interface is as big as the platform needs.
 func TestUIScaleIncludesTheBaseScale(t *testing.T) {
-	plain, err := NewApp(Options{})
+	plain, err := NewApp(Options{Device: ebitenrender.NewDevice()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,6 +75,7 @@ func TestUIScaleIncludesTheBaseScale(t *testing.T) {
 		t.Fatalf("no base: %v, want 1", got)
 	}
 	scaled, err := NewApp(Options{
+		Device:    ebitenrender.NewDevice(),
 		BaseScale: 1.1, SettingsPath: "settings.json",
 		SettingsFiles: fixedSettings{current: settings.Settings{UIScalePct: 150}},
 	})

@@ -12,6 +12,7 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/app"
 
+	"github.com/gascoigne-ai/uitoolkit/render"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -45,6 +46,7 @@ type sender interface {
 // not in the app, so the shipped program carries no screenshot code.
 type capture struct {
 	window  *app.App
+	device  render.Device // makes the offscreen the frame is read from
 	sends   sender
 	scene   scene
 	path    string
@@ -57,9 +59,9 @@ type capture struct {
 }
 
 // newCapture builds the capture of the scene steps on window, saved to path.
-func newCapture(window *app.App, path string, sendOnStart bool, steps []Step) *capture {
+func newCapture(window *app.App, device render.Device, path string, sendOnStart bool, steps []Step) *capture {
 	shot := &capture{
-		window: window, sends: window.Driver(), path: path, steps: steps,
+		window: window, device: device, sends: window.Driver(), path: path, steps: steps,
 		scene: scene{driver: window.Driver(), sendOnStart: sendOnStart},
 	}
 	for _, step := range steps {
@@ -70,10 +72,15 @@ func newCapture(window *app.App, path string, sendOnStart bool, steps []Step) *c
 	return shot
 }
 
-// Layout implements ebiten.Game.
-func (shot *capture) Layout(width, height int) (int, int) { return shot.window.Layout(width, height) }
+// Layout implements render.Host.
+func (shot *capture) Layout(width, height int, scale float64) (int, int) {
+	return shot.window.Layout(width, height, scale)
+}
 
-// Update implements ebiten.Game: it runs the app's frame, then moves the
+// Cursor implements render.Host.
+func (shot *capture) Cursor() render.Cursor { return shot.window.Cursor() }
+
+// Update implements render.Host: it runs the app's frame, then moves the
 // capture along.
 func (shot *capture) Update() error {
 	if err := shot.window.Update(); err != nil {
@@ -161,17 +168,19 @@ func (shot *capture) ready() bool {
 	return shot.sends.Settled() || shot.frames >= shotTimeout
 }
 
-// Draw implements ebiten.Game: it draws the app, then saves the frame when
+// Draw implements render.Host: it draws the app, then saves the frame when
 // the capture is ready.
-func (shot *capture) Draw(screen *ebiten.Image) {
+func (shot *capture) Draw(screen render.Canvas) bool {
 	shot.window.Draw(screen)
 	if !shot.ready() {
-		return
+		return true
 	}
 	bounds := screen.Bounds()
-	frame := &image.RGBA{Pix: make([]byte, 4*bounds.Dx()*bounds.Dy()), Stride: 4 * bounds.Dx(), Rect: image.Rect(0, 0, bounds.Dx(), bounds.Dy())}
-	screen.ReadPixels(frame.Pix)
-	shot.save(frame)
+	offscreen := shot.device.NewOffscreen(bounds.Dx(), bounds.Dy())
+	defer offscreen.Release()
+	shot.window.Draw(offscreen)
+	shot.save(offscreen.ReadPixels())
+	return true
 }
 
 // save writes the frame as a PNG to the capture's path.
