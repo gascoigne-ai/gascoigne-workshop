@@ -7,7 +7,7 @@ require (
 	github.com/bufbuild/protocompile v0.14.1
 	github.com/gascoigne-ai/uitoolkit v0.0.1
 	github.com/gascoigne-ai/uitoolkit/backend/ebiten v0.0.1
-	github.com/gascoigne-ai/uitoolkit/backend/wgpu v0.0.0-20261208003044-a8042f17331b
+	github.com/gascoigne-ai/uitoolkit/backend/wgpu v0.0.1
 	github.com/hajimehoshi/ebiten/v2 v2.10.5
 	golang.org/x/image v0.45.0
 	google.golang.org/grpc v1.85.0

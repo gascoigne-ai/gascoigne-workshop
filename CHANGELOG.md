@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 beta.1 (unreleased)
+## 0.1.0 beta.1 (2026-12-08)
 
 First release, a beta: ready for daily use and still growing.
 
