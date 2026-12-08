@@ -24,7 +24,7 @@ Run before a tag `vX.Y.Z`. Tick a line with the date and what was seen; a line t
 - [x] Dry run of `release.yml` (run 47957795149), 2026-12-08: four archives, `checksums.txt` (all OK) and the library pin; brew install, test and audit green on macOS arm64 and Linux amd64; Linux arm64 built, not install-tested. The Linux amd64 binary drew its window under Xvfb.
 - [x] `TAP_TOKEN` secret set on the repository (contents write on `gascoigne-ai/tap`), 2026-12-08.
 - [x] `backend/wgpu/v0.0.1` tagged in `uitoolkit` and required by that tag, branch merged to `main`, 2026-12-08.
-- [ ] Tag and push `v0.1.0-beta.1` (the user's step).
+- [x] Tag and push `v0.1.0-beta.1`, 2026-12-08: pre-release published with its files, `gascoigne-workshop-beta` written to the tap.
 
 ## Every release
 
