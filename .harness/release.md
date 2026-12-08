@@ -21,6 +21,7 @@ Run before a tag `vX.Y.Z`. Tick a line with the date and what was seen; a line t
 ## 0.1.0 beta.1
 
 - [x] Golden PNGs and dumps regenerated for the version in the status bar, 2026-12-08, in a container like CI (podman, `--init`, else `xvfb-run` hangs as the first process); only the version, the Log button and masked times differ, green over two more runs.
+- [x] Dry run of `release.yml` (run 47957795149), 2026-12-08: four archives, `checksums.txt` (all OK) and the library pin; brew install, test and audit green on macOS arm64 and Linux amd64; Linux arm64 built, not install-tested. The Linux amd64 binary drew its window under Xvfb.
 - [ ] `TAP_TOKEN` secret set on the repository (contents write on `gascoigne-ai/tap`).
 - [ ] Branch merged to `main`; `backend/wgpu` tagged in `uitoolkit` and required by that tag.
 - [ ] Tag and push `v0.1.0-beta.1` (the user's step).
