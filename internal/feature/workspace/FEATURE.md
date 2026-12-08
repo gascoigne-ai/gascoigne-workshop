@@ -54,12 +54,12 @@ flowchart LR
   strings keep the name `Ctrl`; only displayed key text goes through `core.PlatformKeyText`. The OS
   comes from `Ctx.HostOS` (`app.Options.HostOS`), not a package variable, so tests pin it per
   context and run in parallel.
-- **IME and dead keys**: text widgets take the composed text Ebitengine reports, so accents, CJK
-  and emoji arrive whole. Ebitengine does not report the composition in progress, so no preedit is
+- **IME and dead keys**: text widgets take the composed text the window reports, so accents, CJK
+  and emoji arrive whole. The window does not report the composition in progress, so no preedit is
   drawn and the candidate window may sit away from the caret. This is a toolkit limit.
 - **Accessibility**: contrast and tooltip rules are in `style.md`, Rules; Tab cycles through the
   text widgets and code views (`window_focusorder_test.go`). Buttons are reached by pointer or shortcut, not Tab. No screen reader:
-  Ebitengine has no accessibility tree to publish.
+  The renderer's window has no accessibility tree to publish.
 
 ### Icon and packaging
 

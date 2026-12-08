@@ -68,7 +68,7 @@ Window chrome (`internal/ui/window/window.go`, fixed numbers with a role each): 
 
 - Widgets, layout and hit tests work in logical pixels; `Ctx` multiplies by `Scale` when it draws, so HiDPI stays sharp (`architecture/toolkit.md`).
 - **Interface scale** (`settings.UIScalePct`, slider 50 to 200 % in steps of 5, `settings.ScaleSliderMin/Max/Step`) multiplies the display factor and the platform base (`settings.BaseScale`: 1.1 on Linux, 1 elsewhere), so 100 % is the platform's normal size. Screenshots skip it. The slider resizes live, saves on release and follows the pointer in device pixels from the press, so the resizing UI never feeds back into the value. Remembered window sizes are in window pixels.
-- **Display scale on Linux.** Ebitengine reports 1 for an Xwayland window on a scaled monitor, so the App asks the app's `DisplayScale` port (the toolkit's `desktop/displayscale`); `frameSize` then lays the UI out in window pixels over the real scale, with no supersampling. `Factor` returns a cached value and refreshes it in the background, so a hung compositor command never stalls a frame. Windows and macOS use Ebitengine's factor.
+- **Display scale on Linux.** An Xwayland window on a scaled monitor can be reported at scale 1, so the App asks the app's `DisplayScale` port (the toolkit's `desktop/displayscale`); `frameSize` then lays the UI out in window pixels over the real scale, with no supersampling. `Factor` returns a cached value and refreshes it in the background, so a hung compositor command never stalls a frame. macOS uses the window's own factor.
 - Fractional scales round text metrics to whole pixels (`architecture/limits.md`).
 
 ### States
@@ -233,7 +233,7 @@ Still-true choices of the look. Where a reason is code-specific, the doc comment
 
 | Choice | Why | Rejected | Revisit when |
 |---|---|---|---|
-| Dialogs are panels inside the window, each with its own title bar (`widget.Dialog`) | Ebitengine has one OS window per process | | Ebitengine offers more than one window |
+| Dialogs are panels inside the window, each with its own title bar (`widget.Dialog`) | The app opens one OS window | | The renderer's window supports a second one from inside the first |
 | The dialog title bar looks like the window header | it differs from the body in every theme | | |
 | The grab cursor shows only while a bar is pressed | an idle bar should read as a title, not a control | a move cursor on hover | |
 | Follow the CLI dashboard: palette, surfaces, type, outlines, radii (`theming.Dark` doc) | | | the dashboard changes its look |
@@ -241,7 +241,7 @@ Still-true choices of the look. Where a reason is code-specific, the doc comment
 | Themes are data per control, in our own small JSON (`theming` package doc) | it carries radii and gradients, and its parser stays in the standard library | | |
 | High contrast ratios sit above WCAG's (`highBars`) | both palettes already meet WCAG, so the switch would change nothing visible | WCAG ratios | |
 | Linux gets a base scale of 1.1 (`settings.BaseScale`) | Linux desktops draw text and controls small | | |
-| Xwayland scale from the compositor, no supersampling (`displayscale` package doc) | Ebitengine reports 1 there | | Ebitengine reports the Xwayland scale |
+| Xwayland scale from the compositor, no supersampling (`displayscale` package doc) | The window can report 1 there | | The toolkit has a native Wayland window |
 | Icons are our own SVGs; an open-set icon only with its license file | the license travels with the file | | |
 | Text drawn unhinted, fractionally placed, with a second pass at `StemBoost` (`Ctx.Text` doc) | macOS-like weight with no new dependency and no new font; coverage only, so measurement stays exact | changing the typeface; a new rasterizer dependency (hinting or gamma-aware); a coverage shader or a wider outline (more code, or advances drift) | the boost looks too heavy or too light on a hi-dpi screen (scale 2), where stems cover whole pixels and the boost shows least |
 | Goldens are drawn by Mesa's llvmpipe under Xvfb (`renderShot` doc) | byte-identical PNGs run to run, which makes goldens comparable | a Go rasterizer, Xwayland | |

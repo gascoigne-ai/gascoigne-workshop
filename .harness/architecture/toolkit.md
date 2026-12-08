@@ -14,8 +14,8 @@ pinned in `go.mod`. Its architecture, API rules and look are in that repo's `.ha
 
 **What the app owns.**
 - `app.App` is a `render.Host`: `Layout`, `Update` (samples input from the window's `ReadInput`), `Draw`, `Cursor`.
-  The wgpu window has no call for the title, the TPS or the window position, so the title is fixed at start, the pacer's
-  TPS is not applied and only the size of the last run is restored (clamped to 3840 px). The window runs under
+  The wgpu window has no call for the title or the window position, so the title is fixed at start, the pacer's
+  rate is applied through `render.Scheduler` and only the size of the last run is restored (clamped to 3840 px). The window runs under
   XWayland at scale 1 on Wayland until the toolkit has a native window (its task 016z).
 - `window.Ports.Device` is the renderer; it is required. `cmd/workshop` passes the window's device in `Options.Device`.
 - Layer check (`e2e/layers_test.go`): imports of the toolkit count as the zone `toolkit` under the path

@@ -46,8 +46,8 @@ under the package's `testdata/fuzz`: fix it and keep the file as a regression te
 - WebSocket dials directly (`ws.Dial` has no proxy support): the proxy setting does not apply; the
   CA file, client certificate and Insecure TLS do.
 - Windows and macOS are compiled and vetted in CI but never run (`release.md`; Platforms).
-- IME: the composition in progress is not drawn; Ebitengine does not report it (IME and dead keys).
-- No screen reader: Ebitengine has no accessibility tree (Accessibility).
+- IME: the composition in progress is not drawn; the renderer's window does not report it (IME and dead keys).
+- No screen reader: the renderer's window has no accessibility tree (Accessibility).
 - Look: what the CLI dashboard has and the window does not is in `style.md`, Decisions (Not done).
 - Fractional scales round logical text metrics to whole pixels.
 - A folder collapsed at exit is open again at the next start: opening a collection opens every

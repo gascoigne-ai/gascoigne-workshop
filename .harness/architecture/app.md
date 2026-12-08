@@ -1,6 +1,6 @@
 ## internal/app and ui/window: the app and the window
 
-`app.App` is the game loop: it implements `ebiten.Game`, builds the three shared stores (`tabs.Set`,
+`app.App` is the frame loop: it implements `render.Host` and `render.Scheduler`, builds the three shared stores (`tabs.Set`,
 `sends.Sends`, `bus.Bus`) and `window.Stores` from `Options`, calls `window.New`, and runs the frame
 loop around the `window.Component` it gets. It holds no handler and files: `options.go` (the mapping),
 `ports.go` (the desktop's ports: `KeyRepeat`, `DisplayScale`, `FileDialog`, `Clock`, `SystemInfo`),
@@ -188,11 +188,11 @@ Ctrl+Y for the showing table unless text has the keyboard). `Component.typing` i
 
 ### Drawing only when something changed
 
-`main` turns off screen clearing and `Component.Draw` returns at once unless the frame is dirty, so
-Ebitengine skips the GPU work. Dirty: input activity (`engine.InputActive`), a drained message, a
+`Component.Draw` returns at once unless the frame is dirty, so the GPU work is skipped.
+Dirty: input activity (`engine.InputActive`), a drained message, a
 toast, a size change, a screenshot, or the floor of `engine.MinFPS` frames a second (caret blink, a
-lost picture comes back). Idle updates slow down (`engine.Pacer`). This follows Ebitengine's
-skip-draw pattern, since `ScheduleFrame` and `SetFPSMode` are deprecated.
+lost picture comes back). Idle updates slow down (`engine.Pacer`): `App.NextFrame` asks the window for the next turn one
+tick of the pacer's rate later.
 
 While a modal overlay is open (the settings dialog first) the window under it is kept in an image
 (`window.baseSnapshot`, `snapshot.go`): `view.ModalLayer` splits the root's children at the first
@@ -235,7 +235,7 @@ copy beside them.
 
 - The shipped `workshop` has no screenshot code. `e2e/cmd/shot -screenshot out.png` renders,
   writes the PNG and exits (`make shot`). It wires the app like `cmd/workshop`, wraps it in a
-  `capture` (`ebiten.Game`: frame count, settle wait, `ReadPixels`, PNG write) and sets
+  `capture` (the Ebitengine renderer's host: frame count, settle wait, `ReadPixels`, PNG write) and sets
   `Options.DrawEveryFrame`. Scene flags become a list of steps, run in the order of
   `sceneFlagTable` (`e2e/cmd/shot/scene.go`) whatever the command line order; `deferred` steps
   wait for the sends to be answered. Every step calls `window.Driver` (`ui/window/driver.go`, reached

@@ -14,6 +14,8 @@ github.com/gascoigne-ai/uitoolkit v0.0.1 h1:/f6L/Ast54HgucdSp9chS1XJGLfiWPAuCMTZ
 github.com/gascoigne-ai/uitoolkit v0.0.1/go.mod h1:9lWqaLfU0dGm5SaadmQxz5Pq4POBHS0TcXWLHbSN4S8=
 github.com/gascoigne-ai/uitoolkit/backend/ebiten v0.0.1 h1:F6OuB/Gdab4Z1Yn9Oovyv/HTYASEXFsx3OmLxRQ3xQc=
 github.com/gascoigne-ai/uitoolkit/backend/ebiten v0.0.1/go.mod h1:GNU2QYMgrU1DBVff6rErJFspX78ZEjXlc7LfCSkV684=
+github.com/gascoigne-ai/uitoolkit/backend/wgpu v0.0.0-20261208003044-a8042f17331b h1:CEc1k5uAmwV1EP2TpICL9lBxx9/Jliyr2GcP+QmVn14=
+github.com/gascoigne-ai/uitoolkit/backend/wgpu v0.0.0-20261208003044-a8042f17331b/go.mod h1:bekXR9TNOvwMjnIAPIJO9d5zpJ6LBPHVgR2XRIcNh1E=
 github.com/go-text/typesetting v0.3.5 h1:XZPUooClHY0Vf/rFyUyuPRNEkawARaFzLMQcXLSEyPk=
 github.com/go-text/typesetting v0.3.5/go.mod h1:XZO1hD+nQVyvVa5IicQk7FsCa4PFQaJ2soWAP1f//68=
 github.com/go-text/typesetting-utils v0.0.0-20260419141703-4ffe8874dabc h1:8FGo2It5K75XkavhTiCKExUfVaVDS1feBnLCru5qeoY=

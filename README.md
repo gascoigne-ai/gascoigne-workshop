@@ -51,7 +51,7 @@ Without any of them the program opens its own file browser, whose footer names t
 
 ## Build
 
-Needs Go (see `go.mod`) and, on Linux, the Ebitengine dependencies
+Needs Go (see `go.mod`). On Linux, running the tests (`make check`) also needs the Ebitengine dependencies
 (`libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev libasound2-dev`).
 
 ```sh
