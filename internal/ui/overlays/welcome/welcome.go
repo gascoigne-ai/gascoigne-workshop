@@ -24,8 +24,8 @@ const (
 	welcomeChrome = 260
 	// welcomeCols is how many characters of a point fit a line beside its bullet.
 	welcomeCols  = 64
-	welcomeTitle = "Welcome to Gascoigne Workshop 0.1.0 alpha"
-	welcomeLead  = "The first alpha. Here is what is in it and what to expect."
+	welcomeTitle = "Welcome to Gascoigne Workshop 0.1.0 beta"
+	welcomeLead  = "The first beta. Here is what is in it and what to expect."
 )
 
 var template = markup.Must("welcome.vml", source)

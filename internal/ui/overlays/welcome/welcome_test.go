@@ -52,7 +52,7 @@ func TestOpenShowsTheNotesInAWideDialog(t *testing.T) {
 	if dialogs.opened != 1 || dialogs.width != welcomeW {
 		t.Fatalf("opened %d at width %d, want one dialog %d wide", dialogs.opened, dialogs.width, welcomeW)
 	}
-	if !strings.Contains(dialogs.state.Title, "0.1.0 alpha") || dialogs.state.Body != welcomeLead {
+	if !strings.Contains(dialogs.state.Title, "0.1.0 beta") || dialogs.state.Body != welcomeLead {
 		t.Fatalf("title %q body %q", dialogs.state.Title, dialogs.state.Body)
 	}
 	if len(dialogs.state.Buttons) != 1 || !dialogs.state.Buttons[0].Primary || dialogs.state.Buttons[0].Label != "Get started" {

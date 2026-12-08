@@ -13,8 +13,8 @@ import (
 
 func TestWelcomeOpensTheFirstTimeAVersionRuns(t *testing.T) {
 	a := testApp(t, untouchedSettings(), withOptions(startOptions{StatePath: filepath.Join(t.TempDir(), "state.json"), Welcome: true}))
-	if a.over.Dialog() == nil || !strings.Contains(a.over.Dialog().Title, "0.1.0 alpha") {
-		t.Fatalf("dialog = %+v, want the welcome dialog of 0.1.0 alpha", a.over.Dialog())
+	if a.over.Dialog() == nil || !strings.Contains(a.over.Dialog().Title, "0.1.0 beta") {
+		t.Fatalf("dialog = %+v, want the welcome dialog of 0.1.0 beta", a.over.Dialog())
 	}
 }
 
@@ -55,7 +55,7 @@ func TestWelcomeShowsAgainForANewVersion(t *testing.T) {
 func TestClickingTheVersionOpensWelcome(t *testing.T) {
 	a := testApp(t)
 	click(a, a.w-30, a.h-sizes.StatusH/2)
-	if a.over.Dialog() == nil || !strings.Contains(a.over.Dialog().Title, "0.1.0 alpha") {
+	if a.over.Dialog() == nil || !strings.Contains(a.over.Dialog().Title, "0.1.0 beta") {
 		t.Fatalf("dialog = %+v, want the welcome dialog", a.over.Dialog())
 	}
 }

@@ -168,11 +168,11 @@ stack rect=0,0,640,480
               flow rect=453,194,175,22
                 textB text="Send the request to see the response" h=22 fg=muted rect=453,194,175,22
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,452,640,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,477,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=501,456,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=511,456,24,20
-      flow tip=What is in this version onClick=true rect=557,452,71,28
-        textB text="v0.1.0-alpha" fg=muted small=true rect=557,452,71,28
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,473,28
+      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=497,456,44,20
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=507,456,24,20
+      flow tip=What is in this version onClick=true rect=553,452,75,28
+        textB text="v0.1.0-beta.1" fg=muted small=true rect=553,452,75,28
   flow bg=shadow rect=0,0,640,480
   resizableB w=560 h=400 floatMode=2 mL=40 mT=40 mR=40 mB=40 maxH=560 dismissMargin=4 bg=bg control=menu float=true modal=true focusScope=true shadow=true clip=true moved=true rect=40,40,560,400
     flow h=44 padL=16 padR=16 gap=8 bg=hero borderB=border control=hero roundCtl=menu roundCorners=3 alignItems=2 onDismiss=true dragHandle=true rect=40,40,560,44

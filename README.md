@@ -3,7 +3,7 @@
 **One fast desktop app for every API call you make.** REST, WebSocket, Server-Sent Events, MCP and
 gRPC in a single window, with your requests kept as plain files you own.
 
-> **Alpha.** 0.1.0 alpha is the first public release: ready for daily use and still growing, so
+> **Beta.** 0.1.0 beta is the first public release: ready for daily use and still growing, so
 > details will keep improving. Your feedback shapes what comes next:
 > [tell us what you find](https://github.com/gascoigne-ai/gascoigne-workshop/issues).
 
@@ -19,7 +19,7 @@ gRPC in a single window, with your requests kept as plain files you own.
 - **Works with what you have.** Paste a cURL command, an OpenAPI spec or a Postman collection and
   start sending; export back to Postman when you need to share.
 - **No account, no cloud.** Everything stays on your machine, and the program talks only to the
-  servers you point it at.
+  servers you point it at (plus one download of its renderer library, see [Install](#install)).
 
 ## What you can do
 
@@ -41,9 +41,21 @@ code. Rules and design notes live in [`.harness/`](.harness).
 
 ## Install
 
-Download an alpha build from the
-[latest release](https://github.com/gascoigne-ai/gascoigne-workshop/releases/latest): a Linux
-tarball, a macOS arm64 app bundle or a Windows zip. Or build from source.
+With Homebrew (Linux amd64 and arm64, macOS arm64):
+
+```sh
+brew tap gascoigne-ai/tap https://github.com/gascoigne-ai/tap
+brew trust --formula gascoigne-ai/tap/gascoigne-workshop-beta
+brew install gascoigne-workshop-beta
+```
+
+Or download a beta from the
+[releases](https://github.com/gascoigne-ai/gascoigne-workshop/releases): a Linux tarball or a macOS
+arm64 app bundle. These download the renderer library (wgpu-native, from its GitHub release, checked
+against a pinned sha256) on the first run; Homebrew installs it with the program, which then
+downloads nothing. Or build from source.
+
+On Linux the window needs X11 (XWayland under Wayland) and a Vulkan driver.
 
 On Linux, native open and save dialogs need one of `zenity`, `kdialog`, `yad`, `qarma` or
 `matedialog` (most desktops ship one; `zenity` on GNOME and others, `kdialog` on KDE Plasma).
@@ -132,7 +144,8 @@ On macOS Ctrl is Cmd. All of them can be changed in Settings, Shortcuts.
 
 ## Known limitations
 
-- File dialogs are native on macOS and Windows. Linux uses the first of `zenity`, `kdialog`, `yad`, `qarma` and `matedialog` that is installed, in the order the desktop prefers (`kdialog` first on KDE Plasma, `matedialog` on MATE and `qarma` on LXQt when installed, `zenity` first elsewhere); without any of them the program opens its own file browser.
+- No Windows or Intel Mac build: the renderer has no window there yet.
+- File dialogs are native on macOS. Linux uses the first of `zenity`, `kdialog`, `yad`, `qarma` and `matedialog` that is installed, in the order the desktop prefers (`kdialog` first on KDE Plasma, `matedialog` on MATE and `qarma` on LXQt when installed, `zenity` first elsewhere); without any of them the program opens its own file browser.
 - No IME.
 
 ## Develop
@@ -149,10 +162,11 @@ Golden screenshots (`e2e/testdata/golden`) are compared under software GL: on Li
 ## Release
 
 [`.harness/release.md`](.harness/release.md) is the checklist. Pushing a tag `vX.Y.Z` runs
-`.github/workflows/release.yml`, which builds the Linux, macOS and Windows files and publishes
-them as a GitHub release; running the workflow by hand (a dry run) builds them and keeps them as
+`.github/workflows/release.yml`, which builds the Linux and macOS files, install-tests the
+Homebrew formula and publishes them as a GitHub release (a pre-release for a version with a `-`,
+which also updates the formula); running the workflow by hand (a dry run) builds them and keeps them as
 workflow artifacts without a release.
 
 ```sh
-git tag v0.1.0-alpha && git push origin v0.1.0-alpha
+git tag v0.1.0-beta.1 && git push origin v0.1.0-beta.1
 ```

@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.1.0 alpha (unreleased)
+## 0.1.0 beta.1 (unreleased)
 
-First release, an alpha: ready for daily use and still growing.
+First release, a beta: ready for daily use and still growing.
+
+- Drawn by the wgpu renderer (wgpu-native, without cgo). Builds for Linux amd64 and arm64 and macOS arm64; no Windows or Intel Mac build.
+- Install with Homebrew as `gascoigne-workshop-beta`, which also installs the renderer's library. The other downloads fetch it once, on the first run.
 
 - Requests: REST, WebSocket, SSE, MCP (tools explorer, streamable HTTP and stdio) and gRPC (reflection or `.proto` files with import paths, chosen on the Proto tab; unary calls and streams), with params, headers, bodies (JSON, text, form, multipart, file), auth, assertions and variables from the collection, its folders and environments.
 - Collections are folders of JSON files; several open side by side; create, open, rename, save, reorder, close (Ctrl+Shift+W) and delete them from the sidebar, each a root of the tree with a bold name; tree with rename, duplicate, move and delete; secrets kept out of request files.
@@ -12,7 +15,7 @@ First release, an alpha: ready for daily use and still growing.
 - A release build starts with no collection; example server for every protocol in the default build.
 - The default (dev) build keeps its data in `gascoigne-workshop-dev`, apart from the release build's `gascoigne-workshop`, and reopens the collections open last.
 - In-app movable and resizable dialogs; a gear icon for the settings button.
-- Native file dialogs on macOS, Windows and Linux (zenity, kdialog, yad, qarma or matedialog, ordered by the desktop); without a dialog program, an in-app file browser for opening and saving.
+- Native file dialogs on macOS and Linux (zenity, kdialog, yad, qarma or matedialog, ordered by the desktop); without a dialog program, an in-app file browser for opening and saving.
 - A welcome dialog with these notes opens the first time a version runs and from the version in the status bar.
 - Tabs and the root rows of the tree show their collection's color.
 - Drag a request or folder onto another open collection to move it, or hold Alt to copy it; a name already taken gets a number, and a note lists the variables the new collection does not define. The row menu has Move to... and Copy to... for the same, with a picker of every open collection and folder.

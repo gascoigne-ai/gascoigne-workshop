@@ -12,7 +12,7 @@ type welcomeSection struct {
 // dialog; CHANGELOG.md holds the same list for the release page.
 var welcomeNotes = []welcomeSection{
 	{"Early access", []string{
-		"0.1.0 is an alpha: ready to use every day, and still growing fast, so details will keep improving.",
+		"0.1.0 is a beta: ready to use every day, and still growing fast, so details will keep improving.",
 		"Your collections are plain files: read them, diff them and keep them in git.",
 		"Your feedback shapes what comes next. Tell us what you find.",
 	}},
@@ -39,7 +39,7 @@ var welcomeNotes = []welcomeSection{
 		"Dark and light themes, JSON theme files and a colors page.",
 		"Settings in one settings.json, with a form and a raw editor; every shortcut can be rebound.",
 		"Send with Ctrl+Enter, jump to the URL with Ctrl+L, close a collection with Ctrl+Shift+W.",
-		"Native file dialogs on macOS, Windows and Linux (zenity, kdialog, yad, qarma or matedialog), else an in-app file browser.",
+		"Native file dialogs on macOS and Linux (zenity, kdialog, yad, qarma or matedialog), else an in-app file browser.",
 	}},
 }
 
