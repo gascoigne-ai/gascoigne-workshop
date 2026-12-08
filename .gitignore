@@ -7,5 +7,5 @@ shot.png
 e2e/testdata/golden/*.got.png
 e2e/testdata/golden/*.diff.png
 
-# made by the release workflow (go-winres), never committed
+# Windows resource files made by go-winres, never committed
 *.syso

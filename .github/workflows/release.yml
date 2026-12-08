@@ -2,13 +2,99 @@ name: release
 on:
   push:
     tags: ["v*"]
-  # A dry run: builds every platform and keeps the files as workflow artifacts,
-  # makes no release (the release job runs only for a tag).
+  # A dry run: builds every platform and the Homebrew formula and keeps the files as
+  # workflow artifacts, makes no release (release and tap run only for a tag).
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to name the files with, without v (default, the one in window.go)
+        required: false
 permissions:
   contents: write
 jobs:
+  # File names come from here, never from the ref name: a branch name may hold a slash.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - id: version
+        env:
+          INPUT: ${{ inputs.version }}
+        run: |
+          built=$(sed -n 's/^const version = "\(.*\)"$/\1/p' internal/ui/window/window.go)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "$built" ] || { echo "::error::tag $GITHUB_REF_NAME but window.go says $built"; exit 1; }
+            version=$built
+          else
+            version=${INPUT:-$built}
+          fi
+          version=${version#v}
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::bad version $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
   linux:
+    needs: version
+    strategy:
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-latest}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build tarball
+        env:
+          # The wgpu renderer loads its libraries at run time.
+          CGO_ENABLED: "0"
+        run: |
+          name=gascoigne-workshop-$VERSION-linux-${{ matrix.arch }}
+          make install PREFIX=/usr DESTDIR="$PWD/dist/$name"
+          tar -C dist -czf "$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: "*.tar.gz"
+  macos:
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build the app bundle and the bare binary
+        run: |
+          # make release, not make install: install adds the Linux-only desktop
+          # entry and puts the binary in a prefix, while the bundle script
+          # takes the built binary itself.
+          make release
+          packaging/macos/make-app.sh "$VERSION" bin/workshop-release dist
+          ditto -c -k --keepParent "dist/Gascoigne Workshop.app" "gascoigne-workshop-$VERSION-macos-arm64.zip"
+          mkdir -p dist/bare
+          cp bin/workshop-release dist/bare/gascoigne-workshop
+          tar -C dist/bare -czf "gascoigne-workshop-$VERSION-darwin-arm64.tar.gz" gascoigne-workshop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            *.zip
+            *.tar.gz
+  checksums:
+    needs: [linux, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,70 +103,60 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - uses: ./.github/actions/ebitengine-deps
-      - name: Build tarball
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Write checksums and the renderer library pin
         run: |
-          name=gascoigne-workshop-${GITHUB_REF_NAME}-linux-amd64
-          xvfb-run -a make install PREFIX=/usr DESTDIR="$PWD/dist/$name"
-          tar -C dist -czf "$name.tar.gz" "$name"
+          go mod download github.com/gascoigne-ai/uitoolkit/backend/wgpu
+          module=$(go list -m -f '{{.Dir}}' github.com/gascoigne-ai/uitoolkit/backend/wgpu)
+          install -m 644 "$module/internal/install/wgpu-native.pin" assets/wgpu-native.pin
+          cd assets && sha256sum -- *.tar.gz *.zip > checksums.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: linux
-          path: "*.tar.gz"
-  macos:
-    runs-on: macos-latest
+          name: checksums
+          path: |
+            assets/checksums.txt
+            assets/wgpu-native.pin
+  # Installs the formula the tap script writes, from the files just built.
+  brew:
+    needs: [version, checksums]
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          submodules: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Build the app bundle
+          path: assets
+          merge-multiple: true
+      - name: Install, test and audit the formula
         run: |
-          name=gascoigne-workshop-${GITHUB_REF_NAME}-macos-arm64
-          # make release, not make install: install adds the Linux-only desktop
-          # entry and puts the binary in a prefix, while the bundle script
-          # takes the built binary itself.
-          make release
-          packaging/macos/make-app.sh "${GITHUB_REF_NAME#v}" bin/workshop-release dist
-          ditto -c -k --keepParent "dist/Gascoigne Workshop.app" "$name.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: "*.zip"
-  windows:
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Embed the icon in the exe
-        # go-winres turns the program icon into a resource (a .syso file) that
-        # go build links in; Explorer and shortcuts then show it.
-        run: |
-          go build -tags release -o bin/workshop.exe ./cmd/workshop
-          bin/workshop.exe -icon-png bin/icon.png
-          go run github.com/tc-hib/go-winres@v0.3.3 simply --icon bin/icon.png --arch amd64 --out cmd/workshop/rsrc
-      - name: Build the zip
-        run: |
-          name=gascoigne-workshop-${GITHUB_REF_NAME}-windows-amd64
-          mkdir -p "dist/$name"
-          go build -tags release -ldflags "-H=windowsgui" -o "dist/$name/gascoigne-workshop.exe" ./cmd/workshop
-          cp bin/icon.png "dist/$name/icon.png"
-          cd dist && 7z a -tzip "../$name.zip" "$name"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: "*.zip"
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          git clone --depth 1 https://github.com/gascoigne-ai/tap.git tap
+          brew tap-new --no-git local/test
+          formula=$(brew --repository local/test)/Formula/gascoigne-workshop-beta.rb
+          name=local/test/gascoigne-workshop-beta
+
+          SUMS_DIR="$PWD/assets" BASE_URL="file://$PWD/assets" OUT="$formula" tap/scripts/update-workshop-beta.sh "$VERSION"
+          brew trust --formula "$name" || echo "brew trust not needed here"
+          brew install "$name"
+          brew test "$name"
+          # The library must still load after brew has moved it into place.
+          library=$(ls "$(brew --prefix gascoigne-workshop-beta)"/libexec/lib/libwgpu_native.*)
+          python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$library"
+
+          # Audit the formula as a release writes it, with the GitHub URLs.
+          SUMS_DIR="$PWD/assets" OUT="$formula" tap/scripts/update-workshop-beta.sh "$VERSION"
+          brew style "$formula"
+          brew audit --strict "$name"
   release:
-    needs: [linux, macos, windows]
+    needs: [version, checksums, brew]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -92,4 +168,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" assets/* --generate-notes --title "$GITHUB_REF_NAME"
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          flags=()
+          if [[ $VERSION == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" assets/* --generate-notes --title "$GITHUB_REF_NAME" "${flags[@]}"
+  # Points gascoigne-workshop-beta in gascoigne-ai/tap at this pre-release. Needs the
+  # TAP_TOKEN secret: a token with contents write on that repo. Without it the job only warns.
+  tap:
+    needs: [version, release]
+    if: contains(needs.version.outputs.version, '-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update formula
+        env:
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ -z "${TAP_TOKEN}" ]; then
+            echo "::warning::TAP_TOKEN is not set: the Homebrew formula was not updated"
+            exit 0
+          fi
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/gascoigne-ai/tap.git" tap
+          cd tap
+          scripts/update-workshop-beta.sh "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/gascoigne-workshop-beta.rb
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: gascoigne-workshop-beta $VERSION"
+          git push

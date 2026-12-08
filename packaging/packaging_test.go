@@ -41,3 +41,22 @@ func TestMacInfoPlistIsWellFormedAndMatchesTheScript(t *testing.T) {
 		}
 	}
 }
+
+// macOS reads CFBundleShortVersionString as numbers and dots only, so a
+// pre-release suffix such as -beta.1 must not reach it.
+func TestMacShortVersionDropsThePreReleaseSuffix(t *testing.T) {
+	plist, err := os.ReadFile("macos/Info.plist")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script, err := os.ReadFile("macos/make-app.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "<key>CFBundleShortVersionString</key>\n\t<string>@SHORT_VERSION@</string>"; !strings.Contains(string(plist), want) {
+		t.Errorf("Info.plist lacks %q", want)
+	}
+	if want := "s/@SHORT_VERSION@/${version%%-*}/g"; !strings.Contains(string(script), want) {
+		t.Errorf("make-app.sh lacks %q", want)
+	}
+}

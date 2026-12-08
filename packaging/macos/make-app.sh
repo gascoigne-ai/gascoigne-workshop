@@ -10,7 +10,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary" "$app/Contents/MacOS/gascoigne-workshop"
 chmod 755 "$app/Contents/MacOS/gascoigne-workshop"
-sed "s/@VERSION@/$version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
+sed -e "s/@SHORT_VERSION@/${version%%-*}/g" -e "s/@VERSION@/$version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
 
 # The icon is drawn by the program itself: write it large, scale it down.
 iconset=$(mktemp -d)/icon.iconset

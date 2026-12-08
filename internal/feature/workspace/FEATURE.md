@@ -68,7 +68,8 @@ flowchart LR
   `-icon-png FILE` writes it for packaging.
 - `make install` installs the binary and, on Linux, `packaging/gascoigne-workshop.desktop` and the
   icon. `check.yml` runs `make check` under xvfb.
-- A `v*` tag runs `release.yml`: Linux, macOS (`packaging/macos/make-app.sh` builds the `.app`) and
-  Windows builds, all with `-tags release`, published as one GitHub release. The Windows `.exe`
-  gets its icon from `go-winres` (approved build tool, `rules.md`). `packaging_test.go` checks the
-  macOS property list; the jobs themselves run only in CI.
+- A `v*` tag runs `release.yml`: Linux (amd64, arm64) and macOS arm64
+  (`packaging/macos/make-app.sh` builds the `.app`) builds, all with `-tags release`, published as
+  one GitHub release. A version with a `-` is a pre-release and updates the Homebrew formula
+  `gascoigne-workshop-beta`; the formula is install-tested before anything is published.
+  `packaging_test.go` checks the macOS property list; the jobs themselves run only in CI.
