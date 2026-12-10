@@ -6,8 +6,6 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
@@ -19,8 +17,6 @@ const (
 	fillBodyW     = 92
 	reloadButtonW = 76
 )
-
-var schemaTemplate = markup.Must("schemapane.vml", schemaSource)
 
 // messageSchema is what a tab keeps for its Schema pane between frames:
 // the last answer, and what it was asked for. Audit note: running, schema
@@ -49,12 +45,6 @@ func methodChosen(req *request.Request) bool { return strings.Contains(req.Metho
 type schemaRow struct {
 	Depth int
 	Text  string
-}
-
-// schemaRowView is a row as the template shows it.
-type schemaRowView struct {
-	Pad  int
-	Text string
 }
 
 // schemaRows lists the fields of schema one to a row, a nested message's
@@ -101,27 +91,29 @@ func (c *Component) SchemaView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollS
 	}
 	c.loadSchema(tab)
 	state := c.state(tab).schema
-	rows := []schemaRowView{}
+	var rows []schemaRow
 	title := ""
 	if state.schema != nil {
 		title = state.schema.Name
-		for _, row := range schemaRows(*state.schema) {
-			rows = append(rows, schemaRowView{Pad: row.Depth * schemaIndent, Text: row.Text})
-		}
+		rows = schemaRows(*state.schema)
 	}
-	return sizes.Build(ctx, schemaTemplate, markup.Scope{
-		"scroll":  scroll,
-		"fillW":   fillBodyW,
-		"reloadW": reloadButtonW,
-		"loaded":  state.schema != nil,
-		"loading": state.running && state.schema == nil,
-		"failed":  state.err != "",
-		"error":   state.err,
-		"title":   title,
-		"rows":    rows,
-		"fill":    func() { c.fill(tab, state.schema) },
-		"reload":  func() { c.reload(tab) },
-	})
+	loaded := state.schema != nil
+	rowH := ctx.Sizes.Row
+	fieldRow := func(_ int, row schemaRow) Node {
+		return Row(PadL(row.Depth*schemaIndent), H(rowH), AlignItems(AlignCenter),
+			Text(row.Text, Mono()),
+		)
+	}
+	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
+		Row(H(rowH), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter),
+			If(loaded, widget.Button("Fill body", W(fillBodyW), OnClick(func() { c.fill(tab, state.schema) }))),
+			widget.Button("Reload", W(reloadButtonW), OnClick(func() { c.reload(tab) })),
+		),
+		If(state.running && state.schema == nil, Text("Loading...", Muted())),
+		If(state.err != "", Text(state.err, Small(), Color(w.Error))),
+		If(loaded, Text(title, Bold())),
+		For(rows, fieldRow),
+	)
 }
 
 // SchemaPending reports whether the message of tab's method is still being
@@ -166,18 +158,3 @@ func (c *Component) fill(tab *tabs.Tab, schema *request.MessageSchema) {
 	c.Replace(tab, schema.Skeleton())
 	c.deps.Window.ShowBody(tab)
 }
-
-// Template, parsed once above.
-const schemaSource = `<scroll state="scroll" pad="{{gutter}}" gap="{{looseGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}" align-items="center">
-    <button if="loaded" w="{{fillW}}" on-click="fill">Fill body</button>
-    <button w="{{reloadW}}" on-click="reload">Reload</button>
-  </row>
-  <text if="loading" muted>Loading...</text>
-  <text if="failed" small color="error">{{error}}</text>
-  <text if="loaded" bold>{{title}}</text>
-  <row for="row in rows" pad-l="{{row.Pad}}" h="{{rowH}}" align-items="center">
-    <text mono>{{row.Text}}</text>
-  </row>
-</scroll>
-`

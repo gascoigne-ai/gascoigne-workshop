@@ -4,14 +4,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
-
-var fileTemplate = markup.Must("filebody.vml", fileSource)
 
 // fileKnowledge is what is known of the file a file body names.
 type fileKnowledge int
@@ -72,13 +69,16 @@ func (c *Component) fileBody(ctx *w.Ctx, tab *tabs.Tab) Node {
 	if state.file.Text != "" { // asked about just above
 		look = fileLooks[state.fileCheck.state]
 	}
-	return sizes.Build(ctx, fileTemplate, markup.Scope{
-		"file":      &state.file,
-		"sync":      func() { c.pathTyped(tab) },
-		"choose":    func() { c.choose(tab) },
-		"size":      look.text,
-		"sizeColor": look.color,
-	})
+	return Col(Grow(1), Gap(ctx.Sizes.LooseGap),
+		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+			widget.Field(&state.file, Grow(1), widget.Placeholder("Path of the file to send"), OnChange(func() { c.pathTyped(tab) }),
+				widget.TextMenu(&state.file)),
+			widget.Button("Choose...", W(sizes.ChooseBtnW), OnClick(func() { c.choose(tab) })),
+		),
+		// always built, even empty, so the hint keeps its place
+		Text(look.text, Small(), Muted(), When(look.color != "", Color(look.color))),
+		Text("The file is sent as it is, with a content type from its extension.", Small(), Muted()),
+	)
 }
 
 // pathTyped makes the text of the path field the request's body.
@@ -93,15 +93,3 @@ func (c *Component) choose(tab *tabs.Tab) {
 		c.pathTyped(tab)
 	})
 }
-
-// Template, parsed once above.
-const fileSource = `<col grow="1" gap="{{looseGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <field state="file" grow="1" placeholder="Path of the file to send" on-change="sync" text-menu="file"/>
-    <button w="{{chooseBtnW}}" on-click="choose">Choose...</button>
-  </row>
-  <!-- always built, even empty, so the hint keeps its place -->
-  <text small muted color="{{sizeColor}}">{{size}}</text>
-  <text small muted>The file is sent as it is, with a content type from its extension.</text>
-</col>
-`

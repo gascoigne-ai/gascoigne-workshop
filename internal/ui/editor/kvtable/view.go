@@ -3,11 +3,9 @@ package kvtable
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
@@ -28,10 +26,10 @@ func (c *Component) View(ctx *w.Ctx, table logic.Table, look Look, scroll *widge
 		State:  c.Widths(table.Kind),
 	}
 	c.editable(ctx, &spec, table, look)
-	scope := c.captionScope(ctx, table, look, pad)
-	scope["scroll"] = scroll
-	scope["spec"] = spec
-	return sizes.Build(ctx, tableViewTemplate, scope)
+	return widget.Scroll(scroll, Pad(pad), Gap(ctx.Sizes.TightGap),
+		c.captionRow(ctx, table, look),
+		widget.Table(spec),
+	)
 }
 
 // editable fills in the table: checkboxes, the cell edit, the drag handles
@@ -71,54 +69,21 @@ func (c *Component) editable(ctx *w.Ctx, spec *widget.TableSpec, table logic.Tab
 	}
 }
 
-// The table and its rows as text are two roots, so two templates; Go
-// picks one in View.
-var (
-	tableViewTemplate = markup.Must("tableview.vml", tableviewSource)
-	bulkViewTemplate  = markup.Must("bulkview.vml", bulkviewSource)
-)
-
-// captionScope is what both templates show in the row above the rows: the
-// pane's title, and for editable tables the switch to bulk editing. An empty
-// title leaves the row out.
-func (c *Component) captionScope(ctx *w.Ctx, table logic.Table, look Look, pad int) markup.Scope {
-	return markup.Scope{
-		"pad":        pad,
-		"caption":    look.Caption,
-		"bulkLabel":  logic.BulkLabel(c.bulk != nil),
-		"toggleBulk": func() { c.ToggleBulk(table) },
-	}
+// captionRow is what both views show above the rows: the pane's title,
+// and for editable tables the switch to bulk editing. An empty title
+// leaves the row out. Switching to text keeps the caption in place.
+func (c *Component) captionRow(ctx *w.Ctx, table logic.Table, look Look) Node {
+	return If(look.Caption != "", Row(H(ctx.Sizes.Row),
+		Caption(look.Caption),
+		Spacer(),
+		widget.LinkButton(logic.BulkLabel(c.bulk != nil), Tooltip("Edit all rows as text, one per line"), OnClick(func() { c.ToggleBulk(table) })),
+	))
 }
 
 // bulkView shows the rows as text under the same caption.
 func (c *Component) bulkView(ctx *w.Ctx, table logic.Table, look Look, pad int) Node {
-	scope := c.captionScope(ctx, table, look, pad)
-	scope["area"] = &c.bulk.area
-	scope["areaText"] = &c.bulk.area.TextField
-	return sizes.Build(ctx, bulkViewTemplate, scope)
+	return Col(Grow(1), Pad(pad), Gap(ctx.Sizes.TightGap),
+		c.captionRow(ctx, table, look),
+		widget.Area(&c.bulk.area, Grow(1), Bg(w.Sunken), widget.TextMenu(&c.bulk.area.TextField)),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	tableviewSource = `<scroll state="scroll" pad="{{pad}}" gap="{{tightGap}}">
-  <!-- the caption row is copied in bulkview.vml, which keeps it above the rows as text -->
-  <row if="caption" h="{{rowH}}">
-    <caption>{{caption}}</caption>
-    <spacer/>
-    <link-button tooltip="Edit all rows as text, one per line" on-click="toggleBulk">{{bulkLabel}}</link-button>
-  </row>
-  <table spec="spec"/>
-</scroll>
-`
-
-	bulkviewSource = `<col grow="1" pad="{{pad}}" gap="{{tightGap}}">
-  <!-- the caption row is copied from tableview.vml, so switching to text keeps the caption in place -->
-  <row if="caption" h="{{rowH}}">
-    <caption>{{caption}}</caption>
-    <spacer/>
-    <link-button tooltip="Edit all rows as text, one per line" on-click="toggleBulk">{{bulkLabel}}</link-button>
-  </row>
-  <area state="area" grow="1" bg="sunken" text-menu="areaText"/>
-</col>
-`
-)

@@ -4,14 +4,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
-
-var template = markup.Must("urlbar.vml", source)
 
 // MethodLabel is what the method chip of a gRPC tab shows, and in which
 // color: the method, or a muted prompt to pick one.
@@ -34,40 +31,43 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	}
 	grpcMethod, grpcMethodColor := MethodLabel(tab.Req)
 	streaming := c.deps.GRPC.Streaming(tab)
-	return sizes.Build(ctx, template, markup.Scope{
-		"looseGap":         ctx.Sizes.LooseGap,
-		"urlH":             sizes.URLBarH,
-		"gutter":           ctx.Sizes.Gutter,
-		"urlTextGap":       ctx.Sizes.Gutter - ctx.Sizes.NearGap,
-		"urlTip":           c.deps.Styles.Tip(tab),
-		"protocol":         info.Label,
-		"divided":          httpMethod || rpcMethod,
-		"httpMethod":       httpMethod,
-		"method":           tab.Req.Method,
-		"methodColor":      theme.MethodToken(tab.Req.Method),
-		"rpcMethod":        rpcMethod,
-		"streamable":       info.Connection == request.OnStream,
-		"grpcMethod":       grpcMethod,
-		"grpcMethodColor":  grpcMethodColor,
-		"streamColor":      streamColor(streaming),
-		"streamBg":         streamBg(streaming),
-		"url":              c.Field(tab),
-		"segments":         func(raw string) []widget.Span { return c.deps.Styles.Segments(tab.Req, raw) },
-		"idle":             !socket && !sending,
-		"socket":           socket,
-		"sending":          sending,
-		"sendTip":          c.deps.Hints.Hint("Send the request", "send"),
-		"connectionLabel":  connectionLabel,
-		"connectionTip":    c.deps.Hints.Hint(connectionHint, "send"),
-		"cycleProtocol":    func() { c.CycleProtocol(tab) },
-		"cycleMethod":      func() { c.CycleMethod(tab) },
-		"pickMethod":       func() { c.deps.GRPC.PickMethod(tab) },
-		"toggleStream":     func() { c.deps.GRPC.ToggleStream(tab) },
-		"edited":           func() { c.Edited(tab) },
-		"send":             func() { c.deps.Sends.Send(tab) },
-		"toggleConnection": func() { c.deps.Connections.ToggleConnection(tab) },
-		"cancel":           func() { c.deps.Sends.Cancel(tab) },
-	})
+	looseGap, gutter := ctx.Sizes.LooseGap, ctx.Sizes.Gutter
+	segments := func(raw string) []widget.Span { return c.deps.Styles.Segments(tab.Req, raw) }
+	send := func() { c.deps.Sends.Send(tab) }
+	url := c.Field(tab)
+	chipBg := streamBg(streaming)
+	return Row(H(sizes.URLBarH), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
+		Row(Grow(1), Bg(w.Sunken), Control("field"), Tooltip(c.deps.Styles.Tip(tab)),
+			Row(W(sizes.ProtocolChipW), OnClick(func() { c.CycleProtocol(tab) }), Tooltip("Protocol: click to change"),
+				Text(info.Label, TextCenter(), Grow(1), Color(w.Muted)),
+			),
+			// a divider between the chips, none after the last one
+			If(httpMethod || rpcMethod, VRuleInset(8)),
+			If(httpMethod, Row(W(sizes.MethodChipW), OnClick(func() { c.CycleMethod(tab) }), Tooltip("Method: click to change"),
+				Text(tab.Req.Method, TextCenter(), Grow(1), Color(theme.MethodToken(tab.Req.Method))),
+			)),
+			If(rpcMethod, Row(W(sizes.GRPCMethodW), PadX(ctx.Sizes.LabelPad), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
+				Tooltip("Method: click to list the server's methods"),
+				Text(grpcMethod, Ellipsis(), Grow(1), Color(grpcMethodColor)),
+			)),
+			If(info.Connection == request.OnStream, VRuleInset(8)),
+			If(info.Connection == request.OnStream, Row(W(sizes.StreamChipW), When(chipBg != "", Bg(chipBg)),
+				OnClick(func() { c.deps.GRPC.ToggleStream(tab) }),
+				Tooltip("Stream: keep the call open and show every message in the Messages pane"),
+				Text("Stream", TextCenter(), Grow(1), Color(streamColor(streaming))),
+			)),
+			// breathing room between the divider and the URL text
+			Spacer(W(gutter-ctx.Sizes.NearGap)),
+			widget.Field(url, Grow(1), widget.Placeholder("Enter URL"), widget.Styled(segments), OnChange(func() { c.Edited(tab) }),
+				widget.OnEnter(send), widget.TextMenu(url)),
+		),
+		If(!socket && !sending, widget.PrimaryButton("Send", MinW(sizes.SendBtnMinW), OnClick(send),
+			Tooltip(c.deps.Hints.Hint("Send the request", "send")))),
+		If(socket, widget.PrimaryButton(connectionLabel, MinW(sizes.ConnectMinW), OnClick(func() { c.deps.Connections.ToggleConnection(tab) }),
+			Tooltip(c.deps.Hints.Hint(connectionHint, "send")))),
+		If(sending, widget.PrimaryButton("Cancel", W(sizes.CancelBtnW), OnClick(func() { c.deps.Sends.Cancel(tab) }),
+			Tooltip("Cancel the running request"))),
+	)
 }
 
 // streamColor shows the Stream chip lit while the tab streams.
@@ -79,38 +79,10 @@ func streamColor(streaming bool) w.Token {
 }
 
 // streamBg tints the Stream chip while the tab streams; an empty token
-// applies no background (see the markup package doc).
+// applies no background.
 func streamBg(streaming bool) w.Token {
 	if streaming {
 		return w.Selected
 	}
 	return ""
 }
-
-// Template, parsed once above.
-const source = `<row h="{{urlH}}" pad-x="{{gutter}}" pad-y="{{looseGap}}" gap="{{looseGap}}" bg="bg">
-  <row grow="1" bg="sunken" control="field" tooltip="{{urlTip}}">
-    <row w="{{protocolChipW}}" on-click="cycleProtocol" tooltip="Protocol: click to change">
-      <text text-center grow="1" color="muted">{{protocol}}</text>
-    </row>
-    <!-- a divider between the chips, none after the last one -->
-    <vrule-inset if="divided" inset="8"/>
-    <row if="httpMethod" w="{{methodChipW}}" on-click="cycleMethod" tooltip="Method: click to change">
-      <text text-center grow="1" color="{{methodColor}}">{{method}}</text>
-    </row>
-    <row if="rpcMethod" w="{{grpcMethodW}}" pad-x="{{labelPad}}" on-click="pickMethod" tooltip="Method: click to list the server's methods">
-      <text ellipsis grow="1" color="{{grpcMethodColor}}">{{grpcMethod}}</text>
-    </row>
-    <vrule-inset if="streamable" inset="8"/>
-    <row if="streamable" w="{{streamChipW}}" bg="{{streamBg}}" on-click="toggleStream" tooltip="Stream: keep the call open and show every message in the Messages pane">
-      <text text-center grow="1" color="{{streamColor}}">Stream</text>
-    </row>
-    <!-- breathing room between the divider and the URL text -->
-    <spacer w="{{urlTextGap}}"/>
-    <field state="url" grow="1" placeholder="Enter URL" styled="segments" on-change="edited" on-enter="send" text-menu="url"/>
-  </row>
-  <primary-button if="idle" min-w="{{sendBtnMinW}}" on-click="send" tooltip="{{sendTip}}">Send</primary-button>
-  <primary-button if="socket" min-w="{{connectMinW}}" on-click="toggleConnection" tooltip="{{connectionTip}}">{{connectionLabel}}</primary-button>
-  <primary-button if="sending" w="{{cancelBtnW}}" on-click="cancel" tooltip="Cancel the running request">Cancel</primary-button>
-</row>
-`

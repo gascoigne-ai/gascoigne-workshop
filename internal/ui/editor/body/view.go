@@ -6,11 +6,10 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
@@ -33,22 +32,6 @@ var bodyTypes = []bodyChoice{
 	{request.BodyFile, "File", 64},
 }
 
-// The pane and its two simplest editors are templates; the editor is
-// picked in Go (editor) and enters the pane through a slot.
-var (
-	paneTemplate = markup.Must("bodypane.vml", paneSource)
-	areaTemplate = markup.Must("bodyarea.vml", areaSource)
-	noneTemplate = markup.Must("bodynone.vml", noneSource)
-)
-
-// bodyChip is one chip of the body type row, as bodypane.vml shows it.
-type bodyChip struct {
-	Label    string
-	Width    int
-	Selected bool // the request's body type; also kept in view
-	Choose   func()
-}
-
 // View is the body pane of tab: a type chooser, then an editor that fits
 // the type. scroll is the scroll state of the table editors.
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
@@ -61,25 +44,25 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) 
 	if valid {
 		statusColor = w.OK
 	}
-	chips := make([]bodyChip, len(bodyTypes))
-	for i, bodyType := range bodyTypes {
+	tightGap := ctx.Sizes.TightGap
+	chip := func(_ int, bodyType bodyChoice) Node {
 		id := bodyType.id
-		chips[i] = bodyChip{Label: bodyType.label, Width: bodyType.width, Selected: id == kind,
-			Choose: func() { c.ChooseType(tab, id) }}
+		selected := id == kind
+		return widget.SegmentChip(bodyType.label, selected, W(bodyType.width), When(selected, KeepInView()),
+			OnClick(func() { c.ChooseType(tab, id) }))
 	}
-	return sizes.Build(ctx, paneTemplate, markup.Scope{
-		"typesX":      &state.typesX,
-		"chips":       chips,
-		"showStatus":  isJSON && status != "",
-		"status":      status,
-		"statusColor": statusColor,
-		"isJSON":      isJSON,
-		"canWrap":     canWrap,
-		"wrap":        state.area.Wrap,
-		"toggleWrap":  func() { c.ToggleWrap(tab) },
-		"format":      func() { c.format(tab) },
-		"editor":      c.editor(ctx, tab, scroll),
-	})
+	return Col(Grow(1), Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
+		Row(H(ctx.Sizes.Row), Gap(tightGap),
+			// the type chips scroll sideways when the pane is narrow
+			widget.HScroll(&state.typesX, Grow(1), Gap(tightGap),
+				For(bodyTypes, chip),
+			),
+			If(isJSON && status != "", Text(status, Small(), Color(statusColor), Ellipsis(), Optional())),
+			If(canWrap, widget.SegmentChip("Wrap", state.area.Wrap, W(sizes.WrapChipW), OnClick(func() { c.ToggleWrap(tab) }))),
+			If(isJSON, widget.Button("Format", W(sizes.FormatBtnW), OnClick(func() { c.format(tab) }))),
+		),
+		c.editor(ctx, tab, scroll),
+	)
 }
 
 // editor is the part of the body pane under the type chooser.
@@ -94,7 +77,7 @@ func (c *Component) editor(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState
 	case request.BodyGraphQL:
 		return c.deps.Slots.GraphQL(tab)
 	}
-	return noneTemplate.MustBuild(markup.Scope{})
+	return Lines("This request has no body", w.Muted)
 }
 
 // areaEditor is the text area of a JSON or Text body, colored by the type
@@ -106,35 +89,7 @@ func (c *Component) areaEditor(tab *tabs.Tab) Node {
 		base = jsonStyler
 	}
 	state.area.Styler = withVariables(base, c.deps.Vars.VarsFor(tab.Req))
-	return areaTemplate.MustBuild(markup.Scope{
-		"body":     &state.area,
-		"wrap":     state.area.Wrap,
-		"bodyText": &state.area.TextField,
-		"sync":     func() { c.edit(tab, requestedit.BodyTyped{Text: state.area.Text}) },
-	})
+	sync := func() { c.edit(tab, requestedit.BodyTyped{Text: state.area.Text}) }
+	return widget.Area(&state.area, Grow(1), Bg(w.Sunken), When(state.area.Wrap, widget.Wrap()), OnChange(sync),
+		widget.TextMenu(&state.area.TextField))
 }
-
-// Templates, parsed once above.
-const (
-	paneSource = `<!-- The body pane: the type chips with, for JSON, whether it parses;
-     for JSON and Text the Wrap chip; for JSON the Format button; the editor of the chosen type below. -->
-<col grow="1" pad="{{gutter}}" gap="{{looseGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <!-- the type chips scroll sideways when the pane is narrow -->
-    <hscroll state="typesX" grow="1" gap="{{tightGap}}">
-      <segment-chip for="chip in chips" selected="{{chip.Selected}}" w="{{chip.Width}}" keep-in-view="{{chip.Selected}}" on-click="chip.Choose">{{chip.Label}}</segment-chip>
-    </hscroll>
-    <text if="showStatus" small color="{{statusColor}}" ellipsis optional>{{status}}</text>
-    <segment-chip if="canWrap" selected="{{wrap}}" w="{{wrapChipW}}" on-click="toggleWrap">Wrap</segment-chip>
-    <button if="isJSON" w="{{formatBtnW}}" on-click="format">Format</button>
-  </row>
-  <slot name="editor"/>
-</col>
-`
-
-	areaSource = `<area state="body" grow="1" bg="sunken" wrap="{{wrap}}" on-change="sync" text-menu="bodyText"/>
-`
-
-	noneSource = `<lines color="muted">This request has no body</lines>
-`
-)

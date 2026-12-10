@@ -6,14 +6,8 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
-)
-
-var (
-	paneTemplate    = markup.Must("messagespane.vml", paneSource)
-	toolbarTemplate = markup.Must("messagestoolbar.vml", toolbarSource)
 )
 
 // stateTexts is what the connection bar says in each state, indexed by
@@ -34,19 +28,22 @@ func StateText(state tabs.ConnState) string { return stateTexts[state] }
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab) Node {
 	state := c.state(tab)
 	composer := c.deps.Composers.Composer(tab)
-	return sizes.Build(ctx, paneTemplate, markup.Scope{
-		"tightGap":  ctx.Sizes.TightGap,
-		"gutter":    ctx.Sizes.Gutter,
-		"composerH": ctx.Sizes.Row + 2*ctx.Sizes.LooseGap,
-		"toolbar":   c.toolbar(ctx, tab),
-		"log":       &state.log,
-		"composer":  composer.Shown,
-		"message":   &state.composer,
-		"hint":      composer.HintFor(tab.Session() != nil),
-		"canFormat": composer.FormatsJSON,
-		"send":      func() { c.SendMessage(tab) },
-		"format":    func() { c.formatMessage(tab) },
-	})
+	gutter, looseGap, tightGap := ctx.Sizes.Gutter, ctx.Sizes.LooseGap, ctx.Sizes.TightGap
+	send := func() { c.SendMessage(tab) }
+	return Col(Grow(1),
+		// same top inset as the request pane, so first rows line up
+		Spacer(H(gutter)),
+		c.toolbar(ctx, tab),
+		widget.Code(&state.log, Grow(1), Bg(w.Sunken)),
+		// an event stream only receives, so it has no composer
+		If(composer.Shown, Row(H(ctx.Sizes.Row+2*looseGap), PadX(gutter), PadY(looseGap), Gap(tightGap), BorderT(w.Border),
+			widget.Field(&state.composer, Grow(1), widget.Placeholder(composer.HintFor(tab.Session() != nil)), widget.OnEnter(send),
+				widget.TextMenu(&state.composer)),
+			If(composer.FormatsJSON, widget.Button("{ }", MinW(sizes.FormatMsgMinW), OnClick(func() { c.formatMessage(tab) }),
+				Tooltip("Make the message one line of JSON, or say where it is not JSON"))),
+			widget.PrimaryButton("Send", MinW(sizes.SendMsgMinW), OnClick(send), Tooltip("Send the message (Enter)")),
+		)),
+	)
 }
 
 // toolbar is the bar above the message log: the connection state, the
@@ -55,49 +52,18 @@ func (c *Component) toolbar(ctx *w.Ctx, tab *tabs.Tab) Node {
 	pick := func(menu func(*tabs.Tab) []widget.MenuItem) func() {
 		return func() { c.deps.Window.Open(ctx.In.X, ctx.In.Y, menu(tab)) }
 	}
-	return sizes.Build(ctx, toolbarTemplate, markup.Scope{
-		"toolbarH":        ctx.Sizes.Row + ctx.Sizes.LooseGap,
-		"state":           StateText(tab.State()),
-		"reconnect":       tab.Reconnect,
-		"toggleReconnect": func() { tab.Reconnect = !tab.Reconnect },
-		"hasTools":        len(tab.Tools) > 0,
-		"toolsLabel":      fmt.Sprintf("Tools (%d)", len(tab.Tools)),
-		"pickTool":        pick(c.toolMenu),
-		"hasResources":    len(tab.Resources) > 0,
-		"resourcesLabel":  fmt.Sprintf("Resources (%d)", len(tab.Resources)),
-		"pickResource":    pick(c.resourceMenu),
-		"hasPrompts":      len(tab.Prompts) > 0,
-		"promptsLabel":    fmt.Sprintf("Prompts (%d)", len(tab.Prompts)),
-		"pickPrompt":      pick(c.promptMenu),
-		"ping":            func() { c.Ping(tab) },
-		"clear":           func() { c.Clear(tab) },
-	})
+	compactH := ctx.Sizes.Compact
+	return Row(H(ctx.Sizes.Row+ctx.Sizes.LooseGap), PadX(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter), BorderB(w.Border),
+		Text(StateText(tab.State()), Small(), Muted()),
+		Spacer(),
+		widget.SegmentChip("Auto-reconnect", tab.Reconnect, W(sizes.ReconnectChipW), H(compactH), OnClick(func() { tab.Reconnect = !tab.Reconnect })),
+		If(len(tab.Tools) > 0, widget.Button(fmt.Sprintf("Tools (%d)", len(tab.Tools)), MinW(sizes.ToolsBtnMinW), H(compactH), OnClick(pick(c.toolMenu)),
+			Tooltip("Pick a tool: the composer gets a call with its arguments filled in"))),
+		If(len(tab.Resources) > 0, widget.Button(fmt.Sprintf("Resources (%d)", len(tab.Resources)), MinW(sizes.ResourcesMinW), H(compactH), OnClick(pick(c.resourceMenu)),
+			Tooltip("Pick a resource: the composer gets a read of it"))),
+		If(len(tab.Prompts) > 0, widget.Button(fmt.Sprintf("Prompts (%d)", len(tab.Prompts)), MinW(sizes.PromptsBtnMinW), H(compactH), OnClick(pick(c.promptMenu)),
+			Tooltip("Pick a prompt: the composer gets a request for it"))),
+		widget.Button("Ping", MinW(sizes.SmallBtnMinW), H(compactH), OnClick(func() { c.Ping(tab) }), Tooltip("Send a ping frame")),
+		widget.Button("Clear", MinW(sizes.SmallBtnMinW), H(compactH), OnClick(func() { c.Clear(tab) }), Tooltip("Empty the message log")),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	paneSource = `<col grow="1">
-  <!-- same top inset as the request pane, so first rows line up -->
-  <spacer h="{{gutter}}"/>
-  <slot name="toolbar"/>
-  <code state="log" grow="1" bg="sunken"/>
-  <!-- an event stream only receives, so it has no composer -->
-  <row if="composer" h="{{composerH}}" pad-x="{{gutter}}" pad-y="{{looseGap}}" gap="{{tightGap}}" border-t="border">
-    <field state="message" grow="1" placeholder="{{hint}}" on-enter="send" text-menu="message"/>
-    <button if="canFormat" min-w="{{formatMsgMinW}}" on-click="format" tooltip="Make the message one line of JSON, or say where it is not JSON">{ }</button>
-    <primary-button min-w="{{sendMsgMinW}}" on-click="send" tooltip="Send the message (Enter)">Send</primary-button>
-  </row>
-</col>
-`
-	toolbarSource = `<row h="{{toolbarH}}" pad-x="{{gutter}}" gap="{{tightGap}}" align-items="center" border-b="border">
-  <text small muted>{{state}}</text>
-  <spacer/>
-  <segment-chip selected="{{reconnect}}" w="{{reconnectChipW}}" h="{{compactH}}" on-click="toggleReconnect">Auto-reconnect</segment-chip>
-  <button if="hasTools" min-w="{{toolsBtnMinW}}" h="{{compactH}}" on-click="pickTool" tooltip="Pick a tool: the composer gets a call with its arguments filled in">{{toolsLabel}}</button>
-  <button if="hasResources" min-w="{{resourcesMinW}}" h="{{compactH}}" on-click="pickResource" tooltip="Pick a resource: the composer gets a read of it">{{resourcesLabel}}</button>
-  <button if="hasPrompts" min-w="{{promptsBtnMinW}}" h="{{compactH}}" on-click="pickPrompt" tooltip="Pick a prompt: the composer gets a request for it">{{promptsLabel}}</button>
-  <button min-w="{{smallBtnMinW}}" h="{{compactH}}" on-click="ping" tooltip="Send a ping frame">Ping</button>
-  <button min-w="{{smallBtnMinW}}" h="{{compactH}}" on-click="clear" tooltip="Empty the message log">Clear</button>
-</row>
-`
-)

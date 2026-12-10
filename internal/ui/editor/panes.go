@@ -12,7 +12,6 @@ import (
 	kvlogic "github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/ws"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -290,22 +289,18 @@ func (p pane) badge(c *Component, tab *tabs.Tab) int {
 	return 0
 }
 
-var paneTemplate = markup.Must("pane.vml", paneSource)
-
 // RequestPane is the request pane of tab: a strip of tabs over the pane
 // shown. The index it shows is kept within the panes of the tab's protocol.
 func (c *Component) RequestPane(ctx *w.Ctx, tab *tabs.Tab) Node {
 	state, panes := c.state(tab), requestPanesFor(tab)
 	selectTab := func(index int) { state.pane, state.scroll.Y = index, 0 }
 	state.pane = min(state.pane, len(panes)-1)
-	return paneTemplate.MustBuild(markup.Scope{
-		"tabsX":     &state.tabsX,
-		"tabs":      c.PaneTabs(tab),
-		"active":    state.pane,
-		"selectTab": selectTab,
-		"extra":     nil,
-		"body":      c.PaneBody(ctx, tab, &state.scroll),
-	})
+	return Col(Grow(1), Bg(w.Bg),
+		widget.TabBar(
+			widget.ScrollTabs(&state.tabsX, c.PaneTabs(tab), state.pane, OnSelect(selectTab)),
+		),
+		c.PaneBody(ctx, tab, &state.scroll),
+	)
 }
 
 // PaneBody is what fills the area under the strip: the pane shown, drawn by
@@ -466,31 +461,10 @@ type composers struct{}
 
 func (composers) Composer(tab *tabs.Tab) ws.Composer { return viewOf(tab.Req.Protocol).composer }
 
-var messagePaneTemplate = markup.Must("messagepane.vml", messagepaneSource)
-
 // messagePane shows a status line in place of a pane's content. The
 // response side keeps a twin of it (ui/window), which also shows errors.
 func messagePane(ctx *w.Ctx, text string) Node {
-	return messagePaneTemplate.MustBuild(markup.Scope{
-		"gutter":  ctx.Sizes.Gutter,
-		"color":   w.Muted,
-		"message": text,
-	})
+	return Col(Grow(1), Pad(ctx.Sizes.Gutter), Bg(w.Bg),
+		Lines(text, w.Muted),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	paneSource = `<col grow="1" bg="bg">
-  <tab-bar>
-    <scroll-tabs state="tabsX" items="tabs" active="{{active}}" on-select="selectTab"/>
-    <slot if="extra" name="extra"/>
-  </tab-bar>
-  <slot name="body"/>
-</col>
-`
-
-	messagepaneSource = `<col grow="1" pad="{{gutter}}" bg="bg">
-  <lines color="{{color}}">{{message}}</lines>
-</col>
-`
-)

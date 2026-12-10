@@ -4,24 +4,15 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/assert"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
-	// The view DSL is dot-imported so views read like markup.
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
-var (
-	assertionsTemplate = markup.Must("assertions.vml", assertionsSource)
-	resultsTemplate    = markup.Must("results.vml", resultsSource)
-	noResultsTemplate  = markup.Must("results-none.vml", resultsNoneSource)
-)
-
-// assertionsHelp says how assertions are written; it goes through the
-// scope, as a template would read its {{token}} as a variable. Text does
-// not wrap by itself, so the lines are broken to fit the narrowest pane
+// assertionsHelp says how assertions are written. Text does not wrap by
+// itself, so the lines are broken to fit the narrowest pane
 // (396 px inside 420) in the small font.
 const assertionsHelp = "One assertion per line: status == 200, time < 500ms, header\n" +
 	"Content-Type contains json, body contains \"ok\", json items.length > 0,\n" +
@@ -36,21 +27,10 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) Node 
 		c.edit(tab, requestedit.TestsTyped{Text: state.tests.Text})
 		state.results = assert.Run(tab.Req.Tests, tab.Resp) // live, against the response on screen
 	}
-	return assertionsTemplate.MustBuild(markup.Scope{
-		"looseGap":  ctx.Sizes.LooseGap,
-		"gutter":    ctx.Sizes.Gutter,
-		"help":      assertionsHelp,
-		"tests":     &state.tests,
-		"testsText": &state.tests.TextField,
-		"sync":      sync,
-	})
-}
-
-// resultRow is what the results template shows of one assertion: its
-// line marked as passed or failed, in the matching color.
-type resultRow struct {
-	Text  string
-	Color w.Token
+	return Col(Grow(1), Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
+		Lines(assertionsHelp, w.Muted, Small()),
+		widget.Area(&state.tests, Grow(1), Bg(w.Sunken), OnChange(sync), widget.TextMenu(&state.tests.TextField)),
+	)
 }
 
 // ResultsView is the response's Tests pane of tab: what the assertions
@@ -58,49 +38,26 @@ type resultRow struct {
 func (c *Component) ResultsView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	results := c.Results(tab)
 	if len(results) == 0 {
-		return noResultsTemplate.MustBuild(markup.Scope{"gutter": ctx.Sizes.Gutter})
+		return Col(Grow(1), Pad(ctx.Sizes.Gutter),
+			Text("No assertions. Write them in the request's Tests tab.", Muted()),
+		)
 	}
-	rows := make([]resultRow, 0, len(results))
-	for _, r := range results {
-		mark, color := "\u2713 ", w.OK
-		text := r.Line
-		if !r.OK {
-			mark, color = "\u2717 ", w.Error
-			if r.Detail != "" {
-				text += "  \u2014  " + r.Detail
-			}
-		}
-		rows = append(rows, resultRow{Text: mark + text, Color: color})
-	}
-	return sizes.Build(ctx, resultsTemplate, markup.Scope{
-		"gutter":  ctx.Sizes.Gutter,
-		"scroll":  scroll,
-		"summary": assert.Summary(results),
-		"rows":    rows,
-	})
+	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.NearGap),
+		Text(assert.Summary(results), Bold()),
+		For(results, resultRow),
+	)
 }
 
-// Templates, parsed once above.
-const (
-	assertionsSource = `<!-- The request's Tests pane: how assertions are written, and the editor.
-     The help comes from the scope, as it shows a variable's braces. -->
-<col grow="1" pad="{{gutter}}" gap="{{looseGap}}">
-  <lines color="muted" small>{{help}}</lines>
-  <area state="tests" grow="1" bg="sunken" on-change="sync" text-menu="testsText"/>
-</col>
-`
-
-	resultsSource = `<!-- The response's Tests pane: the summary, then one line per assertion,
-     marked and colored by whether it passed. -->
-<scroll state="scroll" pad="{{gutter}}" gap="{{nearGap}}">
-  <text bold>{{summary}}</text>
-  <text for="row in rows" color="{{row.Color}}" mono>{{row.Text}}</text>
-</scroll>
-`
-
-	resultsNoneSource = `<!-- The response's Tests pane while the request has no assertions. -->
-<col grow="1" pad="{{gutter}}">
-  <text muted>No assertions. Write them in the request's Tests tab.</text>
-</col>
-`
-)
+// resultRow is one assertion of the response's Tests pane, marked and
+// colored by whether it passed.
+func resultRow(_ int, result assert.Result) Node {
+	mark, color := "\u2713 ", w.OK
+	text := result.Line
+	if !result.OK {
+		mark, color = "\u2717 ", w.Error
+		if result.Detail != "" {
+			text += "  \u2014  " + result.Detail
+		}
+	}
+	return Text(mark+text, Color(color), Mono())
+}

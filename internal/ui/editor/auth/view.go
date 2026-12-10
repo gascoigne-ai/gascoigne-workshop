@@ -1,15 +1,15 @@
 package auth
 
 import (
+	"slices"
+
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
-	// The view DSL is dot-imported so views read like markup.
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
@@ -78,91 +78,52 @@ func authFieldByID(id requestedit.AuthField) (authField, bool) {
 	return authField{}, false
 }
 
-var authPaneTemplate = markup.Must("authpane.vml", authpaneSource)
-
 // authChoiceChipWidth is the width of every chip of a chooser field.
 const authChoiceChipWidth = 70
-
-// authChip is what the pane's template shows of one choice: an auth type
-// or a value of a chooser field.
-type authChip struct {
-	Label  string
-	Width  int
-	Chosen bool
-	Pick   func()
-}
-
-// authRow is what the pane's template shows of one field of the current
-// type: a chooser's chips, or the text field it edits.
-type authRow struct {
-	Label string
-	Chips []authChip
-	Input *widget.TextField
-	Sync  func()
-}
 
 // View is the Auth pane of tab: a type chooser and the fields of that type.
 // scroll is the pane's scroll state.
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	current := authTypeOf(tab.Req.Auth.Type)
-	types := make([]authChip, 0, len(authTypes))
-	for _, at := range authTypes {
+	hasSecret := slices.ContainsFunc(current.fields, func(field authField) bool { return field.secret })
+	typeChip := func(_ int, at authType) Node {
 		pick := func() { c.edit(tab, requestedit.AuthTypeChosen{Type: at.id}) }
-		types = append(types, authChip{Label: at.label, Width: at.width, Chosen: at.id == current.id, Pick: pick})
+		return widget.SegmentChip(at.label, at.id == current.id, W(at.width), OnClick(pick))
 	}
-	hasSecret := false
-	rows := make([]authRow, 0, len(current.fields))
-	for _, field := range current.fields {
-		hasSecret = hasSecret || field.secret
-		rows = append(rows, c.authFieldRow(tab, field))
-	}
-	return sizes.Build(ctx, authPaneTemplate, markup.Scope{
-		"scroll":        scroll,
-		"types":         types,
-		"none":          len(current.fields) == 0,
-		"fields":        rows,
-		"hasSecret":     hasSecret,
-		"showSecrets":   c.state(tab).showSecrets,
-		"toggleSecrets": func() { c.toggleSecrets(tab) },
-	})
+	fieldRow := func(_ int, field authField) Node { return c.authFieldRow(ctx, tab, field) }
+	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
+		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+			For(authTypes, typeChip),
+		),
+		If(len(current.fields) == 0, Lines("No authentication", w.Muted)),
+		For(current.fields, fieldRow),
+		If(hasSecret, widget.CheckRow(c.state(tab).showSecrets, OnClick(func() { c.toggleSecrets(tab) }),
+			Text("Show secrets"),
+		)),
+	)
 }
 
-// authFieldRow is the view model of one field: a chooser lights the stored
+// authFieldRow is the row of one field: a chooser lights the stored
 // choice, or its first one while nothing is stored; a text field is masked
 // while it is secret and the secrets are hidden.
-func (c *Component) authFieldRow(tab *tabs.Tab, field authField) authRow {
+func (c *Component) authFieldRow(ctx *w.Ctx, tab *tabs.Tab, field authField) Node {
 	if field.choices != nil {
 		stored := tab.Req.Auth.KeyIn
-		chips := make([]authChip, 0, len(field.choices))
-		for _, choice := range field.choices {
+		choiceChip := func(_ int, choice authChoice) Node {
 			pick := func() { c.edit(tab, requestedit.AuthKeyInChosen{In: choice.id}) }
 			lit := stored == choice.id || (stored == "" && choice.id == request.KeyInHeader)
-			chips = append(chips, authChip{Label: choice.label, Width: authChoiceChipWidth, Chosen: lit, Pick: pick})
+			return widget.SegmentChip(choice.label, lit, W(authChoiceChipWidth), OnClick(pick))
 		}
-		return authRow{Label: field.label, Chips: chips}
+		return widget.FormRow(field.label, 120,
+			Row(Gap(ctx.Sizes.TightGap),
+				For(field.choices, choiceChip),
+			),
+		)
 	}
 	input := c.Field(tab, field.id)
 	input.Masked = field.secret && !c.state(tab).showSecrets
 	sync := func() { c.edit(tab, requestedit.AuthFieldSet{Field: field.id, Value: input.Text}) }
-	return authRow{Label: field.label, Input: input, Sync: sync}
+	return widget.FormRow(field.label, 120,
+		widget.Field(input, Grow(1), Bg(w.Sunken), OnChange(sync), widget.TextMenu(input)),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	authpaneSource = `<scroll state="scroll" pad="{{gutter}}" gap="{{looseGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <segment-chip for="chip in types" selected="{{chip.Chosen}}" w="{{chip.Width}}" on-click="chip.Pick">{{chip.Label}}</segment-chip>
-  </row>
-  <lines if="none" color="muted">No authentication</lines>
-  <form-row for="row in fields" label="{{row.Label}}" label-width="120">
-    <row if="row.Chips" gap="{{tightGap}}">
-      <segment-chip for="chip in row.Chips" selected="{{chip.Chosen}}" w="{{chip.Width}}" on-click="chip.Pick">{{chip.Label}}</segment-chip>
-    </row>
-    <field if="row.Input" state="row.Input" grow="1" bg="sunken" on-change="row.Sync" text-menu="row.Input"/>
-  </form-row>
-  <check-row if="hasSecret" on="{{showSecrets}}" on-click="toggleSecrets">
-    <text>Show secrets</text>
-  </check-row>
-</scroll>
-`
-)

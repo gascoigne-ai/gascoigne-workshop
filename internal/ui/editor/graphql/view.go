@@ -10,12 +10,9 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
-
-var graphQLTemplate = markup.Must("graphql.vml", graphqlSource)
 
 // View is the editor of the GraphQL body of tab: the query, the variables as
 // JSON, and a button that asks the server for its schema.
@@ -34,21 +31,25 @@ func (c *Component) View(ctx *core.Ctx, tab *tabs.Tab) Node {
 	if st.schema != nil {
 		operations = len(st.schema.Operations)
 	}
-	return sizes.Build(ctx, graphQLTemplate, markup.Scope{
-		"hasSchema":   operations > 0,
-		"schemaLabel": fmt.Sprintf("Schema (%d)", operations),
-		"openSchema":  func(posX, posY int) { c.deps.Window.Open(posX, posY, c.schemaMenu(tab, st)) },
-		"loadSchema":  func() { c.loadSchema(tab) },
-		"query":       query,
-		"queryText":   &query.TextField,
-		"syncQuery":   syncQuery,
-		"hasVars":     st.vars.Text != "",
-		"status":      status,
-		"statusColor": statusColor,
-		"vars":        &st.vars,
-		"varsText":    &st.vars.TextField,
-		"syncVars":    syncVars,
-	})
+	openSchema := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.schemaMenu(tab, st)) }
+	tightGap := ctx.Sizes.TightGap
+	return Col(Grow(1), Gap(tightGap),
+		Row(H(ctx.Sizes.Row), Gap(tightGap),
+			Caption("Query"),
+			Spacer(),
+			If(operations > 0, widget.Button(fmt.Sprintf("Schema (%d)", operations), W(sizes.SchemaBtnW), OnClickAt(openSchema),
+				Tooltip("Pick an operation: the query and variables are replaced by a starter for it"))),
+			widget.Button("Load schema", W(sizes.SchemaBtnW), OnClick(func() { c.loadSchema(tab) }),
+				Tooltip("Ask the server for its types; the answer opens in the response")),
+		),
+		widget.Area(query, Grow(3), Bg(core.Sunken), OnChange(syncQuery), widget.TextMenu(&query.TextField)),
+		Row(H(ctx.Sizes.Label), Gap(tightGap),
+			Caption("Variables (JSON)"),
+			Spacer(),
+			If(st.vars.Text != "", Text(status, Small(), Color(statusColor))),
+		),
+		widget.Area(&st.vars, Grow(1), Bg(core.Sunken), OnChange(syncVars), widget.TextMenu(&st.vars.TextField)),
+	)
 }
 
 // loadSchema sends the introspection query to the tab's URL, with its
@@ -79,25 +80,3 @@ func (c *Component) useOperation(tab *tabs.Tab, st *state, op send.Operation) {
 	st.vars = widget.NewTextArea(op.Variables)
 	editRequest(tab, requestedit.OperationChosen{Query: op.Query, Variables: op.Variables})
 }
-
-// Templates, parsed once above.
-const (
-	graphqlSource = `<!-- The GraphQL body: the query with the schema buttons, the variables as
-     JSON with whether they parse. -->
-<col grow="1" gap="{{tightGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <caption>Query</caption>
-    <spacer/>
-    <button if="hasSchema" w="{{schemaBtnW}}" on-click-at="openSchema" tooltip="Pick an operation: the query and variables are replaced by a starter for it">{{schemaLabel}}</button>
-    <button w="{{schemaBtnW}}" on-click="loadSchema" tooltip="Ask the server for its types; the answer opens in the response">Load schema</button>
-  </row>
-  <area state="query" grow="3" bg="sunken" on-change="syncQuery" text-menu="queryText"/>
-  <row h="{{labelH}}" gap="{{tightGap}}">
-    <caption>Variables (JSON)</caption>
-    <spacer/>
-    <text if="hasVars" small color="{{statusColor}}">{{status}}</text>
-  </row>
-  <area state="vars" grow="1" bg="sunken" on-change="syncVars" text-menu="varsText"/>
-</col>
-`
-)

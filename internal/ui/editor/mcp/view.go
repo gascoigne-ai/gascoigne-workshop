@@ -8,7 +8,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -27,125 +26,98 @@ func (c *Component) resultLines(state mcpexplorer.State) []widget.Line {
 // right.
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab) Node {
 	made := c.state(tab)
-	return sizes.Build(ctx, explorerTemplate, markup.Scope{
-		"looseGap": ctx.Sizes.LooseGap,
-		"header":   c.header(tab),
-		"list":     c.list(ctx, tab, made),
-		"detail":   c.detail(ctx, tab, made),
-		"headerH":  ctx.Sizes.Row + ctx.Sizes.Gutter,
-		"gutter":   ctx.Sizes.Gutter,
-	})
+	return Col(Grow(1),
+		c.header(ctx, tab),
+		Row(Grow(1),
+			c.list(ctx, tab, made),
+			c.detail(ctx, tab, made),
+		),
+	)
 }
 
-// explorerHeader is what the explorer template shows of the server: its
-// connection state until it answered, then what it said about itself.
-type explorerHeader struct {
-	Known        bool   // the server answered initialize
-	State        string // the connection state, shown until then
-	Name         string
-	Version      string
-	Protocol     string
-	Offers       string // the capabilities, left out when there are none
-	Instructions string // left out when empty
-}
-
-// header is the header of the explorer of tab.
-func (c *Component) header(tab *tabs.Tab) explorerHeader {
+// header is the header of the explorer of tab: the connection state until
+// the server answered initialize, then what it said about itself. The
+// capabilities and the instructions are left out when there are none.
+func (c *Component) header(ctx *w.Ctx, tab *tabs.Tab) Node {
+	gutter, looseGap := ctx.Sizes.Gutter, ctx.Sizes.LooseGap
 	server := tab.Server
 	if server == nil {
-		return explorerHeader{State: c.deps.Looks.StateText(tab.State())}
+		state := c.deps.Looks.StateText(tab.State())
+		return Row(H(ctx.Sizes.Row+gutter), PadX(gutter), AlignItems(AlignCenter), BorderB(w.Border),
+			Text(state+": connect to see what the server offers", Muted()),
+		)
 	}
-	return explorerHeader{
-		Known:        true,
-		Name:         server.Name,
-		Version:      server.Version,
-		Protocol:     server.Protocol,
-		Offers:       strings.Join(server.Capabilities, " · "),
-		Instructions: server.Instructions,
-	}
-}
-
-var (
-	explorerTemplate       = markup.Must("explorer.vml", explorerSource)
-	explorerListTemplate   = markup.Must("explorerlist.vml", explorerlistSource)
-	explorerNoneTemplate   = markup.Must("explorernone.vml", explorernoneSource)
-	explorerDetailTemplate = markup.Must("explorerdetail.vml", explorerdetailSource)
-	explorerResultTemplate = markup.Must("explorerresult.vml", explorerresultSource)
-)
-
-// explorerEntry is what the list template shows of one entry.
-type explorerEntry struct {
-	Title    string
-	Detail   string // muted under the title, left out when empty
-	Selected bool
-	Open     func()
+	offers := strings.Join(server.Capabilities, " · ")
+	return Col(PadX(gutter), PadY(looseGap), Gap(ctx.Sizes.NearGap), BorderB(w.Border),
+		Row(Gap(looseGap), AlignItems(AlignBaseline),
+			Text(server.Name+" "+server.Version, Bold()),
+			Text("protocol "+server.Protocol, Small(), Muted()),
+		),
+		If(offers != "", Text("Offers: "+offers, Small(), Muted())),
+		If(server.Instructions != "", Lines(server.Instructions, w.Muted)),
+	)
 }
 
 // list is the strip of lists and the entries of the shown one.
 func (c *Component) list(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 	shown := made.explorer
 	items := []widget.TabItem{{Label: "Tools", Badge: len(tab.Tools)}, {Label: "Resources", Badge: len(tab.Resources)}, {Label: "Prompts", Badge: len(tab.Prompts)}}
-	entries := []explorerEntry{}
-	for index, entry := range mcpexplorer.Entries(shown.Kind, tab.Tools, tab.Resources, tab.Prompts) {
-		entries = append(entries, explorerEntry{
-			Title:    entry.Title,
-			Detail:   entry.Detail,
-			Selected: index == shown.Selected,
-			Open:     func() { c.Open(tab, index) },
-		})
+	entries := mcpexplorer.Entries(shown.Kind, tab.Tools, tab.Resources, tab.Prompts)
+	gutter := ctx.Sizes.Gutter
+	entryRow := func(index int, entry mcpexplorer.Entry) Node {
+		return widget.ListRow(index == shown.Selected, PadX(gutter), PadY(ctx.Sizes.TightGap), OnClick(func() { c.Open(tab, index) }),
+			Col(Grow(1),
+				Text(entry.Title, Ellipsis()),
+				If(entry.Detail != "", Text(entry.Detail, Small(), Muted(), Ellipsis())),
+			),
+		)
 	}
-	return sizes.Build(ctx, explorerListTemplate, markup.Scope{
-		"tabs":    items,
-		"active":  int(shown.Kind),
-		"choose":  func(index int) { c.Choose(tab, mcpexplorer.Kind(index)) },
-		"scroll":  &made.list,
-		"entries": entries,
-		"listW":   listW,
-		"gutter":  ctx.Sizes.Gutter,
-	})
+	return Col(W(listW), BorderR(w.Border),
+		widget.TabBar(
+			widget.Tabs(items, int(shown.Kind), OnSelect(func(index int) { c.Choose(tab, mcpexplorer.Kind(index)) })),
+		),
+		widget.Scroll(&made.list, Grow(1),
+			If(len(entries) == 0, Col(Pad(gutter),
+				Text("Nothing announced", Small(), Muted()),
+			)),
+			For(entries, entryRow),
+		),
+	)
 }
 
 // listW is the width of the list next to the open entry.
 const listW = 260
-
-// openEntry is what the detail template shows of the open entry.
-type openEntry struct {
-	Title        string
-	Form         Node // the argument form, nil for a resource
-	Label        string
-	Call         func()
-	NotConnected string // a note while there is no session, else ""
-	Waiting      string // a note while a call is in flight, else ""
-	Result       Node   // the last answer, nil before one came
-}
 
 // detail is the open entry: its form, the button that sends it and the
 // answer.
 func (c *Component) detail(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 	shown := made.explorer
 	entries := mcpexplorer.Entries(shown.Kind, tab.Tools, tab.Resources, tab.Prompts)
+	gutter := ctx.Sizes.Gutter
 	if shown.Selected == mcpexplorer.None || shown.Selected >= len(entries) {
-		return explorerNoneTemplate.MustBuild(markup.Scope{"gutter": ctx.Sizes.Gutter})
+		return Col(Grow(1), Pad(gutter),
+			Text("Pick a tool, a resource or a prompt", Muted()),
+		)
 	}
-	detail := openEntry{
-		Title: entries[shown.Selected].Title,
-		Form:  c.formNode(ctx, tab, made),
-		Label: callLabel(shown),
-		Call:  func() { c.Call(tab) },
-	}
-	if tab.Session() == nil {
-		detail.NotConnected = "Connect first"
-	}
-	if shown.IsCalling() {
-		detail.Waiting = "Waiting for the server..."
-	}
+	title := entries[shown.Selected].Title
+	form := c.formNode(ctx, tab, made) // nil for a resource
+	var result Node                    // the last answer, nil before one came
 	if shown.Result != "" {
-		detail.Result = c.resultNode(ctx, made)
+		result = c.resultNode(ctx, made)
 	}
-	return sizes.Build(ctx, explorerDetailTemplate, markup.Scope{
-		"detail": detail,
-		"scroll": &made.detail,
-	})
+	return widget.Scroll(&made.detail, Grow(1), Pad(gutter), Gap(sizes.DetailGap),
+		Text(title, Bold()),
+		If(form != nil, form),
+		// a resource has no form; the empty column keeps the gap a form takes
+		If(form == nil, Col()),
+		Row(Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
+			widget.PrimaryButton(callLabel(shown), H(ctx.Sizes.Row), PadX(gutter), OnClick(func() { c.Call(tab) }),
+				Tooltip("Send it to the server (Enter in a field)")),
+			If(tab.Session() == nil, Text("Connect first", Small(), Muted())),
+			If(shown.IsCalling(), Text("Waiting for the server...", Small(), Muted())),
+		),
+		If(result != nil, result),
+	)
 }
 
 // formNode is the argument form of the open entry, nil for a resource.
@@ -170,12 +142,10 @@ func (c *Component) resultNode(ctx *w.Ctx, made *state) Node {
 	if made.explorer.IsFailed() {
 		heading, color = "Error", w.Error
 	}
-	return sizes.Build(ctx, explorerResultTemplate, markup.Scope{
-		"heading": heading,
-		"color":   color,
-		"view":    &made.result,
-		"resultH": resultH,
-	})
+	return Col(Gap(ctx.Sizes.NearGap),
+		Text(heading, Small(), Bold(), Color(color)),
+		widget.Code(&made.result, H(resultH), Bg(w.Sunken)),
+	)
 }
 
 // resultH is the height of the answer's view.
@@ -203,68 +173,3 @@ func command(tab *tabs.Tab, made *state) (string, error) {
 	}
 	return verb + made.form.Tool.Name + " " + arguments, nil
 }
-
-// Templates, parsed once above.
-const (
-	explorerSource = `<col grow="1">
-  <row if="!header.Known" h="{{headerH}}" pad-x="{{gutter}}" align-items="center" border-b="border">
-    <text muted>{{header.State}}: connect to see what the server offers</text>
-  </row>
-  <col if="header.Known" pad-x="{{gutter}}" pad-y="{{looseGap}}" gap="{{nearGap}}" border-b="border">
-    <row gap="{{looseGap}}" align-items="baseline">
-      <text bold>{{header.Name}} {{header.Version}}</text>
-      <text small muted>protocol {{header.Protocol}}</text>
-    </row>
-    <text if="header.Offers" small muted>Offers: {{header.Offers}}</text>
-    <lines if="header.Instructions" color="muted">{{header.Instructions}}</lines>
-  </col>
-  <row grow="1">
-    <slot name="list"/>
-    <slot name="detail"/>
-  </row>
-</col>
-`
-
-	explorerlistSource = `<col w="{{listW}}" border-r="border">
-  <tab-bar>
-    <tabs items="tabs" active="{{active}}" on-select="choose"/>
-  </tab-bar>
-  <scroll state="scroll" grow="1">
-    <col if="!entries" pad="{{gutter}}">
-      <text small muted>Nothing announced</text>
-    </col>
-    <list-row for="entry in entries" selected="{{entry.Selected}}" pad-x="{{gutter}}" pad-y="{{tightGap}}" on-click="entry.Open">
-      <col grow="1">
-        <text ellipsis>{{entry.Title}}</text>
-        <text if="entry.Detail" small muted ellipsis>{{entry.Detail}}</text>
-      </col>
-    </list-row>
-  </scroll>
-</col>
-`
-
-	explorernoneSource = `<col grow="1" pad="{{gutter}}">
-  <text muted>Pick a tool, a resource or a prompt</text>
-</col>
-`
-
-	explorerdetailSource = `<scroll state="scroll" grow="1" pad="{{gutter}}" gap="{{detailGap}}">
-  <text bold>{{detail.Title}}</text>
-  <slot if="detail.Form" name="detail.Form"/>
-  <!-- a resource has no form; the empty column keeps the gap a form takes -->
-  <col if="!detail.Form"/>
-  <row gap="{{looseGap}}" align-items="center">
-    <primary-button h="{{rowH}}" pad-x="{{gutter}}" on-click="detail.Call" tooltip="Send it to the server (Enter in a field)">{{detail.Label}}</primary-button>
-    <text if="detail.NotConnected" small muted>{{detail.NotConnected}}</text>
-    <text if="detail.Waiting" small muted>{{detail.Waiting}}</text>
-  </row>
-  <slot if="detail.Result" name="detail.Result"/>
-</scroll>
-`
-
-	explorerresultSource = `<col gap="{{nearGap}}">
-  <text small bold color="{{color}}">{{heading}}</text>
-  <code state="view" h="{{resultH}}" bg="sunken"/>
-</col>
-`
-)

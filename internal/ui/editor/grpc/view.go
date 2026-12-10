@@ -6,35 +6,27 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// chip is what the pane's template shows of one source: Reflection or
+// source is one choice of where the methods come from: Reflection or
 // Proto files.
-type chip struct {
-	Label  string
-	Width  int
-	Chosen bool
-	Pick   func()
+type source struct {
+	label  string
+	width  int
+	chosen bool
+	pick   func()
 }
 
-// listView is one list of paths, files or import paths.
-type listView struct {
-	Caption  string
-	Rows     []rowView
-	AddLabel string
-	AddWidth int
-	Add      func()
-}
-
-type rowView struct {
-	Input  *widget.TextField
-	Sync   func()
-	Remove func()
+// protoList is one list of paths, files or import paths.
+type protoList struct {
+	list     requestedit.ProtoList
+	caption  string
+	addLabel string
+	addWidth int
+	add      func()
 }
 
 // Widths of the pane's chips and buttons, sized to their labels.
@@ -64,64 +56,56 @@ func (c *Component) View(ctx *core.Ctx, tab *tabs.Tab, scroll *widget.ScrollStat
 			editRequest(tab, requestedit.ReflectionChosen{})
 		}
 	}
-	chips := []chip{
-		{Label: "Reflection", Width: reflectionChipW, Chosen: !shown, Pick: chooseReflection},
-		{Label: "Proto files", Width: protoFilesChipW, Chosen: shown, Pick: func() { st.filesChosen = true }},
+	sources := []source{
+		{label: "Reflection", width: reflectionChipW, chosen: !shown, pick: chooseReflection},
+		{label: "Proto files", width: protoFilesChipW, chosen: shown, pick: func() { st.filesChosen = true }},
 	}
-	lists := []listView{
-		c.list(st, tab, requestedit.ProtoFiles, "Files", "Add file...", addFileButtonW, func() { c.addFile(st, tab) }),
-		c.list(st, tab, requestedit.ImportPaths, "Import paths", "Add path", addPathButtonW, func() {
-			editRequest(tab, requestedit.ProtoPathAdded{List: requestedit.ImportPaths})
-		}),
+	lists := []protoList{
+		{list: requestedit.ProtoFiles, caption: "Files", addLabel: "Add file...", addWidth: addFileButtonW,
+			add: func() { c.addFile(st, tab) }},
+		{list: requestedit.ImportPaths, caption: "Import paths", addLabel: "Add path", addWidth: addPathButtonW,
+			add: func() { editRequest(tab, requestedit.ProtoPathAdded{List: requestedit.ImportPaths}) }},
 	}
-	return sizes.Build(ctx, paneTemplate, markup.Scope{
-		"scroll":     scroll,
-		"sources":    chips,
-		"files":      shown,
-		"reflection": !shown,
-		"lists":      lists,
-		"problems":   st.problems(tab.Req.Proto),
-	})
+	sourceChip := func(_ int, chip source) Node {
+		return widget.SegmentChip(chip.label, chip.chosen, W(chip.width), OnClick(chip.pick))
+	}
+	listView := func(_ int, list protoList) Node { return c.listView(ctx, st, tab, list) }
+	problem := func(_ int, problem string) Node { return Text(problem, Small(), Color(core.Error)) }
+	looseGap := ctx.Sizes.LooseGap
+	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(looseGap),
+		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+			For(sources, sourceChip),
+		),
+		If(!shown, Lines("Methods come from the server's reflection", core.Muted)),
+		If(shown, Col(Gap(looseGap),
+			For(lists, listView),
+			For(st.problems(tab.Req.Proto), problem),
+		)),
+	)
 }
 
-func (c *Component) list(st *state, tab *tabs.Tab, list requestedit.ProtoList, caption, addLabel string, addWidth int, add func()) listView {
-	paths := protoPaths(tab.Req.Proto, list)
-	rows := make([]rowView, 0, len(paths))
-	for index := range paths {
-		field := input(st, tab.Req.Proto, list, index)
+// listView is one list of paths: its caption, a field and a remove button
+// per path, and the button that adds one.
+func (c *Component) listView(ctx *core.Ctx, st *state, tab *tabs.Tab, list protoList) Node {
+	rowH, tightGap := ctx.Sizes.Row, ctx.Sizes.TightGap
+	pathRow := func(index int, _ string) Node {
+		field := input(st, tab.Req.Proto, list.list, index)
 		sync := func() {
-			editRequest(tab, requestedit.ProtoPathSet{List: list, Index: index, Path: pathFromText(st.dir, field.Text)})
+			editRequest(tab, requestedit.ProtoPathSet{List: list.list, Index: index, Path: pathFromText(st.dir, field.Text)})
 		}
-		remove := func() { editRequest(tab, requestedit.ProtoPathRemoved{List: list, Index: index}) }
-		rows = append(rows, rowView{Input: field, Sync: sync, Remove: remove})
+		remove := func() { editRequest(tab, requestedit.ProtoPathRemoved{List: list.list, Index: index}) }
+		return Row(H(rowH), Gap(tightGap), AlignItems(AlignCenter),
+			widget.Field(field, Grow(1), H(rowH), Bg(core.Sunken), OnChange(sync), widget.TextMenu(field)),
+			widget.IconButton(widget.Icon("trash", Grow(1)), W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(remove), Tooltip("Remove")),
+		)
 	}
-	return listView{Caption: caption, Rows: rows, AddLabel: addLabel, AddWidth: addWidth, Add: add}
+	return Col(Gap(tightGap),
+		Row(H(rowH),
+			Caption(list.caption),
+		),
+		For(protoPaths(tab.Req.Proto, list.list), pathRow),
+		Row(H(rowH),
+			widget.Button(list.addLabel, W(list.addWidth), OnClick(list.add)),
+		),
+	)
 }
-
-var paneTemplate = markup.Must("protopane.vml", paneSource)
-
-// Templates, parsed once above.
-const (
-	paneSource = `<scroll state="scroll" pad="{{gutter}}" gap="{{looseGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <segment-chip for="chip in sources" selected="{{chip.Chosen}}" w="{{chip.Width}}" on-click="chip.Pick">{{chip.Label}}</segment-chip>
-  </row>
-  <lines if="reflection" color="muted">Methods come from the server's reflection</lines>
-  <col if="files" gap="{{looseGap}}">
-    <col for="list in lists" gap="{{tightGap}}">
-      <row h="{{rowH}}">
-        <caption>{{list.Caption}}</caption>
-      </row>
-      <row for="row in list.Rows" h="{{rowH}}" gap="{{tightGap}}" align-items="center">
-        <field state="row.Input" grow="1" h="{{rowH}}" bg="sunken" on-change="row.Sync" text-menu="row.Input"/>
-        <icon-button icon="trash" w="{{iconBtnW}}" h="{{compactH}}" on-click="row.Remove" tooltip="Remove"/>
-      </row>
-      <row h="{{rowH}}">
-        <button w="{{list.AddWidth}}" on-click="list.Add">{{list.AddLabel}}</button>
-      </row>
-    </col>
-    <text for="problem in problems" small color="error">{{problem}}</text>
-  </col>
-</scroll>
-`
-)

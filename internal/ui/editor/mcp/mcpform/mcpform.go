@@ -5,7 +5,6 @@ package mcpform
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 	"maps"
@@ -89,64 +88,64 @@ func (form *Form) Command() (string, error) {
 	return "call " + form.Tool.Name + " " + args, nil
 }
 
-var formTemplate = markup.Must("form.vml", formSource)
-
-// fieldRow is what the form shows of one field: exactly one of IsBool,
-// IsEnum and Input says which input it has.
-type fieldRow struct {
-	Name        string // starred when required
-	Description string
-	IsBool      bool
-	On          bool   // the box is ticked
-	Hint        string // whether the boolean is sent, and as what
-	Toggle      func()
-	IsEnum      bool
-	Options     []optionRow
-	Input       *TextField // nil for a boolean or an enum
-}
-
-// optionRow is one button of an enum's row of choices.
-type optionRow struct {
-	Label    string
-	Selected bool
-	Pick     func()
-}
-
 // View is the fields of the form, scrolling when there are many.
 func (form *Form) View(ctx *w.Ctx, host Host) Node {
-	fields := make([]fieldRow, len(form.fields))
-	for i, field := range form.fields {
-		fields[i] = form.fieldRow(field)
-	}
-	return formTemplate.MustBuild(markup.Scope{
-		"fieldGap":    ctx.Sizes.Steps.Hair, // the gap between the name row of a field and its input
-		"description": form.Tool.Description,
-		"scroll":      &form.scroll,
-		"maxH":        maxH,
-		"fields":      fields,
-		"problem":     form.Problem,
-		"submit":      host.Submit,
-	}, ctx.SizesScope())
+	looseGap := ctx.Sizes.LooseGap
+	fieldView := func(_ int, field request.ToolField) Node { return form.fieldView(ctx, field, host) }
+	return Col(Gap(looseGap),
+		If(form.Tool.Description != "", Lines(form.Tool.Description, w.Muted)),
+		Scroll(&form.scroll, MaxH(maxH), Gap(looseGap),
+			For(form.fields, fieldView),
+		),
+		If(form.Problem != "", Text(form.Problem, Small(), Color(w.Error))),
+	)
 }
 
-// fieldRow is one field: its name (starred when required), the
-// description, and the input of its kind.
-func (form *Form) fieldRow(field request.ToolField) fieldRow {
-	row := fieldRow{Name: field.Name, Description: field.Description}
+// fieldView is one field: its name (starred when required) with its
+// description, then the input of its kind.
+func (form *Form) fieldView(ctx *w.Ctx, field request.ToolField, host Host) Node {
+	name := field.Name
 	if field.Required {
-		row.Name += " *"
+		name += " *"
 	}
+	return Col(Gap(ctx.Sizes.Steps.Hair), // the gap between the name row of a field and its input
+		Row(H(ctx.Sizes.Label), Gap(ctx.Sizes.LooseGap),
+			Text(name, Small(), Bold()),
+			If(field.Description != "", Text(field.Description, Small(), Muted(), Ellipsis(), Grow(1))),
+		),
+		form.input(ctx, field, host),
+	)
+}
+
+// input is the input of a field's kind: a ticked row for a boolean, a row
+// of choices for an enum, a text field for the rest.
+func (form *Form) input(ctx *w.Ctx, field request.ToolField, host Host) Node {
+	rowH := ctx.Sizes.Row
 	switch field.Kind {
 	case request.FieldBoolean:
 		on := form.Choices[field.Name] == "true"
-		row.IsBool, row.On, row.Hint = true, on, form.boolHint(field)
-		row.Toggle = func() { form.Choices[field.Name] = boolText(!on) }
+		toggle := func() { form.Choices[field.Name] = boolText(!on) }
+		return CheckRow(on, OnClick(toggle),
+			Text(form.boolHint(field), Small(), Muted()),
+		)
 	case request.FieldEnum:
-		row.IsEnum, row.Options = true, form.enumOptions(field)
-	default:
-		row.Input = form.Inputs[field.Name]
+		choice := func(_ int, option string) Node {
+			label := option
+			if option == "" {
+				label = "none"
+			}
+			pick := func() { form.Choices[field.Name] = option }
+			return SegmentChip(label, form.Choices[field.Name] == option, H(rowH), OnClick(pick))
+		}
+		return Row(H(rowH), Gap(ctx.Sizes.TightGap),
+			For(form.enumOptions(field), choice),
+		)
 	}
-	return row
+	input := form.Inputs[field.Name]
+	if input == nil {
+		return nil
+	}
+	return Field(input, H(rowH), Bg(w.Sunken), OnEnter(host.Submit), TextMenu(input))
 }
 
 func boolText(on bool) string {
@@ -164,9 +163,9 @@ func (form *Form) boolHint(field request.ToolField) string {
 	return "sent as " + form.Choices[field.Name]
 }
 
-// enumOptions are the buttons of an enum, one per option; an optional
-// field also has a "none" one that leaves it out.
-func (form *Form) enumOptions(field request.ToolField) []optionRow {
+// enumOptions are the values of an enum's buttons, one per option; an
+// optional field also has "" (the "none" button) that leaves it out.
+func (form *Form) enumOptions(field request.ToolField) []string {
 	options := []string{}
 	if !field.Required {
 		options = append(options, "")
@@ -174,41 +173,5 @@ func (form *Form) enumOptions(field request.ToolField) []optionRow {
 	for _, option := range field.Enum {
 		options = append(options, request.ToolField{Kind: request.FieldEnum, Default: option}.Initial())
 	}
-	rows := make([]optionRow, len(options))
-	for i, option := range options {
-		label := option
-		if option == "" {
-			label = "none"
-		}
-		rows[i] = optionRow{Label: label, Selected: form.Choices[field.Name] == option, Pick: func() { form.Choices[field.Name] = option }}
-	}
-	return rows
+	return options
 }
-
-// Templates, parsed once above.
-const (
-	formSource = `<!-- The fields of a tool's form, scrolling when there are many. Each field is
-     its name (starred when required) with its description, then the input
-     of its kind: a ticked row for a boolean, a row of choices for an enum,
-     a text field for the rest. -->
-<col gap="{{looseGap}}">
-  <lines if="description" color="muted">{{description}}</lines>
-  <scroll state="scroll" max-h="{{maxH}}" gap="{{looseGap}}">
-    <col for="field in fields" gap="{{fieldGap}}">
-      <row h="{{labelH}}" gap="{{looseGap}}">
-        <text small bold>{{field.Name}}</text>
-        <text if="field.Description" small muted ellipsis grow="1">{{field.Description}}</text>
-      </row>
-      <check-row if="field.IsBool" on="{{field.On}}" on-click="field.Toggle">
-        <text small muted>{{field.Hint}}</text>
-      </check-row>
-      <row if="field.IsEnum" h="{{rowH}}" gap="{{tightGap}}">
-        <segment-chip for="option in field.Options" selected="{{option.Selected}}" h="{{rowH}}" on-click="option.Pick">{{option.Label}}</segment-chip>
-      </row>
-      <field if="field.Input" state="field.Input" h="{{rowH}}" bg="sunken" on-enter="submit" text-menu="field.Input"/>
-    </col>
-  </scroll>
-  <text if="problem" small color="error">{{problem}}</text>
-</col>
-`
-)
