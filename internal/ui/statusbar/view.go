@@ -3,29 +3,20 @@ package statusbar
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
-	. "github.com/gascoigne-ai/uitoolkit/view"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-)
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
-var template = markup.Must("statusbar.vml", statusbarSource)
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
+	. "github.com/gascoigne-ai/uitoolkit/view"
+)
 
 // View is the bar for the frame: the status, the Log button and the version.
 func (c *Component) View(ctx *w.Ctx) Node {
-	return sizes.Build(ctx, template, markup.Scope{
-		"statusH":     sizes.StatusH,
-		"status":      c.deps.Status.Status(),
-		"version":     c.deps.Version,
-		"openLog":     c.deps.Log.Open,
-		"openWelcome": c.deps.Welcome.OpenWelcome,
-	})
+	gutter := ctx.Sizes.Gutter
+	return Row(H(sizes.StatusH), PadX(gutter), Gap(gutter), Bg(w.Frame), Control("statusbar"), BorderT(w.Border),
+		Text(c.deps.Status.Status(), Small(), Muted(), Ellipsis(), Grow(1)),
+		widget.Button("Log", W(ctx.Sizes.WordBtnW), H(ctx.Sizes.Slim), OnClick(c.deps.Log.Open), Tooltip("Show the log of calls")),
+		Row(OnClick(c.deps.Welcome.OpenWelcome), Tooltip("What is in this version"),
+			Text(c.deps.Version, Small(), Muted()),
+		),
+	)
 }
-
-const statusbarSource = `<row h="{{statusH}}" pad-x="{{gutter}}" gap="{{gutter}}" bg="frame" control="statusbar" border-t="border">
-  <text small muted ellipsis grow="1">{{status}}</text>
-  <button w="{{wordBtnW}}" h="{{slimH}}" on-click="openLog" tooltip="Show the log of calls">Log</button>
-  <row on-click="openWelcome" tooltip="What is in this version">
-    <text small muted>{{version}}</text>
-  </row>
-</row>
-`

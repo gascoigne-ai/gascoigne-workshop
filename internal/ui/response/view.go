@@ -9,12 +9,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/response/respview"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
-	. "github.com/gascoigne-ai/uitoolkit/view"
+	w "github.com/gascoigne-ai/uitoolkit/core"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
-	w "github.com/gascoigne-ai/uitoolkit/core"
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // paneViews draws each pane, by its Pane. An array over the enum: the panes
@@ -50,13 +49,6 @@ func (c *Component) Empty(tab *tabs.Tab) (message string, isErr bool) {
 	return "", false
 }
 
-// The text view and the picture are two roots, so two templates; Go
-// picks one in bodyView.
-var (
-	responsePaneTemplate    = markup.Must("responsepane.vml", responsepaneSource)
-	responsePictureTemplate = markup.Must("responsepicture.vml", responsepictureSource)
-)
-
 // bodyView is the response body with its toolbar and find bar, or
 // the picture of an image body with its size and a Save button.
 func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) Node {
@@ -65,55 +57,60 @@ func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) N
 		if state.shown == nil {
 			state.shown = ctx.Device.NewImage(state.picture)
 		}
-		return sizes.Build(ctx, responsePictureTemplate, markup.Scope{
-			"pictureInfo": state.pictureInfo,
-			"picture":     state.shown,
-			"save":        func() { c.saveBody(tab) },
-		})
+		gutter := ctx.Sizes.Gutter
+		return Col(Grow(1),
+			Spacer(H(gutter)),
+			// written out, a copy of widget.Toolbar, as in the text view's
+			Row(H(ctx.Sizes.Toolbar), PadX(gutter), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter), BorderB(w.Border),
+				Text(state.pictureInfo, Small(), Muted()),
+				Spacer(),
+				widget.Button("Save", W(sizes.SaveBtnW), H(ctx.Sizes.Compact), OnClick(func() { c.saveBody(tab) }), Tooltip("Save the image to a file")),
+			),
+			widget.Image(state.shown, Grow(1), Bg(w.Sunken), Tooltip("The image, scaled down to fit")),
+		)
 	}
-	var findBar Node // stays nil, so the slot is left out, while the bar is closed
+	var findBar Node // stays nil, so it is left out, while the bar is closed
 	if state.look.FindOpen {
 		findBar = c.findBar(ctx, tab)
 	}
-	return sizes.Build(ctx, responsePaneTemplate, markup.Scope{
-		"compact":     state.look.Compact(),
-		"pretty":      state.look.Mode == viewer.Pretty,
-		"raw":         state.look.Raw(),
-		"wrap":        state.view.Wrap,
-		"history":     len(tab.Earlier) > 0,
-		"findTip":     c.deps.Hints.Hint("Find in response", "find"),
-		"findBar":     findBar,
-		"view":        &state.view,
-		"showCompact": func() { c.SetMode(tab, viewer.Compact) },
-		"showPretty":  func() { c.SetMode(tab, viewer.Pretty) },
-		"showRaw":     func() { c.SetMode(tab, viewer.Raw) },
-		"toggleWrap":  func() { c.toggleWrap(tab) },
-		"openHistory": func(posX, posY int) { c.deps.Window.Open(posX, posY, c.historyMenu(tab)) },
-		"openFind":    c.OpenFind,
-		"copyBody":    func() { c.copyBody(ctx, tab) },
-		"copyCurl":    func() { c.copyCurl(ctx, tab) },
-		"openMenu":    func(posX, posY int) { c.deps.Window.Open(posX, posY, c.menuItems(ctx, tab)) },
-	})
+	gutter, compactH, iconBtnW := ctx.Sizes.Gutter, ctx.Sizes.Compact, ctx.Sizes.IconBtnW
+	openHistory := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.historyMenu(tab)) }
+	openMenu := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.menuItems(ctx, tab)) }
+	return Col(Grow(1),
+		// same top inset as the request pane, so first rows line up
+		Spacer(H(gutter)),
+		// written out, a copy of widget.Toolbar, as in the picture's
+		Row(H(ctx.Sizes.Toolbar), PadX(gutter), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter), BorderB(w.Border),
+			widget.SegmentChip("Compact", state.look.Compact(), W(sizes.CompactChipW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Compact) })),
+			widget.SegmentChip("Pretty", state.look.Mode == viewer.Pretty, W(sizes.PrettyChipW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Pretty) })),
+			widget.SegmentChip("Raw", state.look.Raw(), W(sizes.RawChipW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Raw) })),
+			Row(W(gutter)),
+			widget.SegmentChip("Wrap", state.view.Wrap, W(sizes.WrapChipW), H(compactH), OnClick(func() { c.toggleWrap(tab) })),
+			Spacer(),
+			If(len(tab.Earlier) > 0, widget.Button("History", W(sizes.HistoryBtnW), H(compactH), OnClickAt(openHistory), Tooltip("Earlier responses of this request"))),
+			widget.IconButton(widget.Icon("search", Grow(1)), W(iconBtnW), H(compactH), OnClick(c.OpenFind), Tooltip(c.deps.Hints.Hint("Find in response", "find"))),
+			widget.IconButton(widget.Icon("copy", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.copyBody(ctx, tab) }), Tooltip("Copy the response body")),
+			widget.IconButton(widget.Icon("prompt", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.copyCurl(ctx, tab) }), Tooltip("Copy the request as a cURL command")),
+		),
+		If(findBar != nil, findBar),
+		widget.Code(&state.view, Grow(1), Bg(w.Sunken), When(state.view.Wrap, widget.Wrap()), OnRightClick(openMenu)),
+	)
 }
-
-var findBarTemplate = markup.Must("findbar.vml", findbarSource)
 
 // findBar is the search row above the response: the query, the hit
 // counter and the previous, next and close buttons.
 func (c *Component) findBar(ctx *w.Ctx, tab *tabs.Tab) Node {
 	state := c.state(tab)
-	return sizes.Build(ctx, findBarTemplate, markup.Scope{
-		"find":     &state.find,
-		"count":    viewer.Count(state.find.Text, len(state.view.Matches()), state.look.Match),
-		"search":   func() { c.runFind(tab) },
-		"enter":    func() { c.findEnter(ctx, tab) },
-		"previous": func() { c.findStep(tab, -1) },
-		"next":     func() { c.findStep(tab, 1) },
-		"close":    func() { c.CloseFind(tab) },
-	})
+	iconBtnW, compactH := ctx.Sizes.IconBtnW, ctx.Sizes.Compact
+	count := viewer.Count(state.find.Text, len(state.view.Matches()), state.look.Match)
+	return Row(H(ctx.Sizes.Row), PadX(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap), BorderB(w.Border),
+		widget.Field(&state.find, Grow(1), widget.Placeholder("Find"), OnChange(func() { c.runFind(tab) }), widget.OnEnter(func() { c.findEnter(ctx, tab) }), widget.TextMenu(&state.find)),
+		Text(count, Small(), Muted(), W(sizes.CountW)),
+		widget.IconButton(widget.Icon("chevron-up", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.findStep(tab, -1) }), Tooltip("Previous match")),
+		widget.IconButton(widget.Icon("chevron-down", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.findStep(tab, 1) }), Tooltip("Next match")),
+		widget.IconButton(widget.Icon("cross", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.CloseFind(tab) }), Tooltip("Close search (Esc)")),
+	)
 }
-
-var headersTemplate = markup.Must("responseheaders.vml", responseheadersSource)
 
 // headersView is the response headers as a table to read: no checkboxes and
 // no edit, a menu that copies a row.
@@ -132,11 +129,9 @@ func (c *Component) headersView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.Scroll
 			c.deps.Window.Open(posX, posY, copyRowItems(ctx, rows, row))
 		},
 	}
-	return sizes.Build(ctx, headersTemplate, markup.Scope{
-		"pad":    ctx.Sizes.Gutter,
-		"scroll": scroll,
-		"spec":   spec,
-	})
+	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap),
+		widget.Table(spec),
+	)
 }
 
 // headerRows turns the headers into table rows of a name and a value.
@@ -148,23 +143,17 @@ func headerRows(headers []request.KV) []widget.TableRow {
 	return out
 }
 
-var timelineTemplate = markup.Must("notepane.vml", notepaneSource)
-
 // timelineView is the timing of the response as text.
 func (c *Component) timelineView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
-	return timelineTemplate.MustBuild(markup.Scope{
-		"gutter": ctx.Sizes.Gutter,
-		"scroll": scroll,
-		"note":   respview.Timeline(tab.Resp),
-	})
+	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter),
+		Lines(respview.Timeline(tab.Resp), w.Text),
+	)
 }
 
 // testsView is the Tests pane, which the assertions component draws.
 func (c *Component) testsView(_ *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	return c.deps.Slots.Results(tab, scroll)
 }
-
-var statusTemplate = markup.Must("responsestatus.vml", responsestatusSource)
 
 // StatusView is "200 OK  1.4s  156.67KB" in a pill colored by the status,
 // nil while there is no answer to show; the window drops it when the tabs
@@ -174,12 +163,13 @@ func (c *Component) StatusView(ctx *w.Ctx, tab *tabs.Tab) Node {
 		return nil
 	}
 	fg, bg := statusPill(tab.Resp.Status)
-	return sizes.Build(ctx, statusTemplate, markup.Scope{
-		"pillFg": fg,
-		"pillBg": bg,
-		"status": fmt.Sprintf("%d %s", tab.Resp.Status, tab.Resp.StatusText),
-		"timing": fmt.Sprintf("%s  %s", format.Duration(tab.Resp.Duration), format.Size(tab.Resp.Size)),
-	})
+	gutter := ctx.Sizes.Gutter
+	return Row(Gap(gutter), PadR(gutter), Optional(), AlignItems(AlignCenter),
+		Row(PadX(ctx.Sizes.LabelPad), H(ctx.Sizes.Slim), When(bg != "", Bg(bg)), Control("pill"), AlignItems(AlignCenter),
+			Text(fmt.Sprintf("%d %s", tab.Resp.Status, tab.Resp.StatusText), Small(), Bold(), When(fg != "", Color(fg))),
+		),
+		Text(fmt.Sprintf("%s  %s", format.Duration(tab.Resp.Duration), format.Size(tab.Resp.Size))),
+	)
 }
 
 // statusPill is the text and background colors of a response status:
@@ -193,66 +183,3 @@ func statusPill(status int) (fg, bg w.Token) {
 	}
 	return w.OK, w.OKSoft
 }
-
-// Templates, parsed once above.
-const (
-	responsepaneSource = `<col grow="1">
-  <!-- same top inset as the request pane, so first rows line up -->
-  <spacer h="{{gutter}}"/>
-  <!-- written out: markup has no toolbar element; this is widget.Toolbar, copied in responsepicture.vml -->
-  <row h="{{toolbarH}}" pad-x="{{gutter}}" gap="{{tightGap}}" align-items="center" border-b="border">
-    <segment-chip selected="{{compact}}" w="{{compactChipW}}" h="{{compactH}}" on-click="showCompact">Compact</segment-chip>
-    <segment-chip selected="{{pretty}}" w="{{prettyChipW}}" h="{{compactH}}" on-click="showPretty">Pretty</segment-chip>
-    <segment-chip selected="{{raw}}" w="{{rawChipW}}" h="{{compactH}}" on-click="showRaw">Raw</segment-chip>
-    <row w="{{gutter}}"/>
-    <segment-chip selected="{{wrap}}" w="{{wrapChipW}}" h="{{compactH}}" on-click="toggleWrap">Wrap</segment-chip>
-    <spacer/>
-    <button if="history" w="{{historyBtnW}}" h="{{compactH}}" on-click-at="openHistory" tooltip="Earlier responses of this request">History</button>
-    <icon-button icon="search" w="{{iconBtnW}}" h="{{compactH}}" on-click="openFind" tooltip="{{findTip}}"/>
-    <icon-button icon="copy" w="{{iconBtnW}}" h="{{compactH}}" on-click="copyBody" tooltip="Copy the response body"/>
-    <icon-button icon="prompt" w="{{iconBtnW}}" h="{{compactH}}" on-click="copyCurl" tooltip="Copy the request as a cURL command"/>
-  </row>
-  <slot if="findBar" name="findBar"/>
-  <code state="view" grow="1" bg="sunken" wrap="{{wrap}}" on-right-click="openMenu"/>
-</col>
-`
-
-	responsepictureSource = `<col grow="1">
-  <spacer h="{{gutter}}"/>
-  <!-- written out: markup has no toolbar element; this is widget.Toolbar, copied from responsepane.vml -->
-  <row h="{{toolbarH}}" pad-x="{{gutter}}" gap="{{tightGap}}" align-items="center" border-b="border">
-    <text small muted>{{pictureInfo}}</text>
-    <spacer/>
-    <button w="{{saveBtnW}}" h="{{compactH}}" on-click="save" tooltip="Save the image to a file">Save</button>
-  </row>
-  <image img="picture" grow="1" bg="sunken" tooltip="The image, scaled down to fit"/>
-</col>
-`
-
-	findbarSource = `<row h="{{rowH}}" pad-x="{{gutter}}" gap="{{tightGap}}" border-b="border">
-  <field state="find" grow="1" placeholder="Find" on-change="search" on-enter="enter" text-menu="find"/>
-  <text small muted w="{{countW}}">{{count}}</text>
-  <icon-button icon="chevron-up" w="{{iconBtnW}}" h="{{compactH}}" on-click="previous" tooltip="Previous match"/>
-  <icon-button icon="chevron-down" w="{{iconBtnW}}" h="{{compactH}}" on-click="next" tooltip="Next match"/>
-  <icon-button icon="cross" w="{{iconBtnW}}" h="{{compactH}}" on-click="close" tooltip="Close search (Esc)"/>
-</row>
-`
-
-	responseheadersSource = `<scroll state="scroll" pad="{{pad}}" gap="{{tightGap}}">
-  <table spec="spec"/>
-</scroll>
-`
-
-	notepaneSource = `<scroll state="scroll" pad="{{gutter}}">
-  <lines color="text">{{note}}</lines>
-</scroll>
-`
-
-	responsestatusSource = `<row gap="{{gutter}}" pad-r="{{gutter}}" optional align-items="center">
-  <row pad-x="{{labelPad}}" h="{{slimH}}" bg="{{pillBg}}" control="pill" align-items="center">
-    <text small bold color="{{pillFg}}">{{status}}</text>
-  </row>
-  <text>{{timing}}</text>
-</row>
-`
-)

@@ -4,19 +4,18 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/uitoolkit/markup"
-	. "github.com/gascoigne-ai/uitoolkit/view"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
-)
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
-var template = markup.Must("requesttabs.vml", source)
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
+	. "github.com/gascoigne-ai/uitoolkit/view"
+)
 
 // tabSeparatorInset keeps the line between two tabs off the strip's
 // edges, so the tabs read as one strip and not as boxes.
 const tabSeparatorInset = 12
 
-// tabItem is what the strip's template shows of one open request.
+// tabItem is what the strip shows of one open request.
 type tabItem struct {
 	Badge  string  // the request's method or protocol
 	Color  w.Token // the badge's color
@@ -39,19 +38,32 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	for i, tab := range c.deps.Tabs.Tabs() {
 		items = append(items, c.item(i, tab))
 	}
-	return sizes.Build(ctx, template, markup.Scope{
-		"looseGap":   ctx.Sizes.LooseGap,
-		"tabsH":      sizes.TabsH,
-		"tabGap":     ctx.Sizes.TabGap,
-		"tabsScroll": &c.scroll,
-		"tabs":       items,
-		"tabBadgeW":  sizes.BadgeSlot(ctx, sizes.TabBadgeW),
-		"tabDirtyW":  sizes.TabDirtyW,
-		"dirtyMark":  DirtyMark,
-		"closeTip":   c.deps.Hints.Hint("Close tab", "close-tab"),
-		"newRequest": c.deps.Requests.NewRequest,
-		"newTip":     c.deps.Hints.Hint("New request", "new-request"),
-	})
+	badgeW := sizes.BadgeSlot(ctx, sizes.TabBadgeW)
+	closeTip := c.deps.Hints.Hint("Close tab", "close-tab")
+	newTip := c.deps.Hints.Hint("New request", "new-request")
+	tabView := func(_ int, tab tabItem) Node {
+		return Row(When(tab.Active, widget.ActiveTab()), When(tab.Separator > 0, Separator(tab.Separator)), OnMiddleClick(tab.MiddlePress), OnRightClick(tab.Menu),
+			Row(W(sizes.TabStripeW), AlignSelf(AlignStretch), When(tab.Stripe != "", Bg(tab.Stripe))),
+			Row(PadL(sizes.TabLabelInset), Gap(ctx.Sizes.LooseGap), AlignItems(AlignBaseline), OnClick(tab.Press), OnDragOver(tab.DragOver),
+				Text(tab.Badge, Small(), When(tab.Color != "", Color(tab.Color)), W(badgeW)),
+				Text(tab.Name),
+				Row(W(sizes.TabDirtyW), AlignSelf(AlignStretch),
+					If(tab.Dirty, Text(DirtyMark, Color(w.AccentLine), Grow(1))),
+				),
+			),
+			Row(W(sizes.TabCloseW), OnClick(tab.Close), Tooltip(closeTip),
+				widget.Icon("cross", Grow(1)),
+			),
+		)
+	}
+	return Row(H(sizes.TabsH), PadT(ctx.Sizes.TabGap), Bg(w.Frame), Control("tabstrip"), BorderB(w.Border),
+		widget.HScroll(&c.scroll, Grow(1),
+			For(items, tabView),
+		),
+		Row(W(sizes.NewTabW), OnClick(c.deps.Requests.NewRequest), Tooltip(newTip),
+			widget.Icon("plus", Grow(1)),
+		),
+	)
 }
 
 // item is the view model of tab index: badge, name, dirty mark and handlers.
@@ -83,29 +95,3 @@ func (c *Component) press(index int) {
 		c.deps.Tabs.Update(tabs.DragBegin{Index: index})
 	}
 }
-
-// Template, parsed once above.
-const (
-	source = `<row h="{{tabsH}}" pad-t="{{tabGap}}" bg="frame" control="tabstrip" border-b="border">
-  <hscroll state="tabsScroll" grow="1">
-    <!-- inactive tabs blend into the strip; the active one joins the pane. A middle drag reorders, like a left one -->
-    <row for="tab in tabs" active-tab="{{tab.Active}}" separator="{{tab.Separator}}" on-middle-click="tab.MiddlePress" on-right-click="tab.Menu">
-      <row w="{{tabStripeW}}" align-self="stretch" bg="{{tab.Stripe}}"/>
-      <row pad-l="{{tabLabelInset}}" gap="{{looseGap}}" align-items="baseline" on-click="tab.Press" on-drag-over="tab.DragOver">
-        <text small color="{{tab.Color}}" w="{{tabBadgeW}}">{{tab.Badge}}</text>
-        <text>{{tab.Name}}</text>
-        <row w="{{tabDirtyW}}" align-self="stretch">
-          <text if="tab.Dirty" color="accent-line" grow="1">{{dirtyMark}}</text>
-        </row>
-      </row>
-      <row w="{{tabCloseW}}" on-click="tab.Close" tooltip="{{closeTip}}">
-        <icon name="cross" grow="1"/>
-      </row>
-    </row>
-  </hscroll>
-  <row w="{{newTabW}}" on-click="newRequest" tooltip="{{newTip}}">
-    <icon name="plus" grow="1"/>
-  </row>
-</row>
-`
-)

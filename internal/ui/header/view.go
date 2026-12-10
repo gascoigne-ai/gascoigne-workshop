@@ -2,39 +2,24 @@ package header
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/uitoolkit/markup"
-	. "github.com/gascoigne-ai/uitoolkit/view"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
-)
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
-var template = markup.Must("header.vml", source)
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
+	. "github.com/gascoigne-ai/uitoolkit/view"
+)
 
 // View is the banner: the collection's name, the environment chip and the
 // settings button.
 func (c *Component) View(ctx *w.Ctx) Node {
-	return sizes.Build(ctx, template, markup.Scope{
-		"headerH":     sizes.HeaderH,
-		"gutter":      ctx.Sizes.Gutter,
-		"title":       c.deps.Title.Title(),
-		"env":         c.chip.View(ctx),
-		"toggleMenu":  c.deps.Settings.Toggle,
-		"settingsTip": c.deps.Hints.Hint("Settings", "settings"),
-	})
+	gutter := ctx.Sizes.Gutter
+	return Row(H(sizes.HeaderH), PadX(gutter), Bg(w.Hero), Control("hero"),
+		Text(c.deps.Title.Title(), Bold(), Ellipsis(), Shrink(), MinW(sizes.TitleMinW), Color(w.HeroText)),
+		Spacer(),
+		c.chip.View(ctx),
+		Spacer(W(gutter)),
+		Row(W(sizes.HeaderH), OnClick(c.deps.Settings.Toggle), Tooltip(c.deps.Hints.Hint("Settings", "settings")),
+			widget.Icon("gear", Grow(1), Color(w.HeroMuted), HoverColor(w.HeroText)),
+		),
+	)
 }
-
-// Template, parsed once above.
-const (
-	source = `<!-- In a window too narrow for everything the title gives up room first,
-     down to 48 px, then the chip, so the settings button stays inside. -->
-<row h="{{headerH}}" pad-x="{{gutter}}" bg="hero" control="hero">
-  <text bold ellipsis shrink min-w="{{titleMinW}}" color="hero-text">{{title}}</text>
-  <spacer/>
-  <slot name="env"/>
-  <spacer w="{{gutter}}"/>
-  <row w="{{headerH}}" on-click="toggleMenu" tooltip="{{settingsTip}}">
-    <icon name="gear" grow="1" color="hero-muted" hover-color="hero-text"/>
-  </row>
-</row>
-`
-)

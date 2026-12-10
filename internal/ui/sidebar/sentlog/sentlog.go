@@ -12,7 +12,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/history"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -96,46 +95,34 @@ func (l *Log) Open(host Host, sent history.Sent) {
 	}
 }
 
-var (
-	listTemplate  = markup.Must("list.vml", listSource)
-	emptyTemplate = markup.Must("empty.vml", emptySource)
-	rowTemplate   = markup.Must("row.vml", rowSource)
-)
-
 // List is the sidebar body while it shows the log instead of the tree:
 // the rows, or a note while none match.
 func (l *Log) List(ctx *w.Ctx, host Host, filter string) Node {
 	sent := l.Rows(filter)
-	if len(sent) == 0 { // a template has one root, so the note is its own
-		return emptyTemplate.MustBuild(nil, ctx.SizesScope())
+	if len(sent) == 0 {
+		return Col(Bg(w.Sunken), Pad(ctx.Sizes.Gutter),
+			Text("Nothing sent yet", Muted()),
+		)
 	}
 	rows := make([]Node, 0, len(sent))
 	for _, entry := range sent {
 		rows = append(rows, l.row(ctx, host, entry))
 	}
-	return listTemplate.MustBuild(markup.Scope{"scroll": &l.scroll, "rows": rows}, ctx.SizesScope())
-}
-
-// sentRow is what the row template shows of one sent request.
-type sentRow struct {
-	Badge  Node
-	Path   string
-	Status string // the status code, or "failed"
-	When   string // the URL and the time of day it was sent
-	Open   func()
+	return Scroll(&l.scroll, Bg(w.Sunken),
+		For(rows, func(_ int, row Node) Node { return row }),
+	)
 }
 
 // row is one sent request: badge, path and status above, URL and time below.
 func (l *Log) row(ctx *w.Ctx, host Host, sent history.Sent) Node {
-	return rowTemplate.MustBuild(markup.Scope{
-		"row": sentRow{
-			Badge:  host.Badge(sent.Protocol, sent.Method),
-			Path:   sent.Path,
-			Status: status(sent.Status),
-			When:   sent.URL + "  " + sent.At.Format("15:04:05"),
-			Open:   func() { l.Open(host, sent) },
-		},
-	}, ctx.SizesScope())
+	return Col(PadX(ctx.Sizes.Gutter), PadY(ctx.Sizes.NearGap), HoverBg(w.Hover), Control("row"), OnClick(func() { l.Open(host, sent) }),
+		Row(Gap(ctx.Sizes.TightGap), AlignItems(AlignBaseline),
+			host.Badge(sent.Protocol, sent.Method),
+			Text(sent.Path, Ellipsis(), Grow(1)),
+			Text(status(sent.Status), Small(), Muted()),
+		),
+		Row(Text(sent.URL+"  "+sent.At.Format("15:04:05"), Small(), Muted(), Ellipsis(), Grow(1))),
+	)
 }
 
 func status(code int) string {
@@ -144,26 +131,3 @@ func status(code int) string {
 	}
 	return fmt.Sprint(code)
 }
-
-// Templates, parsed once above.
-const (
-	listSource = `<scroll state="scroll" bg="sunken">
-  <slot for="row in rows" name="row"/>
-</scroll>
-`
-
-	emptySource = `<col bg="sunken" pad="{{gutter}}">
-  <text muted>Nothing sent yet</text>
-</col>
-`
-
-	rowSource = `<col pad-x="{{gutter}}" pad-y="{{nearGap}}" hover-bg="hover" control="row" on-click="row.Open">
-  <row gap="{{tightGap}}" align-items="baseline">
-    <slot name="row.Badge"/>
-    <text ellipsis grow="1">{{row.Path}}</text>
-    <text small muted>{{row.Status}}</text>
-  </row>
-  <row><text small muted ellipsis grow="1">{{row.When}}</text></row>
-</col>
-`
-)

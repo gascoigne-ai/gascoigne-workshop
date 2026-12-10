@@ -6,16 +6,11 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sidebar/logic"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
-	"github.com/gascoigne-ai/uitoolkit/markup"
-	. "github.com/gascoigne-ai/uitoolkit/view"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
-)
+	"github.com/gascoigne-ai/uitoolkit/widget"
 
-var (
-	sidebarTemplate     = markup.Must("sidebar.vml", sidebarSource)
-	treeFolderTemplate  = markup.Must("treefolder.vml", treefolderSource)
-	treeRequestTemplate = markup.Must("treerequest.vml", treerequestSource)
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
+	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
 // View is the header (the two icon chips that switch between the collection
@@ -39,26 +34,28 @@ func (c *Component) View(ctx *w.Ctx, viewH int) Node {
 		rows, pad = c.treeRows(ctx, viewH)
 	}
 	entries := len(c.deps.Collections.Set().Entries)
-	return sizes.Build(ctx, sidebarTemplate, markup.Scope{
-		"showCollections": func() { c.showSent = false },
-		"showHistory":     func() { c.showSent = true },
-		"collectionMenu":  func(posX, posY int) { c.deps.Menus.Open(posX, posY, c.CollectionMenu()) },
-		"filter":          &c.filter,
-		"showSent":        c.showSent,
-		"collectionsMode": !c.showSent,
-		"showTree":        !c.showSent && entries > 0,
-		"noCollection":    !c.showSent && entries == 0,
-		"openFolder":      c.deps.Workspace.OpenFolder,
-		"newCollection":   c.deps.Workspace.NewCollection,
-		"sentList":        sentList,
-		"treeScroll":      &c.scroll,
-		"rows":            rows,
-		"spaceAbove":      pad.top > 0,
-		"padTop":          pad.top,
-		"spaceBelow":      pad.bottom > 0,
-		"padBottom":       pad.bottom,
-		"headerH":         sizes.HeaderH,
-	})
+	gutter, rowH := ctx.Sizes.Gutter, ctx.Sizes.Row
+	collectionMenu := func(posX, posY int) { c.deps.Menus.Open(posX, posY, c.CollectionMenu()) }
+	return Col(
+		Row(H(sizes.HeaderH), PadX(gutter), Gap(ctx.Sizes.TightGap), Bg(w.Bg), BorderB(w.Border),
+			widget.SegmentIconChip("folder", !c.showSent, W(sizes.ModeChipW), H(rowH), OnClick(func() { c.showSent = false }), OnRightClick(collectionMenu),
+				Tooltip("Collections. Right-click: new, open, rename, save, close, delete a collection")),
+			widget.SegmentIconChip("history", c.showSent, W(sizes.ModeChipW), H(rowH), OnClick(func() { c.showSent = true }), Tooltip("History: the requests sent so far")),
+			widget.Field(&c.filter, H(rowH), Grow(1), Bg(w.Sunken), widget.Placeholder("Filter"), widget.TextMenu(&c.filter)),
+		),
+		If(sentList != nil, sentList),
+		If(!c.showSent && entries > 0, widget.Scroll(&c.scroll, Bg(w.Sunken),
+			If(pad.top > 0, Row(H(pad.top))),
+			For(rows, func(_ int, row Node) Node { return row }),
+			If(pad.bottom > 0, Row(H(pad.bottom))),
+		)),
+		// closing the last collection leaves this; nothing is made on disk until asked
+		If(!c.showSent && entries == 0, Col(Grow(1), Bg(w.Sunken), Pad(gutter), Gap(ctx.Sizes.LooseGap),
+			Text("No collection is open", Muted()),
+			widget.Button("Open collection folder...", H(rowH), OnClick(c.deps.Workspace.OpenFolder)),
+			widget.Button("New collection...", H(rowH), OnClick(c.deps.Workspace.NewCollection)),
+		)),
+	)
 }
 
 // treePad is the height of the rows not built above and below the ones built.
@@ -79,7 +76,7 @@ func (c *Component) treeRows(ctx *w.Ctx, viewH int) ([]Node, treePad) {
 	return rows, treePad{top: built.First * geometry.RowH, bottom: (geometry.Count - built.Last) * geometry.RowH}
 }
 
-// treeItem is what a tree row's template shows of one row.
+// treeItem is what a tree row shows of one row.
 type treeItem struct {
 	Name     string // the whole name, shown when the filter matched none of it
 	Before   string // the name cut around the part the filter matched
@@ -101,16 +98,47 @@ type treeItem struct {
 	DragOver   func()
 }
 
-// treeRow is one row of the tree, a folder or a request: one template
+// treeRow is one row of the tree, a folder or a request: one view
 // each, since their rows differ in padding and alignment.
 func (c *Component) treeRow(ctx *w.Ctx, row collection.Row) Node {
 	item := c.treeItemOf(ctx, row)
 	item.Selected = row.Node() == c.tree.Selected()
-	template := treeFolderTemplate
-	if !row.Folder {
-		template = treeRequestTemplate
+	if row.Folder {
+		return treeFolder(ctx, item)
 	}
-	return sizes.Build(ctx, template, markup.Scope{"row": item, "badgeW": sizes.BadgeSlot(ctx, sizes.BadgeW)})
+	return treeRequest(ctx, item)
+}
+
+// treeFolder is the row of a folder: its stripe while it is a collection's
+// root, the disclosure triangle and the name.
+func treeFolder(ctx *w.Ctx, row treeItem) Node {
+	return widget.ListRow(row.Selected, When(row.DropBorder != "", Border(row.DropBorder)), H(ctx.Sizes.Row), PadL(row.Indent), Gap(ctx.Sizes.TightGap),
+		OnClick(row.Press), OnRightClick(row.Menu), OnDragOver(row.DragOver),
+		If(row.Stripe != "", Row(W(sizes.TreeStripeW), H(sizes.TreeStripeH), When(row.Stripe != "", Bg(row.Stripe)))),
+		widget.Icon(row.Triangle, W(sizes.TreeTriangleW)),
+		// the name, with the part the sidebar filter matched in the accent color; treeRequest has the same
+		If(row.Match == "", Text(row.Name, When(row.Root, Bold()), Ellipsis(), Grow(1))),
+		If(row.Match != "", Row(Grow(1),
+			Text(row.Before, When(row.Root, Bold())),
+			Text(row.Match, When(row.Root, Bold()), Color(w.AccentLine)),
+			Text(row.After, When(row.Root, Bold()), Ellipsis(), Grow(1)),
+		)),
+	)
+}
+
+// treeRequest is the row of a request: its badge and the name.
+func treeRequest(ctx *w.Ctx, row treeItem) Node {
+	return widget.ListRow(row.Selected, When(row.DropBorder != "", Border(row.DropBorder)), H(ctx.Sizes.Row), PadL(row.Indent), PadR(ctx.Sizes.Gutter), AlignItems(AlignBaseline),
+		OnClick(row.Press), OnRightClick(row.Menu), OnDragOver(row.DragOver),
+		Text(row.Badge, Small(), When(row.Color != "", Color(row.Color)), W(sizes.BadgeSlot(ctx, sizes.BadgeW))),
+		// the name, with the part the sidebar filter matched in the accent color; treeFolder has the same
+		If(row.Match == "", Text(row.Name, Ellipsis(), Grow(1))),
+		If(row.Match != "", Row(Grow(1),
+			Text(row.Before),
+			Text(row.Match, Color(w.AccentLine)),
+			Text(row.After, Ellipsis(), Grow(1)),
+		)),
+	)
 }
 
 // treeItemOf is the view model of one tree row, except whether it is selected.
@@ -184,52 +212,3 @@ func (c *Component) activateSelected(rows []collection.Row) {
 		return
 	}
 }
-
-// Templates, parsed once above.
-const (
-	sidebarSource = `<col>
-  <row h="{{headerH}}" pad-x="{{gutter}}" gap="{{tightGap}}" bg="bg" border-b="border">
-    <segment-icon-chip icon="folder" selected="{{collectionsMode}}" w="{{modeChipW}}" h="{{rowH}}" on-click="showCollections" on-right-click="collectionMenu" tooltip="Collections. Right-click: new, open, rename, save, close, delete a collection"/>
-    <segment-icon-chip icon="history" selected="{{showSent}}" w="{{modeChipW}}" h="{{rowH}}" on-click="showHistory" tooltip="History: the requests sent so far"/>
-    <field state="filter" h="{{rowH}}" grow="1" bg="sunken" placeholder="Filter" text-menu="filter"/>
-  </row>
-  <slot if="sentList" name="sentList"/>
-  <scroll if="showTree" state="treeScroll" bg="sunken">
-    <row if="spaceAbove" h="{{padTop}}"/>
-    <slot for="row in rows" name="row"/>
-    <row if="spaceBelow" h="{{padBottom}}"/>
-  </scroll>
-  <!-- closing the last collection leaves this; nothing is made on disk until asked -->
-  <col if="noCollection" grow="1" bg="sunken" pad="{{gutter}}" gap="{{looseGap}}">
-    <text muted>No collection is open</text>
-    <button h="{{rowH}}" on-click="openFolder">Open collection folder...</button>
-    <button h="{{rowH}}" on-click="newCollection">New collection...</button>
-  </col>
-</col>
-`
-
-	treefolderSource = `<list-row selected="{{row.Selected}}" border="{{row.DropBorder}}" h="{{rowH}}" pad-l="{{row.Indent}}" gap="{{tightGap}}" on-click="row.Press" on-right-click="row.Menu" on-drag-over="row.DragOver">
-  <row if="row.Stripe" w="{{treeStripeW}}" h="{{treeStripeH}}" bg="{{row.Stripe}}"/>
-  <icon name="{{row.Triangle}}" w="{{treeTriangleW}}"/>
-  <!-- the name, with the part the sidebar filter matched in the accent color; treerequest.vml has the same -->
-  <text if="!row.Match" bold="{{row.Root}}" ellipsis grow="1">{{row.Name}}</text>
-  <row if="row.Match" grow="1">
-    <text bold="{{row.Root}}">{{row.Before}}</text>
-    <text bold="{{row.Root}}" color="accent-line">{{row.Match}}</text>
-    <text bold="{{row.Root}}" ellipsis grow="1">{{row.After}}</text>
-  </row>
-</list-row>
-`
-
-	treerequestSource = `<list-row selected="{{row.Selected}}" border="{{row.DropBorder}}" h="{{rowH}}" pad-l="{{row.Indent}}" pad-r="{{gutter}}" align-items="baseline" on-click="row.Press" on-right-click="row.Menu" on-drag-over="row.DragOver">
-  <text small color="{{row.Color}}" w="{{badgeW}}">{{row.Badge}}</text>
-  <!-- the name, with the part the sidebar filter matched in the accent color; treefolder.vml has the same -->
-  <text if="!row.Match" ellipsis grow="1">{{row.Name}}</text>
-  <row if="row.Match" grow="1">
-    <text>{{row.Before}}</text>
-    <text color="accent-line">{{row.Match}}</text>
-    <text ellipsis grow="1">{{row.After}}</text>
-  </row>
-</list-row>
-`
-)

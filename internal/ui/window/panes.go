@@ -2,10 +2,9 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/response"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
-	// The view DSL is dot-imported so views read like markup: Row(...), Text(...).
+	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
 	w "github.com/gascoigne-ai/uitoolkit/core"
 )
 
@@ -144,8 +143,6 @@ func (a *Component) paneBody(panel pane, tab *reqTab, scroll *ScrollState) Node 
 	return paneBuilders[panel.kind](a, panel, tab, scroll)
 }
 
-var messagePaneTemplate = markup.Must("messagepane.vml", messagepaneSource)
-
 // messagePane shows a status line ("Sending...", an error) in place of
 // the pane's content.
 func (a *Component) messagePane(panel pane, msg string, isErr bool) Node {
@@ -153,17 +150,7 @@ func (a *Component) messagePane(panel pane, msg string, isErr bool) Node {
 	if isErr {
 		color = w.Error
 	}
-	return messagePaneTemplate.MustBuild(markup.Scope{
-		"gutter":  a.ctx.Sizes.Gutter,
-		"color":   color,
-		"message": msg,
-	})
+	return Col(Grow(1), Pad(a.ctx.Sizes.Gutter), Bg(w.Bg),
+		Lines(msg, color),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	messagepaneSource = `<col grow="1" pad="{{gutter}}" bg="bg">
-  <lines color="{{color}}">{{message}}</lines>
-</col>
-`
-)
