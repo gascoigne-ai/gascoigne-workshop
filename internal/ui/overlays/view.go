@@ -9,8 +9,8 @@ import (
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// Views are the overlays of the window, one node per slot of its template.
-// A slot of a closed overlay is nil, which the template leaves out.
+// Views are the overlays of the window, one node per slot of its view.
+// A slot of a closed overlay is nil, which the window leaves out.
 type Views struct {
 	Settings, Picker, Browser, Popup, Dialog, CallLog, Toasts Node
 }

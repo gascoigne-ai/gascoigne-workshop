@@ -69,8 +69,8 @@ var tableViewStates = []tableViewState{
 }
 
 // The key/value table is pinned as text (element kinds, options,
-// handlers, rectangles) at two widths in each of its looks, so moving it
-// to markup cannot change it unseen.
+// handlers, rectangles) at two widths in each of its looks, so a change
+// of its view cannot change it unseen.
 func TestTheKeyValueTableLaysOutAsPinned(t *testing.T) {
 	sizes := []struct {
 		name  string

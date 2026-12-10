@@ -11,8 +11,8 @@ import (
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// The toolbar template renders exactly what the Go view it replaced did,
-// with and without the MCP pickers.
+// The toolbar renders exactly what the reference view below builds, with
+// and without the MCP pickers.
 func TestMessagesToolbarTemplateMatchesTheGoView(t *testing.T) {
 	world := newWorld(t, request.ProtocolWebSocket)
 	tab := world.tab
@@ -42,8 +42,8 @@ func TestMessagesToolbarTemplateMatchesTheGoView(t *testing.T) {
 	}
 }
 
-// viewChip is a segment chip of the width, the way the toolbar template
-// writes its Auto-reconnect chip.
+// viewChip is a segment chip of the width, the way the toolbar builds its
+// Auto-reconnect chip.
 func viewChip(label string, selected bool, width int, onClick func()) Node {
 	return widget.SegmentChip(label, selected, W(width), HOf(w.CompactOf), OnClick(onClick))
 }

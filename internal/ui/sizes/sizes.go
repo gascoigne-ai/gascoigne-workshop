@@ -1,38 +1,17 @@
-// Package sizes holds the fixed sizes of the app's chrome and the template
-// scope that carries them.
+// Package sizes holds the fixed sizes of the app's chrome.
 package sizes
 
-import (
-	"github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
-	"github.com/gascoigne-ai/uitoolkit/view"
-)
+import "github.com/gascoigne-ai/uitoolkit/core"
 
 // StatusH is the height of the status bar. It lives here, not in the
 // statusbar package, because the toasts stack above the bar and may not
 // import a sibling ui package.
 const StatusH = 28
 
-// Build builds template for own, which can read the fixed widths and the
-// sizes of the faces ctx draws with. They are two more scopes the build looks
-// at after own (see markup.Template.Build), not entries copied into a new map
-// per component: one frame builds hundreds of templates and the merge was a
-// quarter of the bytes the build allocated. own wins over both, and no name
-// is in both (see TestFixedAndCtxSizeNamesAreDisjoint), so their order does
-// not matter. The build only reads the three maps.
-//
-// Rejected: a merged map cached and cloned per build (the clone is the cost
-// that went); a package-level cache of the merge (global mutable state).
-// Revisit when a template needs a size scope other than ctx's, such as one
-// per pane.
-func Build(ctx *core.Ctx, template *markup.Template, own markup.Scope) view.Node {
-	return template.MustBuild(own, fixedSizes, ctx.SizesScope())
-}
-
 // Widths of the buttons, chips and slots of the app, by role. Each holds a
 // label of the default face with its padding (a content size, not a rule over
 // a line height), so it stays a fixed number; the layout lets a longer label
-// grow where the element is a minimum (`min-w`).
+// grow where the element is a minimum (`MinW`).
 const (
 	// Chips and buttons of the editor panes.
 	WrapChipW    = 56  // the Wrap chip of a body and a response
@@ -82,21 +61,6 @@ const (
 	TreeTriangleW = 12  // the slot of a folder's triangle
 	DetailGap     = 10  // the gap between the sections of an MCP detail
 )
-
-// fixedSizes are the widths above under the names templates use.
-var fixedSizes = map[string]any{
-	"wrapChipW": WrapChipW, "formatBtnW": FormatBtnW, "chooseBtnW": ChooseBtnW, "schemaBtnW": SchemaBtnW,
-	"timeoutW": TimeoutW, "modeChipW": ModeChipW, "compactChipW": CompactChipW, "prettyChipW": PrettyChipW,
-	"rawChipW": RawChipW, "historyBtnW": HistoryBtnW, "saveBtnW": SaveBtnW, "countW": CountW,
-	"protocolChipW": ProtocolChipW, "methodChipW": MethodChipW, "streamChipW": StreamChipW,
-	"sendBtnMinW": SendBtnMinW, "connectMinW": ConnectMinW, "cancelBtnW": CancelBtnW, "grpcMethodW": GRPCMethodW,
-	"reconnectChipW": ReconnectChipW, "toolsBtnMinW": ToolsBtnMinW, "resourcesMinW": ResourcesMinW,
-	"promptsBtnMinW": PromptsBtnMinW, "smallBtnMinW": SmallBtnMinW, "formatMsgMinW": FormatMsgMinW,
-	"sendMsgMinW": SendMsgMinW, "tabStripeW": TabStripeW, "tabLabelInset": TabLabelInset,
-	"tabCloseW": TabCloseW, "newTabW": NewTabW, "titleMinW": TitleMinW, "envMinW": EnvMinW, "envMaxW": EnvMaxW,
-	"treeStripeW": TreeStripeW, "treeStripeH": TreeStripeH, "treeTriangleW": TreeTriangleW,
-	"detailGap": DetailGap,
-}
 
 // Sizes the sidebar shares with the window and the tabs.
 const (

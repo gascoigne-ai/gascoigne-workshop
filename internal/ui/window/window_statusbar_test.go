@@ -10,7 +10,7 @@ import (
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// The inline status bar template renders exactly what the Go view it replaced did.
+// The inline status bar renders exactly what the reference view below builds.
 func TestStatusBarTemplateMatchesTheGoView(t *testing.T) {
 	a := testApp(t)
 	a.notices.SetStatus("Sent 200 OK in 120ms")
@@ -29,7 +29,7 @@ func TestStatusBarTemplateMatchesTheGoView(t *testing.T) {
 	}
 }
 
-// The header template renders exactly what the Go view it replaced did.
+// The header renders exactly what the reference view below builds.
 func TestHeaderTemplateMatchesTheGoView(t *testing.T) {
 	a := testApp(t)
 	toggle := OnClick(func() { a.over.Settings.Toggle() })

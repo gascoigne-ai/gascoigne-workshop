@@ -26,7 +26,7 @@ var graphQLBodyStates = []struct {
 
 // The GraphQL body editor is pinned as text (element kinds, options,
 // rects) for each state at the request pane's width and at the narrowest
-// main area, so moving it to a template cannot change it unseen.
+// main area, so a change of its view cannot change it unseen.
 func TestTheGraphQLBodyLaysOutAsPinned(t *testing.T) {
 	sizes := []struct {
 		name  string

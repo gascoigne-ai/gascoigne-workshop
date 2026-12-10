@@ -60,7 +60,7 @@ var messagesPaneStates = []struct {
 }
 
 // The Messages pane is pinned as text (element kinds, options, handlers,
-// rects) in each of its looks at two widths, so moving it to markup cannot
+// rects) in each of its looks at two widths, so a change of its view cannot
 // change it unseen.
 func TestTheMessagesPaneLaysOutAsPinned(t *testing.T) {
 	sizes := []struct {

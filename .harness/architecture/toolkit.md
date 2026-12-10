@@ -4,7 +4,7 @@ The UI toolkit is the separate module `github.com/gascoigne-ai/uitoolkit` (repo 
 pinned in `go.mod`. Its architecture, API rules and look are in that repo's `.harness/architecture/toolkit.md`,
 `CLAUDE.md` and `docs/`. This app uses:
 
-- `core`, `view`, `widget`, `markup`, `theming`, `engine`: the widgets, layout, templates and themes.
+- `core`, `view`, `widget`, `theming`, `engine`: the widgets, layout and themes.
 - `desktop/*`: Dock icon, display scale, key repeat, file chooser, installed fonts, system report.
 - `backend/wgpu` (packages `wgpurender`, `wgpuwindow`, its own module): the renderer and the window, wgpu-native
   bound without cgo; it downloads the pinned library on the first run. `cmd/workshop` opens the window; `internal/app`

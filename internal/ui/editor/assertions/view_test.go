@@ -25,7 +25,7 @@ var assertSizes = []struct {
 }
 
 // The request's Tests pane is pinned as text (element kinds, options,
-// rects) at two widths, so moving it to a template cannot change it unseen.
+// rects) at two widths, so a change of its view cannot change it unseen.
 func TestTheAssertionsPaneLaysOutAsPinned(t *testing.T) {
 	for _, size := range assertSizes {
 		name := "assertions-" + size.name
@@ -117,7 +117,7 @@ var resultsPaneStates = []struct {
 }
 
 // The response's Tests pane is pinned as text for each state at two
-// widths, so moving it to a template cannot change it unseen.
+// widths, so a change of its view cannot change it unseen.
 func TestTheResultsPaneLaysOutAsPinned(t *testing.T) {
 	for _, state := range resultsPaneStates {
 		for _, size := range assertSizes {

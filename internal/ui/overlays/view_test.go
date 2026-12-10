@@ -12,7 +12,7 @@ import (
 )
 
 // With nothing open every slot is nil: a typed nil in a Node would make the
-// window's template draw an empty layer.
+// window draw an empty layer.
 func TestNoOverlayOpenNoViews(t *testing.T) {
 	world := newWorld(t)
 	views := world.over.Views(world.ctx)

@@ -57,7 +57,7 @@ func snapshotApp(t *testing.T) (*Component, *time.Time, render.Offscreen) {
 
 // The window's root keeps the base column, the scrim and then the dialog
 // panel as direct children, so the split lands on the panel (pins how the
-// markup slots flatten).
+// overlay slots flatten).
 func TestTheWindowTreeSplitsAtTheSettingsPanel(t *testing.T) {
 	a := testApp(t)
 	a.over.Settings.Show()

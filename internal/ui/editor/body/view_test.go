@@ -34,7 +34,7 @@ var bodyPaneStates = []struct {
 }
 
 // The body pane is pinned as text (element kinds, options, rects) for
-// each state at two widths, so moving it to a template cannot change it
+// each state at two widths, so a change of its view cannot change it
 // unseen.
 func TestTheBodyPaneLaysOutAsPinned(t *testing.T) {
 	for _, state := range bodyPaneStates {

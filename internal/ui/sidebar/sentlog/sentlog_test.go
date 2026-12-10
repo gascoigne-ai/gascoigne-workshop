@@ -145,7 +145,7 @@ func TestTheListShowsAnEmptyNoteAndTheRows(t *testing.T) {
 	}
 }
 
-// The row template renders exactly what the Go view it replaced did.
+// The row renders exactly what the reference view below builds.
 func TestRowTemplateMatchesTheGoView(t *testing.T) {
 	var log Log
 	host := &fakeHost{}

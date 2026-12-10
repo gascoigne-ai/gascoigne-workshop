@@ -12,14 +12,12 @@ flowchart LR
   ui --> ctl --> root["domain root"]
   adp -. implements .-> root
   subgraph toolkit["uitoolkit (knows nothing of the app)"]
-    markup["markup"] --> widget["widget"]
-    markup --> view["view"]
-    widget --> view
+    widget["widget"] --> view["view"]
     view --> core["core"]
     engine["engine"] --> core
     theming["theming"] --> core
   end
-  app & ui --> markup & widget & view
+  app & ui --> widget & view
   app --> engine & theming
 ```
 
@@ -117,7 +115,7 @@ Why this shape (the rejected alternatives; the code-level reasons are in the doc
 ### Component anatomy
 
 `ui/<area>/<name>` is one view package: `<name>.go` (the component, `New(Deps)`, widget state), `deps.go`
-(narrow interfaces it declares itself, 1 to 4 methods each), `view.go` (the VML template and click
+(narrow interfaces it declares itself, 1 to 4 methods each), `view.go` (the Go DSL view and its click
 closures), `keys.go` (`Keys`, the keys it claims), `commands.go` (`Commands`, the shortcut actions it
 offers), `tick.go` (`Tick`, per-frame work) and an optional nested `logic/` package (toolkit-free state
 and decisions, tested without a GPU). Per-tab widget state lives in the component, in a

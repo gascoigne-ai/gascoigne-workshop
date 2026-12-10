@@ -15,7 +15,6 @@ cmd/example-server   one local server per protocol, for the example requests
   core               primitives: tokens, colors, geometry, input, fonts, drawing
   view               the framework: element tree, layout, runtime, extension point
   widget             every component: buttons, menus, dialogs, tabs, fields, tables
-  markup             templates (HTML-like) that build the same trees
   theming, engine    palettes and theme files; key bindings and frame pacing
 internal/feature/    feature slices: collections, environments, history, send, settings, workspace (model, controllers, adapter/, FEATURE.md; no ui)
 internal/ui/         the screen, one directory per component (overlays/, response/ with respview/ and calltrace/, sidebar/, tabstrip/, editor/kvtable/, editor/urlbar/, editor/body/, editor/auth/, editor/assertions/, editor/ws/, editor/graphql/, editor/grpc/, editor/mcp/ with mcpform/, appicon, theme)
@@ -50,7 +49,7 @@ flowchart TB
   app --> ctl & root
   ui --> ctl --> root
   adapter -. implements .-> root
-  ui & app --> toolkit["uitoolkit: core / view / widget / markup"]
+  ui & app --> toolkit["uitoolkit: core / view / widget"]
 ```
 
 Dependencies point inward: what each package may import is written once, in `internal/CLAUDE.md`; `e2e/layers_test.go` checks it in `make check`. The adapters never reach the window directly: `cmd/workshop` builds them and hands them in through `Options`, and a nil port falls back to a null one, so tests and screenshots need no desktop.
@@ -63,15 +62,15 @@ Dependencies point inward: what each package may import is written once, in `int
 4. The result comes back as a message on the bus (`feature/workspace/bus`), drained once per frame on the UI goroutine; a late result of a cancelled send is dropped by its number (`sends.Accept`).
 5. The tab keeps the response; the response panes (`ui/response`, with `ui/response/respview` for the lines, and `feature/send/viewer` for its mode and find state) draw it. The sent request and response are written to the history (`feature/history`) by an adapter behind a port, the collection by `feature/collections/adapter/collectionstore`.
 
-Every frame the whole window tree is rebuilt from the window's state and the components' own (why: the `markup` package doc): no diffing, no reactive graph. Widgets that need identity across frames (a text field, a code view) take a pointer to state the owning component keeps.
+Every frame the whole window tree is rebuilt from the window's state and the components' own (why: the `view` package doc): no diffing, no reactive graph. Widgets that need identity across frames (a text field, a code view) take a pointer to state the owning component keeps.
 
 ## Where to add things
 
 | To add | Do |
 |---|---|
 | a protocol | implement `request.Sender` (and `Streamer` if it stays connected) in `feature/send/adapter/protocol`, add a row to `NewRegistry`; add its panes to the tables in `internal/ui/editor/panes.go` (the request side and the stream panes) and `internal/ui/window/panes.go` (the response side) |
-| a widget | `widget` of the toolkit module (change it there): a composition of `view` elements, or a `view.Custom` behavior when it needs its own layout, input or drawing; options, tests, the package doc index and the markup tables (`rules.md`, toolkit API rules) |
-| a view | a package under `internal/ui/<area>/` (anatomy in `internal/CLAUDE.md`): a template string (a `const` at the end of the Go file) and a `Scope` in the file of the view; pinned with a `view.Dump` test; a state of the window that has no widget in it goes to a controller package first |
+| a widget | `widget` of the toolkit module (change it there): a composition of `view` elements, or a `view.Custom` behavior when it needs its own layout, input or drawing; options, tests and the package doc index (`rules.md`, toolkit API rules) |
+| a view | a package under `internal/ui/<area>/` (anatomy in `internal/CLAUDE.md`): a function in `view.go` that returns the tree, written in the Go DSL of `view` and `widget`; pinned with a `view.Dump` test; a state of the window that has no widget in it goes to a controller package first |
 | a setting | one row in `settings.Schema` (`feature/settings/schema.go`); the form, raw view, validation and reset read it |
 | a rule or state with no widget | a controller package directly under its domain: a `Model`, typed messages, a pure `Update` (`architecture/app.md`, State changes) |
 | an outside dependency (files, network, system) | a port interface in the domain root, an implementation in the domain's `adapter/`, wired in `cmd/workshop` |

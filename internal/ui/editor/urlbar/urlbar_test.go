@@ -145,7 +145,7 @@ var looks = []look{
 }
 
 // The bar is pinned as text (element kinds, options, handlers, rects) at two
-// widths for each look, so a change of the template cannot change it unseen.
+// widths for each look, so a change of its view cannot change it unseen.
 func TestTheURLBarLaysOutAsPinned(t *testing.T) {
 	sizesToPin := []struct {
 		name  string

@@ -11,10 +11,10 @@
 // caller asks for; revisit when a flow needs a question over a question
 // (task 044 changes the key handling and is the place to look).
 //
-// The window's template keeps one slot per overlay and Views returns one
-// node per slot, not a single fragment: the z-order and the names the
-// window dumps pin are the template's, and a fragment would change the
-// structure of every dump.
+// The window's view keeps one slot per overlay and Views returns one node
+// per slot, not a single fragment: the z-order and the names the window
+// dumps pin are the window's, and a fragment would change the structure of
+// every dump.
 package overlays
 
 import (

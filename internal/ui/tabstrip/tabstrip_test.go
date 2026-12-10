@@ -163,7 +163,7 @@ var stripStates = []struct {
 }
 
 // The strip is pinned as text (element kinds, options, sizes, colors) at a
-// wide and a narrow column, so a change of the template shows as a diff.
+// wide and a narrow column, so a change of its view shows as a diff.
 func TestTheStripLaysOutAsPinned(t *testing.T) {
 	sizesWide := []struct {
 		name  string

@@ -30,7 +30,7 @@ var messagePaneStates = []struct {
 }
 
 // The message pane is pinned as text (element kinds, options, rects) for
-// each status at two widths, so moving it to a template cannot change it
+// each status at two widths, so a change of its view cannot change it
 // unseen.
 func TestTheMessagePaneLaysOutAsPinned(t *testing.T) {
 	for _, state := range messagePaneStates {

@@ -59,7 +59,7 @@ func responseIn(t *testing.T, state string) *world {
 }
 
 // The response pane is pinned as text (element kinds, options, handlers,
-// rectangles) at two widths in every look, so moving it to markup cannot
+// rectangles) at two widths in every look, so a change of its view cannot
 // change a pixel unnoticed.
 func TestTheResponsePaneLaysOutAsPinned(t *testing.T) {
 	sizes := []struct {
