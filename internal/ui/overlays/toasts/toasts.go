@@ -12,7 +12,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -23,8 +22,6 @@ var kinds = map[severity.Level]ToastKind{
 	severity.Info:  ToastInfo,
 	severity.Error: ToastError,
 }
-
-var template = markup.Must("toasts.vml", source)
 
 // Component is the stack of toasts shown.
 type Component struct {
@@ -53,14 +50,5 @@ func (c *Component) Stack() ToastStack { return c.stack }
 // View is the stack of toasts above the status bar.
 func (c *Component) View() Node {
 	width, height := c.deps.Window.Size()
-	return template.MustBuild(markup.Scope{
-		"stack":   &c.stack,
-		"width":   width,
-		"height":  height,
-		"statusH": sizes.StatusH,
-	})
+	return Toasts(&c.stack, width, height, sizes.StatusH)
 }
-
-// Template, parsed once above.
-const source = `<toasts stack="stack" width="{{width}}" height="{{height}}" bottom-inset="{{statusH}}"/>
-`

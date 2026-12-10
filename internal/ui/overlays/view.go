@@ -5,11 +5,9 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/menus"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
-
-var dialogTemplate = markup.Must("dialog.vml", dialogSource)
 
 // Views are the overlays of the window, one node per slot of its template.
 // A slot of a closed overlay is nil, which the template leaves out.
@@ -45,20 +43,18 @@ func (c *Component) pickerView(ctx *w.Ctx) Node {
 	return c.picker.View(ctx, c.pickerHost)
 }
 
-// dialogView is the open dialog, nothing when none is open: a template
-// always builds its element, so Go decides whether there is one.
+// dialogView is the open dialog, nothing when none is open. A dialog's own
+// content, an MCP tool's typed form for one, sits between its body and its
+// input.
 func (c *Component) dialogView(ctx *w.Ctx) Node {
 	open := c.dialog
 	if open == nil {
 		return nil
 	}
-	return dialogTemplate.MustBuild(markup.Scope{
-		"width":   cmp.Or(open.width, ctx.Sizes.DialogW),
-		"state":   &open.DialogState,
-		"move":    &open.move,
-		"dismiss": c.CloseDialog,
-		"form":    dialogForm(ctx, open),
-	})
+	form := dialogForm(ctx, open)
+	return widget.MessageDialog(&open.DialogState, W(cmp.Or(open.width, ctx.Sizes.DialogW)), Moved(&open.move), OnDismiss(c.CloseDialog),
+		If(form != nil, form),
+	)
 }
 
 // dialogForm is the content of a dialog, nothing for the others.
@@ -68,10 +64,3 @@ func dialogForm(ctx *w.Ctx, open *dialog) Node {
 	}
 	return open.content(ctx)
 }
-
-// Template, parsed once above.
-const dialogSource = `<!-- A dialog's own content, an MCP tool's typed form for one, sits between its body and its input. -->
-<message-dialog w="{{width}}" state="state" moved="move" on-dismiss="dismiss">
-  <slot if="form" name="form"/>
-</message-dialog>
-`

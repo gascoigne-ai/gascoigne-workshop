@@ -9,7 +9,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/transfer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -137,70 +136,53 @@ func (picker *Picker) Keys(in w.Input, host Host) {
 	}
 }
 
-var (
-	dialogTemplate = markup.Must("destpicker.vml", dialogSource)
-	rowTemplate    = markup.Must("destpickerrow.vml", rowSource)
-)
-
-// rowItem is what the row template shows of one entry.
-type rowItem struct {
-	Name     string
-	Indent   int
-	Root     bool
-	Stripe   w.Token
-	Reason   string
-	Selected bool
-	Pick     func()
-	Open     func()
-}
-
-// View is the dialog.
+// View is the dialog: the folders of every open collection in a list, the
+// footer says what is not changed and holds the buttons.
 func (picker *Picker) View(ctx *w.Ctx, host Host) Node {
 	sizes := ctx.Sizes
 	_, windowH := host.Size()
 	height := min(dialogMaxH, windowH-2*sizes.DialogMargin)
 	listH := height - sizes.DialogTitle - footH(sizes)
 	first, last := shownRows(picker.scroll.Y, listH, sizes.Row, len(picker.entries))
-	rows := make([]Node, 0, last-first)
-	for index := first; index < last; index++ {
-		rows = append(rows, picker.row(ctx, index, host))
-	}
-	return dialogTemplate.MustBuild(markup.Scope{
-		"width":      dialogW,
-		"height":     height,
-		"move":       &picker.move,
-		"dismiss":    host.Dismiss,
-		"title":      picker.mode.title,
-		"subtitle":   DialogSubtitle(picker.node),
-		"scroll":     &picker.scroll,
-		"above":      first * sizes.Row,
-		"rows":       rows,
-		"below":      (len(picker.entries) - last) * sizes.Row,
-		"foot":       footH(sizes),
-		"canPick":    picker.selected >= 0,
-		"primary":    picker.mode.primary,
-		"pick":       func() { picker.choose(host) },
-		"buttonMinW": sizes.DialogButtonMinW,
-	}, ctx.SizesScope())
+	canPick := picker.selected >= 0
+	pick := func() { picker.choose(host) }
+	return Dialog(W(dialogW), H(height), Moved(&picker.move), OnDismiss(host.Dismiss),
+		DialogTitle(picker.mode.title, OnDismiss(host.Dismiss),
+			DialogSubtitle(picker.node),
+		),
+		Scroll(&picker.scroll, Grow(1), Bg(w.Sunken),
+			Col(
+				Spacer(H(first*sizes.Row)),
+				For(picker.entries[first:last], func(i int, _ Entry) Node { return picker.row(ctx, first+i, host) }),
+				Spacer(H((len(picker.entries)-last)*sizes.Row)),
+			),
+		),
+		Row(H(footH(sizes)), PadX(sizes.DialogPad), Gap(sizes.LooseGap), AlignItems(AlignCenter), BorderT(w.BorderSoft),
+			Text("Variables are not changed", Small(), Muted(), Ellipsis(), Grow(1), Shrink()),
+			SegmentChip("Cancel", false, MinW(sizes.DialogButtonMinW), H(sizes.Row), OnClick(host.Dismiss)),
+			If(canPick, SegmentChip(picker.mode.primary, true, MinW(sizes.DialogButtonMinW), H(sizes.Row), OnClick(pick))),
+			If(!canPick, SegmentChip(picker.mode.primary, false, MinW(sizes.DialogButtonMinW), H(sizes.Row), Muted())),
+		),
+	)
 }
 
+// row is one entry of the list: a click selects it, a double click picks it.
 func (picker *Picker) row(ctx *w.Ctx, index int, host Host) Node {
 	entry := picker.entries[index]
-	item := rowItem{
-		Name:     entry.Name,
-		Indent:   ctx.Sizes.Gutter * (1 + entry.Depth),
-		Root:     entry.Depth == 0,
-		Stripe:   entry.Stripe,
-		Reason:   entry.Reason,
-		Selected: index == picker.selected,
-		Pick:     func() { picker.Select(index) },
-		Open: func() {
-			if picker.Select(index) {
-				picker.choose(host)
-			}
-		},
+	selected := index == picker.selected
+	root := entry.Depth == 0
+	open := func() {
+		if picker.Select(index) {
+			picker.choose(host)
+		}
 	}
-	return rowTemplate.MustBuild(markup.Scope{"row": item, "stripeW": stripeW, "stripeH": stripeH}, ctx.SizesScope())
+	return ListRow(selected, H(ctx.Sizes.Row), PadL(ctx.Sizes.Gutter*(1+entry.Depth)), PadR(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap),
+		AlignItems(AlignCenter), When(selected, KeepInView()), OnClick(func() { picker.Select(index) }), OnDoubleClick(open),
+		If(entry.Stripe != "", Row(W(stripeW), H(stripeH), Bg(entry.Stripe))),
+		If(entry.Reason == "", Text(entry.Name, When(root, Bold()), Ellipsis(), Grow(1))),
+		If(entry.Reason != "", Text(entry.Name, When(root, Bold()), Muted(), Ellipsis(), Grow(1))),
+		If(entry.Reason != "", Text(entry.Reason, Small(), Muted())),
+	)
 }
 
 // shownRows are the rows built for a list scrolled to scrollY: those in
@@ -211,36 +193,3 @@ func shownRows(scrollY, listH, rowH, count int) (first, last int) {
 	last = min(first+listH/rowH+3, count)
 	return first, last
 }
-
-// Templates, parsed once above.
-const (
-	dialogSource = `<!-- The destination picker: the folders of every open collection in a list, the
-     footer says what is not changed and holds the buttons. -->
-<dialog w="{{width}}" h="{{height}}" moved="move" on-dismiss="dismiss">
-  <dialog-title title="{{title}}" on-dismiss="dismiss">
-    <slot name="subtitle"/>
-  </dialog-title>
-  <scroll state="scroll" grow="1" bg="sunken">
-    <col>
-      <spacer h="{{above}}"/>
-      <slot for="row in rows" name="row"/>
-      <spacer h="{{below}}"/>
-    </col>
-  </scroll>
-  <row h="{{foot}}" pad-x="{{dialogPad}}" gap="{{looseGap}}" align-items="center" border-t="border-soft">
-    <text small muted ellipsis grow="1" shrink>Variables are not changed</text>
-    <segment-chip selected="false" min-w="{{buttonMinW}}" h="{{rowH}}" on-click="dismiss">Cancel</segment-chip>
-    <segment-chip if="canPick" selected="true" min-w="{{buttonMinW}}" h="{{rowH}}" on-click="pick">{{primary}}</segment-chip>
-    <segment-chip if="!canPick" selected="false" min-w="{{buttonMinW}}" h="{{rowH}}" muted>{{primary}}</segment-chip>
-  </row>
-</dialog>
-`
-
-	rowSource = `<list-row selected="{{row.Selected}}" h="{{rowH}}" pad-l="{{row.Indent}}" pad-r="{{gutter}}" gap="{{tightGap}}" align-items="center" keep-in-view="{{row.Selected}}" on-click="row.Pick" on-double-click="row.Open">
-  <row if="row.Stripe" w="{{stripeW}}" h="{{stripeH}}" bg="{{row.Stripe}}"/>
-  <text if="!row.Reason" bold="{{row.Root}}" ellipsis grow="1">{{row.Name}}</text>
-  <text if="row.Reason" bold="{{row.Root}}" muted ellipsis grow="1">{{row.Name}}</text>
-  <text if="row.Reason" small muted>{{row.Reason}}</text>
-</list-row>
-`
-)

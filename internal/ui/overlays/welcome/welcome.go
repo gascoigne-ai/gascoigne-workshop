@@ -11,7 +11,6 @@ package welcome
 
 import (
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -27,8 +26,6 @@ const (
 	welcomeTitle = "Welcome to Gascoigne Workshop 0.1.0 beta"
 	welcomeLead  = "The first beta. Here is what is in it and what to expect."
 )
-
-var template = markup.Must("welcome.vml", source)
 
 // Component is the welcome dialog.
 type Component struct {
@@ -49,28 +46,22 @@ func (c *Component) Open() {
 	closeDialog = c.deps.Dialogs.Open(state, c.content, welcomeW)
 }
 
-// content builds the notes between the lead text and the button.
+// content builds the notes between the lead text and the button: a heading
+// and a bulleted list per section, scrolling in a short window.
 func (c *Component) content(ctx *w.Ctx) Node {
 	_, height := c.deps.Window.Size()
-	return template.MustBuild(markup.Scope{
-		"looseGap": ctx.Sizes.LooseGap,
-		"gutter":   ctx.Sizes.Gutter,
-		"nearGap":  ctx.Sizes.NearGap,
-		"sections": wrapped(welcomeNotes, welcomeCols),
-		"scroll":   &c.scroll,
-		"maxH":     max(height-welcomeChrome, 120),
-	})
+	looseGap := ctx.Sizes.LooseGap
+	return Scroll(&c.scroll, MaxH(max(height-welcomeChrome, 120)), Gap(ctx.Sizes.Gutter),
+		For(wrapped(welcomeNotes, welcomeCols), func(_ int, section welcomeSection) Node {
+			return Col(Gap(ctx.Sizes.NearGap),
+				Text(section.Title, Bold()),
+				For(section.Items, func(_ int, item string) Node {
+					return Row(Gap(looseGap), AlignItems(AlignStart),
+						Icon("dot", Color(w.Muted), MarginT(looseGap)),
+						Lines(item, w.Muted, Grow(1)),
+					)
+				}),
+			)
+		}),
+	)
 }
-
-// Templates, parsed once above.
-const source = `<!-- The release notes: a heading and a bulleted list per section, scrolling in a short window. -->
-<scroll state="scroll" max-h="{{maxH}}" gap="{{gutter}}">
-  <col for="section in sections" gap="{{nearGap}}">
-    <text bold>{{section.Title}}</text>
-    <row for="item in section.Items" gap="{{looseGap}}" align-items="start">
-      <icon name="dot" color="muted" margin-t="{{looseGap}}"/>
-      <lines grow="1" color="muted">{{item}}</lines>
-    </row>
-  </col>
-</scroll>
-`
