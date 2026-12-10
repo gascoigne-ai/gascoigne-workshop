@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/bufbuild/protocompile v0.14.1
-	github.com/gascoigne-ai/uitoolkit v0.0.1
+	github.com/gascoigne-ai/uitoolkit v0.0.2
 	github.com/gascoigne-ai/uitoolkit/backend/ebiten v0.0.1
 	github.com/gascoigne-ai/uitoolkit/backend/wgpu v0.0.1
 	github.com/hajimehoshi/ebiten/v2 v2.10.5

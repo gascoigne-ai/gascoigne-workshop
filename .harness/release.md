@@ -26,6 +26,10 @@ Run before a tag `vX.Y.Z`. Tick a line with the date and what was seen; a line t
 - [x] `backend/wgpu/v0.0.1` tagged in `uitoolkit` and required by that tag, branch merged to `main`, 2026-12-08.
 - [x] Tag and push `v0.1.0-beta.1`, 2026-12-08: pre-release published with its files, `gascoigne-workshop-beta` written to the tap.
 
+## Next release
+
+- [x] `uitoolkit` root required at `v0.0.2` (drops `markup`, `Sizes.Scope` renamed `Sizes.Named`), backends kept at `v0.0.1`, 2026-12-10.
+
 ## Every release
 
 - [ ] `make check` green, on Linux under `xvfb-run -a` so the golden scenes run.
