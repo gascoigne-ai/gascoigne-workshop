@@ -213,7 +213,7 @@ draws the base each time, as before. The doc comment of `baseSnapshot` has the r
 ### Welcome dialog
 
 `ui/overlays/welcome` holds the release notes as a table and opens them as the window's dialog through `Dialogs`; `Component.OpenWelcome` records the version as welcomed through `StateFile.Welcome` and calls it. It opens once per version (`state.State.Welcomed`), or
-at every start in the dev build. The notes are kept in step with `CHANGELOG.md` by hand.
+at every start in the dev build. The notes are kept in step with `CHANGELOG.md` by hand. The notes are plain content with no scroll of their own: the dialog's scroll (`DialogState.Scroll`, fresh at each opening) holds them with the lead text.
 
 ### The apptest seam
 

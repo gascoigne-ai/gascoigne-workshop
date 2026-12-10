@@ -37,13 +37,9 @@ func (fake *fakeDialogs) Open(state widget.DialogState, content func(*w.Ctx) Nod
 	return func() { fake.closed++ }
 }
 
-type fakeWindow struct{ width, height int }
-
-func (fake fakeWindow) Size() (int, int) { return fake.width, fake.height }
-
 func newFake() (*Component, *fakeDialogs) {
 	dialogs := &fakeDialogs{}
-	return New(Deps{Dialogs: dialogs, Window: fakeWindow{1280, 800}}), dialogs
+	return New(Deps{Dialogs: dialogs}), dialogs
 }
 
 func TestOpenShowsTheNotesInAWideDialog(t *testing.T) {
@@ -72,12 +68,12 @@ func TestOpenShowsTheNotesInAWideDialog(t *testing.T) {
 
 // The notes open at their top every time, not where they were left.
 func TestWelcomeContentScrollsFromTheTopEachTimeItOpens(t *testing.T) {
-	c, _ := newFake()
+	c, dialogs := newFake()
 	c.Open()
-	c.scroll.Y = 80
+	dialogs.state.Scroll.Y = 80
 	c.Open()
-	if c.scroll.Y != 0 {
-		t.Fatalf("scroll %v on a fresh welcome", c.scroll.Y)
+	if dialogs.state.Scroll.Y != 0 {
+		t.Fatalf("scroll %v on a fresh welcome", dialogs.state.Scroll.Y)
 	}
 }
 

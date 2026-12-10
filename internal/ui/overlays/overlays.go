@@ -64,7 +64,7 @@ type Component struct {
 func New(deps Deps) *Component {
 	c := &Component{deps: deps}
 	c.Toasts = toasts.New(toasts.Deps{Clock: deps.Clock, Window: deps.Window})
-	c.Welcome = welcome.New(welcome.Deps{Dialogs: c, Window: deps.Window})
+	c.Welcome = welcome.New(welcome.Deps{Dialogs: c})
 	c.Browser = filebrowser.New(filebrowser.Deps{
 		Desktop: deps.Desktop, Folders: deps.Folders, Bus: deps.Bus, Window: browserWindow{c}, Dialogs: asking{c},
 	})

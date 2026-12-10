@@ -79,3 +79,22 @@ func TestADialogWithoutContentHasTheMessageWidth(t *testing.T) {
 		t.Fatalf("a message dialog got the wide panel:\n%s", dump)
 	}
 }
+
+// The welcome notes once scrolled in a Scroll of their own, sized from the
+// window height, inside the message dialog's scroll: in a window taller
+// than about 620 the dialog hit its height limit and both scrolled, two bars
+// side by side, and the dialog's bar clipped the hand-wrapped notes.
+func TestTheWelcomeDialogShowsOneScroll(t *testing.T) {
+	world := newWorld(t)
+	world.over.Welcome.Open()
+	dump := world.dump(func(views Views) Node { return views.Dialog })
+	scrolls := 0
+	for _, line := range strings.Split(dump, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "scrollB") {
+			scrolls++
+		}
+	}
+	if scrolls != 1 {
+		t.Fatalf("the welcome dialog has %d scrolls, want the dialog's one:\n%s", scrolls, dump)
+	}
+}

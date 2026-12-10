@@ -9,7 +9,6 @@ import (
 // Deps is what the component asks of the application.
 type Deps struct {
 	Dialogs Dialogs
-	Window  Window
 }
 
 // Dialogs shows the dialog of the window.
@@ -18,10 +17,4 @@ type Dialogs interface {
 	// body, in a panel width wide. The returned func closes that dialog and
 	// no other.
 	Open(state widget.DialogState, content func(ctx *w.Ctx) Node, width int) (close func())
-}
-
-// Window is the window the notes are shown in.
-type Window interface {
-	// Size is the window's size in logical pixels.
-	Size() (width, height int)
 }
