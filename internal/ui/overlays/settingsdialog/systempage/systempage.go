@@ -9,8 +9,8 @@ package systempage
 import (
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	"github.com/gascoigne-ai/uitoolkit/desktop/systeminfo"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
+	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Host is what the page needs of the application.
@@ -27,33 +27,23 @@ const (
 	copyBtnW  = 110 // the Copy report button
 )
 
-var pageTemplate = markup.Must("systempage.vml", systempageSource)
-
 // View is the page: a table of labelled values for each section of the
-// report, then Copy report.
+// report, then the button that copies it all as text.
 func View(ctx *w.Ctx, host Host) Node {
 	report := host.System()
-	return pageTemplate.MustBuild(markup.Scope{
-		"sections":  report.Sections,
-		"copy":      func() { host.CopyText(report.Text()) },
-		"labelColW": labelColW,
-		"copyBtnW":  copyBtnW,
-	}, ctx.SizesScope())
+	copyReport := func() { host.CopyText(report.Text()) }
+	return Col(Gap(ctx.Sizes.LooseGap),
+		For(report.Sections, func(_ int, section systeminfo.Section) Node {
+			return Col(
+				Caption(section.Title, H(ctx.Sizes.Label)),
+				For(section.Rows, func(_ int, row systeminfo.Row) Node {
+					return Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.LooseGap),
+						Text(row.Label, Small(), W(labelColW), Color(w.Muted)),
+						Text(row.Value, Small(), Ellipsis(), Grow(1)),
+					)
+				}),
+			)
+		}),
+		Row(H(ctx.Sizes.Row), widget.Button("Copy report", W(copyBtnW), OnClick(copyReport))),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	systempageSource = `<!-- The System page: a table of labelled values for each section of the
-     report, then the button that copies it all as text. -->
-<col gap="{{looseGap}}">
-  <col for="section in sections">
-    <caption h="{{labelH}}">{{section.Title}}</caption>
-    <row for="row in section.Rows" h="{{rowH}}" gap="{{looseGap}}">
-      <text small w="{{labelColW}}" color="muted">{{row.Label}}</text>
-      <text small ellipsis grow="1">{{row.Value}}</text>
-    </row>
-  </col>
-  <row h="{{rowH}}"><button w="{{copyBtnW}}" on-click="copy">Copy report</button></row>
-</col>
-`
-)

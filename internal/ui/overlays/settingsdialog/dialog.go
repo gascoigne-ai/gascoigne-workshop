@@ -15,7 +15,6 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -122,7 +121,9 @@ func (d *SettingsDialog) Fresh() {
 // ResetScroll puts the page back at its top.
 func (d *SettingsDialog) ResetScroll() { d.scroll.Y = 0 }
 
-// View is the dialog, centered over a dimmed window.
+// View is the dialog, centered over a dimmed window: the title bar, then the
+// raw text or the list of pages beside the page shown. Go sizes it to the
+// window.
 func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 	width, height := host.Size()
 	maxW, maxH := max(width-2*ScreenMargin, 1), max(height-2*ScreenMargin, 1)
@@ -135,47 +136,39 @@ func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 	}
 	dw, dh = min(max(dw, min(MinWidth, maxW)), maxW), min(max(dh, min(MinHeight, maxH)), maxH)
 	cur := d.pageID()
-	nav := make([]Node, len(pages))
-	for i, p := range pages {
-		nav[i] = d.navItem(ctx, p, p.id == cur)
-	}
 	var raw Node
 	if d.Raw {
 		raw = d.rawView(ctx, host)
 	}
-	return dialogTemplate.MustBuild(markup.Scope{
-		"size":     &d.Size,
-		"move":     &d.Move,
-		"minW":     min(MinWidth, maxW),
-		"minH":     min(MinHeight, maxH),
-		"maxW":     maxW,
-		"maxH":     maxH,
-		"width":    dw,
-		"height":   dh,
-		"close":    func() { host.Send(prefs.Close{}) },
-		"titleBar": d.titleBar(host),
-		"toolbar":  d.toolbar(ctx, host),
-		"titleRow": d.pageTitleRow(ctx, host),
-		"search":   &d.Search,
-		"searched": d.ResetScroll,
-		"raw":      d.Raw,
-		"rawView":  raw,
-		"navW":     DialogNavW,
-		"navGap":   ctx.Sizes.Steps.Hair, // the gap between two pages in the list beside the form,
-		"nav":      nav,
-		"scroll":   &d.scroll,
-		"page":     d.pageContent(ctx, host, cur),
-	}, ctx.SizesScope())
+	titleBar := d.titleBar(host)
+	toolbar := d.toolbar(ctx, host)
+	titleRow := d.pageTitleRow(ctx, host)
+	content := d.pageContent(ctx, host, cur)
+	navGap := ctx.Sizes.Steps.Hair // the gap between two pages in the list beside the form
+	return ResizableDialog(&d.Size, min(MinWidth, maxW), min(MinHeight, maxH), maxW, maxH,
+		W(dw), H(dh), Moved(&d.Move),
+		titleBar,
+		If(toolbar != nil, toolbar),
+		If(d.Raw, Col(Grow(1), Pad(ctx.Sizes.DialogPad), Gap(ctx.Sizes.LooseGap),
+			titleRow,
+			raw,
+		)),
+		If(!d.Raw, Row(Grow(1),
+			Col(W(DialogNavW), Pad(ctx.Sizes.LooseGap), Gap(navGap), Bg(w.Frame), RoundBL("menu"),
+				Field(&d.Search, H(ctx.Sizes.Row), Bg(w.Sunken), Placeholder("Search settings"), OnChange(d.ResetScroll), TextMenu(&d.Search)),
+				For(pages, func(_ int, entry page) Node { return d.navItem(ctx, entry, entry.id == cur) }),
+			),
+			Col(Grow(1), BorderL(w.BorderSoft),
+				Col(PadX(ctx.Sizes.DialogPad), PadT(ctx.Sizes.DialogPad), PadB(ctx.Sizes.LooseGap), BorderB(w.Border),
+					titleRow,
+				),
+				Scroll(&d.scroll, Grow(1), Pad(ctx.Sizes.DialogPad),
+					If(content != nil, content),
+				),
+			),
+		)),
+	)
 }
-
-var (
-	dialogTemplate      = markup.Must("dialog.vml", dialogSource)
-	titleBarTemplate    = markup.Must("titlebar.vml", titlebarSource)
-	toolbarTemplate     = markup.Must("toolbar.vml", toolbarSource)
-	titleRowTemplate    = markup.Must("titlerow.vml", titlerowSource)
-	savePendingTemplate = markup.Must("save-pending.vml", savePendingSource)
-	saveIdleTemplate    = markup.Must("save-idle.vml", saveIdleSource)
-)
 
 // pageContent is the content of page id.
 func (d *SettingsDialog) pageContent(ctx *w.Ctx, host Host, id string) Node {
@@ -191,12 +184,13 @@ func (d *SettingsDialog) pageContent(ctx *w.Ctx, host Host, id string) Node {
 	return nil
 }
 
-// titleBar is the dialog's title bar: the name and the close button.
+// titleBar is the dialog's title bar: the name, the page shown and the close
+// button; the rest is where the user drags the dialog. The controls are in
+// the toolbar.
 func (d *SettingsDialog) titleBar(host Host) Node {
-	return titleBarTemplate.MustBuild(markup.Scope{
-		"close":    func() { host.Send(prefs.Close{}) },
-		"subtitle": DialogSubtitle(d.subtitle()),
-	})
+	return DialogTitle("Settings", OnDismiss(func() { host.Send(prefs.Close{}) }),
+		DialogSubtitle(d.subtitle()),
+	)
 }
 
 // subtitle is what the title bar says besides the name: the file in the raw
@@ -217,35 +211,34 @@ func (d *SettingsDialog) toolbar(ctx *w.Ctx, host Host) Node {
 	if save == nil {
 		return nil
 	}
-	return toolbarTemplate.MustBuild(markup.Scope{"save": save})
+	return DialogToolbar(
+		Spacer(Grow(1)),
+		save,
+	)
 }
 
-// pageTitleRow is the first row of the page: the button that switches
+// pageTitleRow is the first row of every page: the button that switches
 // between the form and the text of the settings file.
 func (d *SettingsDialog) pageTitleRow(ctx *w.Ctx, host Host) Node {
-	return titleRowTemplate.MustBuild(markup.Scope{
-		"raw":      d.Raw,
-		"openRaw":  func() { d.OpenRaw(host) },
-		"closeRaw": d.CloseRaw,
-		"editW":    editBtnW,
-	}, ctx.SizesScope())
+	openRaw := func() { d.OpenRaw(host) }
+	return Row(Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
+		Spacer(),
+		If(!d.Raw, Button("Edit in settings.json", W(editBtnW), H(ctx.Sizes.Compact), OnClick(openRaw), Tooltip("Edit settings.json as text"))),
+		If(d.Raw, Button("Back to the form", W(editBtnW), H(ctx.Sizes.Compact), OnClick(d.CloseRaw), Tooltip("Back to the settings form"))),
+	)
 }
-
-var (
-	navOpenTemplate   = markup.Must("navitem-open.vml", navitemOpenSource)
-	navClosedTemplate = markup.Must("navitem-closed.vml", navitemClosedSource)
-)
 
 // navItem is one page in the list: the open one is tinted and bold.
 func (d *SettingsDialog) navItem(ctx *w.Ctx, entry page, open bool) Node {
-	template := navClosedTemplate
+	pick := func() { d.Cat, d.scroll.Y = entry.id, 0 }
 	if open {
-		template = navOpenTemplate
+		return Row(H(ctx.Sizes.Row), PadX(ctx.Sizes.Gutter), AlignItems(AlignCenter), Control("button"), OnClick(pick), Bg(w.AccentSoft),
+			Text(entry.label, Bold(), Color(w.AccentLine), Grow(1)),
+		)
 	}
-	return template.MustBuild(markup.Scope{
-		"label": entry.label,
-		"pick":  func() { d.Cat, d.scroll.Y = entry.id, 0 },
-	}, ctx.SizesScope())
+	return Row(H(ctx.Sizes.Row), PadX(ctx.Sizes.Gutter), AlignItems(AlignCenter), Control("button"), OnClick(pick), HoverBg(w.Hover),
+		Text(entry.label, Muted(), Grow(1)),
+	)
 }
 
 // OpenPage shows the page with the given id at its top and clears the
@@ -262,17 +255,14 @@ func (d *SettingsDialog) Searching() bool { return strings.TrimSpace(d.Search.Te
 // while there are some. With auto-save on and nothing pending there is
 // nothing to save and there is no button.
 func (d *SettingsDialog) saveButton(ctx *w.Ctx, host Host) Node {
-	template := saveIdleTemplate
+	save := func() { d.Save(host) }
 	switch {
 	case host.Unsaved():
-		template = savePendingTemplate
+		return PrimaryButton("Save", W(toolbarBtnW), H(ctx.Sizes.Compact), OnClick(save), Tooltip("Write the changes to settings.json"))
 	case host.Settings().AutoSave:
 		return nil
 	}
-	return template.MustBuild(markup.Scope{
-		"save": func() { d.Save(host) },
-		"btnW": toolbarBtnW,
-	}, ctx.SizesScope())
+	return Button("Save", W(toolbarBtnW), H(ctx.Sizes.Compact), OnClick(save), Tooltip("Nothing to save yet; changes are written when you click Save"))
 }
 
 // Save writes what is applied but not stored: the raw text as typed when
@@ -289,72 +279,3 @@ func (d *SettingsDialog) Save(host Host) {
 	d.rawPending = false
 	host.Send(prefs.Persist{})
 }
-
-// Templates, parsed once above.
-const (
-	dialogSource = `<!-- The settings dialog: the title bar, then the raw text or the list of
-     pages beside the page shown. Go sizes it to the window. -->
-<resizable-dialog state="size" min-width="{{minW}}" min-height="{{minH}}" max-width="{{maxW}}" max-height="{{maxH}}"
-                  w="{{width}}" h="{{height}}" moved="move">
-  <slot name="titleBar"/>
-  <slot if="toolbar" name="toolbar"/>
-  <col if="raw" grow="1" pad="{{dialogPad}}" gap="{{looseGap}}">
-    <slot name="titleRow"/>
-    <slot name="rawView"/>
-  </col>
-  <row if="!raw" grow="1">
-    <col w="{{navW}}" pad="{{looseGap}}" gap="{{navGap}}" bg="frame" round-bl="menu">
-      <field state="search" h="{{rowH}}" bg="sunken" placeholder="Search settings" on-change="searched" text-menu="search"/>
-      <slot for="item in nav" name="item"/>
-    </col>
-    <col grow="1" border-l="border-soft">
-      <col pad-x="{{dialogPad}}" pad-t="{{dialogPad}}" pad-b="{{looseGap}}" border-b="border">
-        <slot name="titleRow"/>
-      </col>
-      <scroll state="scroll" grow="1" pad="{{dialogPad}}">
-        <slot if="page" name="page"/>
-      </scroll>
-    </col>
-  </row>
-</resizable-dialog>
-`
-
-	titlebarSource = `<!-- The dialog's title bar: the name, the page shown and the close button, the
-     rest is where the user drags the dialog. The controls are in toolbar.vml. -->
-<dialog-title title="Settings" on-dismiss="close">
-  <slot name="subtitle"/>
-</dialog-title>
-`
-
-	toolbarSource = `<!-- The row under the title bar: Save, when there is something to save. -->
-<dialog-toolbar>
-  <spacer grow="1"/>
-  <slot name="save"/>
-</dialog-toolbar>
-`
-
-	titlerowSource = `<!-- The first row of every page: the switch between the form and the text of
-     the file. -->
-<row gap="{{looseGap}}" align-items="center">
-  <spacer/>
-  <button if="!raw" w="{{editW}}" h="{{compactH}}" on-click="openRaw" tooltip="Edit settings.json as text">Edit in settings.json</button>
-  <button if="raw" w="{{editW}}" h="{{compactH}}" on-click="closeRaw" tooltip="Back to the settings form">Back to the form</button>
-</row>
-`
-
-	savePendingSource = `<primary-button w="{{btnW}}" h="{{compactH}}" on-click="save" tooltip="Write the changes to settings.json">Save</primary-button>
-`
-
-	saveIdleSource = `<button w="{{btnW}}" h="{{compactH}}" on-click="save" tooltip="Nothing to save yet; changes are written when you click Save">Save</button>
-`
-
-	navitemOpenSource = `<row h="{{rowH}}" pad-x="{{gutter}}" align-items="center" control="button" on-click="pick" bg="accent-soft">
-  <text bold color="accent-line" grow="1">{{label}}</text>
-</row>
-`
-
-	navitemClosedSource = `<row h="{{rowH}}" pad-x="{{gutter}}" align-items="center" control="button" on-click="pick" hover-bg="hover">
-  <text muted grow="1">{{label}}</text>
-</row>
-`
-)

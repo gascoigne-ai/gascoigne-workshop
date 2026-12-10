@@ -10,7 +10,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -77,22 +76,6 @@ func capitalized(id string) string {
 	return strings.ToUpper(id[:1]) + id[1:]
 }
 
-var (
-	chipsTemplate       = markup.Must("chips.vml", chipsSource)
-	scaleTemplate       = markup.Must("scale.vml", scaleSource)
-	stepTemplate        = markup.Must("step.vml", stepSource)
-	textControlTemplate = markup.Must("textcontrol.vml", textcontrolSource)
-	openPageTemplate    = markup.Must("openpage.vml", openpageSource)
-	// with no file there is no field, only a button (see fileControl)
-	emptyFileTemplate  = markup.Must("file-empty.vml", fileEmptySource)
-	chosenFileTemplate = markup.Must("file-chosen.vml", fileChosenSource)
-	settingRowTemplate = markup.Must("settingrow.vml", settingrowSource)
-	// a search lists captions between the rows, so the page walks built nodes
-	formPageTemplate    = markup.Must("formpage.vml", formpageSource)
-	formCaptionTemplate = markup.Must("formcaption.vml", formcaptionSource)
-	formEmptyTemplate   = markup.Must("formempty.vml", formemptySource)
-)
-
 // Widths of the controls of a setting row, by role.
 const (
 	scaleShownW = 40  // the percent beside the interface scale slider
@@ -102,8 +85,7 @@ const (
 	stepFieldW  = 56  // the number between the minus and plus buttons of a stepped setting
 )
 
-// chip is what the chips template shows of one value of a segmented
-// choice: gold when selected.
+// chip is one value of a segmented choice: gold when selected.
 type chip struct {
 	Label    string
 	Selected bool
@@ -141,7 +123,11 @@ func chipRow(ctx *w.Ctx, chips []chip, place form.Place) Node {
 	if place == form.PlaceRight {
 		share = 0
 	}
-	return chipsTemplate.MustBuild(markup.Scope{"chips": chips, "share": share}, ctx.SizesScope())
+	return Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+		For(chips, func(_ int, chip chip) Node {
+			return SegmentChip(chip.Label, chip.Selected, Grow(float64(share)), OnClick(chip.Pick))
+		}),
+	)
 }
 
 // enumChips is a row of chips, one per allowed value; the current one is lit.
@@ -177,18 +163,14 @@ func (p *Page) themeChips(ctx *w.Ctx, host Host) Node {
 
 func (p *Page) scaleControl(ctx *w.Ctx, host Host) Node {
 	percent := int(host.Settings().UIScale()*100 + 0.5)
-	return scaleTemplate.MustBuild(markup.Scope{
-		"scale":    &p.scale,
-		"min":      settings.ScaleSliderMin,
-		"max":      settings.ScaleSliderMax,
-		"step":     settings.ScaleSliderStep,
-		"mid":      settings.DefaultUIScalePct,
-		"value":    percent,
-		"slide":    func(percent int) { host.Send(prefs.ScaleLive{Percent: percent}) }, // live: the UI resizes while dragging
-		"slideEnd": func(int) { host.Send(prefs.Save{}) },
-		"shown":    fmt.Sprintf("%d%%", p.scale.Shown(percent)),
-		"shownW":   scaleShownW,
-	}, ctx.SizesScope())
+	slide := func(percent int) { host.Send(prefs.ScaleLive{Percent: percent}) } // live: the UI resizes while dragging
+	slideEnd := func(int) { host.Send(prefs.Save{}) }
+	shown := fmt.Sprintf("%d%%", p.scale.Shown(percent))
+	return Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.LooseGap),
+		Slider(&p.scale, settings.ScaleSliderMin, settings.ScaleSliderMax, settings.ScaleSliderStep, percent,
+			SliderMid(settings.DefaultUIScalePct), OnSlide(slide), OnSlideEnd(slideEnd)),
+		Text(shown, W(scaleShownW), Color(w.Muted)),
+	)
 }
 
 // boolSwitch is the toggle of a true-or-false setting.
@@ -251,10 +233,9 @@ func (p *Page) carryOut(host Host, effect form.Effect) {
 
 // textControl is the field of a text or number setting.
 func (p *Page) textControl(ctx *w.Ctx, host Host, field settings.Field) Node {
-	return textControlTemplate.MustBuild(markup.Scope{
-		"input":  p.Input(host, field.Key),
-		"edited": func() { p.Edited(host, field.Key) },
-	}, ctx.SizesScope())
+	input := p.Input(host, field.Key)
+	edited := func() { p.Edited(host, field.Key) }
+	return Field(input, H(ctx.Sizes.Row), Bg(w.Sunken), Placeholder("Default"), OnChange(edited), TextMenu(input))
 }
 
 // stepControl is the control of a whole-number setting that is changed in
@@ -262,13 +243,15 @@ func (p *Page) textControl(ctx *w.Ctx, host Host, field settings.Field) Node {
 // step starts from the setting, not from the text, so it recovers from an
 // entry that was refused; at the end of the range it does nothing.
 func (p *Page) stepControl(ctx *w.Ctx, host Host, field settings.Field) Node {
-	return stepTemplate.MustBuild(markup.Scope{
-		"input":  p.Input(host, field.Key),
-		"edited": func() { p.Edited(host, field.Key) },
-		"less":   func() { p.Step(host, field, -1) },
-		"more":   func() { p.Step(host, field, 1) },
-		"fieldW": stepFieldW,
-	}, ctx.SizesScope())
+	input := p.Input(host, field.Key)
+	edited := func() { p.Edited(host, field.Key) }
+	less := func() { p.Step(host, field, -1) }
+	more := func() { p.Step(host, field, 1) }
+	return Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter),
+		Button("-", W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(less), Tooltip("Smaller")),
+		Field(input, W(stepFieldW), H(ctx.Sizes.Row), Bg(w.Sunken), OnChange(edited), TextMenu(input)),
+		Button("+", W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(more), Tooltip("Larger")),
+	)
 }
 
 // Step moves the number setting of field by delta, within its range, and
@@ -316,10 +299,11 @@ func (p *Page) settingRow(ctx *w.Ctx, host Host, field settings.Field) Node {
 	} else {
 		view.Below = control
 	}
-	return settingRowTemplate.MustBuild(markup.Scope{"setting": view}, ctx.SizesScope())
+	return view.row(ctx)
 }
 
-// settingView is what the row template shows of one setting.
+// settingView is what the row of a setting shows: a setting of the schema
+// (settingRow) or a font with its size (faceRow).
 type settingView struct {
 	Title       string
 	Changed     bool // differs from the default: the reset icon
@@ -330,6 +314,26 @@ type settingView struct {
 	Note        string // why the typed value was refused, "" when it was not
 }
 
+// row is the setting's row: the title with the reset icon and the
+// description beside the control or over it, then the note.
+func (view settingView) row(ctx *w.Ctx) Node {
+	return Col(PadY(ctx.Sizes.LooseGap), Gap(ctx.Sizes.TightGap), BorderB(w.BorderSoft),
+		Row(Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
+			Col(Grow(1),
+				Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter),
+					Text(view.Title, Bold()),
+					If(view.Changed, IconButton(Icon("undo", Grow(1)), W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(view.Reset),
+						Tooltip("Changed from the default. Remove it from settings.json so the default applies"))),
+				),
+				view.Description,
+			),
+			If(view.Side != nil, view.Side),
+		),
+		If(view.Below != nil, view.Below),
+		If(view.Note != "", Note(view.Note, w.Error)),
+	)
+}
+
 // openPageButton leads from a search result to the page that edits the
 // setting, which is a table and not a single control.
 func (p *Page) openPageButton(ctx *w.Ctx, host Host, field settings.Field) Node {
@@ -338,11 +342,9 @@ func (p *Page) openPageButton(ctx *w.Ctx, host Host, field settings.Field) Node 
 		page = "shortcuts"
 	}
 	open := func() { host.OpenPage(page) }
-	return openPageTemplate.MustBuild(markup.Scope{
-		"label":     "Open " + strings.ToLower(field.Category),
-		"open":      open,
-		"openPageW": openPageW,
-	}, ctx.SizesScope())
+	return Row(H(ctx.Sizes.Row),
+		Button("Open "+strings.ToLower(field.Category), W(openPageW), OnClick(open)),
+	)
 }
 
 // View is the settings of one category, or, while a search text is typed,
@@ -358,7 +360,11 @@ func (p *Page) View(ctx *w.Ctx, host Host, category, query string) Node {
 		}
 		if searching && field.Category != last {
 			last = field.Category
-			rows = append(rows, formCaptionTemplate.MustBuild(markup.Scope{"category": field.Category}, ctx.SizesScope()))
+			rows = append(rows, Col(PadT(ctx.Sizes.LooseGap),
+				Row(H(ctx.Sizes.Label), BorderB(w.BorderSoft), AlignItems(AlignCenter),
+					Caption(field.Category),
+				),
+			))
 		}
 		if isFont {
 			rows = append(rows, p.faceRow(ctx, host, face))
@@ -367,9 +373,12 @@ func (p *Page) View(ctx *w.Ctx, host Host, category, query string) Node {
 		rows = append(rows, p.settingRow(ctx, host, field))
 	}
 	if len(rows) == 0 {
-		return formEmptyTemplate.MustBuild(nil)
+		return Text("No settings match", Muted())
 	}
-	return formPageTemplate.MustBuild(markup.Scope{"rows": rows})
+	// a search lists captions between the rows, so the page walks built nodes
+	return Col(
+		For(rows, func(_ int, row Node) Node { return row }),
+	)
 }
 
 // fileControl is the control of a file setting. With no file it is one
@@ -380,93 +389,23 @@ func (p *Page) fileControl(ctx *w.Ctx, host Host, field settings.Field) Node {
 	input := p.Input(host, field.Key)
 	choose := func() { p.ChooseFile(host, field.Key) }
 	if strings.TrimSpace(input.Text) == "" && !input.Focused {
-		return emptyFileTemplate.MustBuild(markup.Scope{"choose": choose, "chooseW": chooseFileW, "folderIconW": folderIconW}, ctx.SizesScope())
+		// with no file there is no field, only a button
+		return Row(H(ctx.Sizes.Row),
+			Row(W(chooseFileW), H(ctx.Sizes.Row), Bg(w.Sunken), Control("button"), Lighten(), PadX(ctx.Sizes.LabelPad), Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
+				OnClick(choose), Tooltip("Choose the file"),
+				Icon("folder", W(folderIconW)),
+				Text("Choose file", Grow(1), Color(w.ChipText)),
+			),
+			Spacer(),
+		)
 	}
-	return chosenFileTemplate.MustBuild(markup.Scope{
-		"input":  input,
-		"edited": func() { p.Edited(host, field.Key) },
-		"choose": choose,
-	}, ctx.SizesScope())
+	edited := func() { p.Edited(host, field.Key) }
+	return Row(H(ctx.Sizes.Row), Bg(w.Sunken), Control("field"), AlignItems(AlignCenter),
+		Field(input, H(ctx.Sizes.Row), Grow(1), Placeholder("No file"), OnChange(edited), TextMenu(input)),
+		IconButton(Icon("folder", Grow(1)), W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(choose), Tooltip("Choose another file")),
+	)
 }
 
 // ChooseFile asks for a file for the setting key and puts its path in the
 // setting.
 func (p *Page) ChooseFile(host Host, key string) { p.update(host, form.Choose{Key: key}) }
-
-// Templates, parsed once above.
-const (
-	chipsSource = `<row h="{{rowH}}" gap="{{tightGap}}">
-  <segment-chip for="chip in chips" selected="{{chip.Selected}}" grow="{{share}}" on-click="chip.Pick">{{chip.Label}}</segment-chip>
-</row>
-`
-
-	scaleSource = `<row h="{{rowH}}" gap="{{looseGap}}">
-  <slider state="scale" min="{{min}}" max="{{max}}" step="{{step}}" value="{{value}}" slider-mid="{{mid}}"
-          on-slide="slide" on-slide-end="slideEnd"/>
-  <text w="{{shownW}}" color="muted">{{shown}}</text>
-</row>
-`
-
-	stepSource = `<row h="{{rowH}}" gap="{{tightGap}}" align-items="center">
-  <button w="{{iconBtnW}}" h="{{compactH}}" on-click="less" tooltip="Smaller">-</button>
-  <field state="input" w="{{fieldW}}" h="{{rowH}}" bg="sunken" on-change="edited" text-menu="input"/>
-  <button w="{{iconBtnW}}" h="{{compactH}}" on-click="more" tooltip="Larger">+</button>
-</row>
-`
-
-	textcontrolSource = `<field state="input" h="{{rowH}}" bg="sunken" placeholder="Default" on-change="edited" text-menu="input"/>
-`
-
-	openpageSource = `<row h="{{rowH}}">
-  <button w="{{openPageW}}" on-click="open">{{label}}</button>
-</row>
-`
-
-	fileEmptySource = `<row h="{{rowH}}">
-  <row w="{{chooseW}}" h="{{rowH}}" bg="sunken" control="button" lighten pad-x="{{labelPad}}" gap="{{looseGap}}" align-items="center"
-       on-click="choose" tooltip="Choose the file">
-    <icon name="folder" w="{{folderIconW}}"/>
-    <text grow="1" color="chip-text">Choose file</text>
-  </row>
-  <spacer/>
-</row>
-`
-
-	fileChosenSource = `<row h="{{rowH}}" bg="sunken" control="field" align-items="center">
-  <field state="input" h="{{rowH}}" grow="1" placeholder="No file" on-change="edited" text-menu="input"/>
-  <icon-button icon="folder" w="{{iconBtnW}}" h="{{compactH}}" on-click="choose" tooltip="Choose another file"/>
-</row>
-`
-
-	settingrowSource = `<col pad-y="{{looseGap}}" gap="{{tightGap}}" border-b="border-soft">
-  <row gap="{{looseGap}}" align-items="center">
-    <col grow="1">
-      <row h="{{rowH}}" gap="{{tightGap}}" align-items="center">
-        <text bold>{{setting.Title}}</text>
-        <icon-button if="setting.Changed" icon="undo" w="{{iconBtnW}}" h="{{compactH}}" on-click="setting.Reset"
-                     tooltip="Changed from the default. Remove it from settings.json so the default applies"/>
-      </row>
-      <slot name="setting.Description"/>
-    </col>
-    <slot if="setting.Side" name="setting.Side"/>
-  </row>
-  <slot if="setting.Below" name="setting.Below"/>
-  <note if="setting.Note" tone="error">{{setting.Note}}</note>
-</col>
-`
-
-	formpageSource = `<col>
-  <slot for="row in rows" name="row"/>
-</col>
-`
-
-	formcaptionSource = `<col pad-t="{{looseGap}}">
-  <row h="{{labelH}}" border-b="border-soft" align-items="center">
-    <caption>{{category}}</caption>
-  </row>
-</col>
-`
-
-	formemptySource = `<text muted>No settings match</text>
-`
-)

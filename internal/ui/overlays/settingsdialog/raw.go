@@ -8,7 +8,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -183,23 +182,25 @@ func (d *SettingsDialog) complete(host Host, quiet bool) {
 // RawFocused reports whether the raw text has the keyboard focus.
 func (d *SettingsDialog) RawFocused() bool { return d.Raw && d.RawText.Focused }
 
-var rawTemplate = markup.Must("raw.vml", rawSource)
-
-// rawView is the dialog's page while it shows settings.json as text.
+// rawView is the dialog's page while it shows settings.json as text: a status
+// line, the editor, one note per problem and how to complete.
 func (d *SettingsDialog) rawView(ctx *w.Ctx, host Host) Node {
 	status, color := "Saved as you type", w.Muted
 	if len(d.Problems) > 0 {
 		status, color = fmt.Sprintf("%d problem(s): the last good settings stay in effect", len(d.Problems)), w.Error
 	}
-	return rawTemplate.MustBuild(markup.Scope{
-		"status":       status,
-		"statusColor":  color,
-		"text":         &d.RawText,
-		"menuText":     &d.RawText.TextField,
-		"edited":       func() { d.RawChanged(host) },
-		"problems":     problemLines(d.Problems),
-		"completeHint": w.PlatformKeyText("linux", "Ctrl+Space") + " completes keys and values",
-	}, ctx.SizesScope())
+	edited := func() { d.RawChanged(host) }
+	completeHint := w.PlatformKeyText("linux", "Ctrl+Space") + " completes keys and values"
+	return Col(Grow(1), Gap(ctx.Sizes.TightGap),
+		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+			Text("settings.json", Bold()),
+			Spacer(),
+			Text(status, Small(), Color(color)),
+		),
+		Area(&d.RawText, Grow(1), Bg(w.Sunken), OnChange(edited), TextMenu(&d.RawText.TextField)),
+		For(problemLines(d.Problems), func(_ int, problem string) Node { return Note(problem, w.Error) }),
+		Text(completeHint, Small(), Muted()),
+	)
 }
 
 // problemLines are the problems as the raw view lists them, each led by
@@ -214,20 +215,3 @@ func problemLines(problems []settings.Problem) []string {
 	}
 	return lines
 }
-
-// Templates, parsed once above.
-const (
-	rawSource = `<!-- The dialog's page while it shows settings.json as text: a status line,
-     the editor, one note per problem and how to complete. -->
-<col grow="1" gap="{{tightGap}}">
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <text bold>settings.json</text>
-    <spacer/>
-    <text small color="{{statusColor}}">{{status}}</text>
-  </row>
-  <area state="text" grow="1" bg="sunken" on-change="edited" text-menu="menuText"/>
-  <note for="problem in problems" tone="error">{{problem}}</note>
-  <text small muted>{{completeHint}}</text>
-</col>
-`
-)

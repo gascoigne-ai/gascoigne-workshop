@@ -21,7 +21,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	"github.com/gascoigne-ai/uitoolkit/engine"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -338,26 +337,6 @@ func (p *Page) Navigate(input w.Input, host Host) {
 	}
 }
 
-var (
-	pageTemplate   = markup.Must("shortcutpage.vml", pageSource)
-	detailTemplate = markup.Must("shortcutdetail.vml", detailSource)
-)
-
-// detail is what the template shows under the selected row: its buttons and
-// at most one of Conflict, Refusal and Warning.
-type detail struct {
-	HasButtons bool // Bound or Overridden: shows the row of buttons
-	Bound      bool // shows Unbind
-	Overridden bool // shows Reset
-	Conflict   string
-	ReplaceTip string
-	Refusal    string
-	Warning    string
-	Unbind     func()
-	Reset      func()
-	Replace    func()
-}
-
 // textKeyRow is one read-only line of the text editing keys.
 type textKeyRow struct{ Action, Keys string }
 
@@ -396,12 +375,22 @@ const (
 func (p *Page) View(ctx *w.Ctx, host Host) Node {
 	shown := p.visible(host)
 	keys := host.Keymap()
-	return pageTemplate.MustBuild(markup.Scope{
-		"search":   &p.search,
-		"table":    p.tableNode(ctx, host, keys, shown),
-		"noMatch":  len(shown) == 0,
-		"textKeys": textKeyRows(host.HostOS()),
-	}, ctx.SizesScope())
+	table := p.tableNode(ctx, host, keys, shown)
+	return Col(
+		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+			Field(&p.search, Grow(1), Bg(w.Sunken), Placeholder("Filter by action or key"), TextMenu(&p.search)),
+		),
+		Spacer(H(ctx.Sizes.Gutter)),
+		table,
+		If(len(shown) == 0, Text("No shortcut matches", Muted())),
+		Caption("Text editing", H(ctx.Sizes.Label)),
+		For(textKeyRows(host.HostOS()), func(_ int, entry textKeyRow) Node {
+			return Row(H(ctx.Sizes.Compact), Gap(ctx.Sizes.TightGap),
+				Text(entry.Action, Small(), Grow(1), Ellipsis()),
+				Text(entry.Keys, Small(), Muted()),
+			)
+		}),
+	)
 }
 
 // tableNode is the table of the shown actions: one row each, the selected
@@ -454,61 +443,35 @@ func (p *Page) keystrokes(host Host, keys keymap.Keymap, command keymap.Command)
 	return KeyChips(keyText(keys, host.HostOS(), string(command.ID)), AlignSelf(AlignCenter))
 }
 
-// detailNode is what the selected row shows under it.
+// detailNode is what the selected row shows under it: its buttons and at
+// most one of the conflict, the refusal and the warning.
 func (p *Page) detailNode(ctx *w.Ctx, host Host, keys keymap.Keymap, command keymap.Command) Node {
 	id := string(command.ID)
 	chord, bound := keys.Chord(command.ID)
-	shown := detail{
-		Bound:      bound,
-		Overridden: Source(keys, command.ID) == SourceUser,
-		Unbind:     func() { p.Clear(host, id) },
-		Reset:      func() { p.Reset(host, id) },
-		Replace:    func() { p.Replace(host, id) },
-	}
-	shown.HasButtons = shown.Bound || shown.Overridden
+	overridden := Source(keys, command.ID) == SourceUser
+	unbind := func() { p.Clear(host, id) }
+	reset := func() { p.Reset(host, id) }
+	replace := func() { p.Replace(host, id) }
+	var conflict, replaceTip, refusal, warning string
 	if pending, ok := p.pending[id]; ok {
-		shown.Conflict = fmt.Sprintf("Used by %s (%s)", pending.OtherName, w.PlatformKeyText(host.HostOS(), pending.Binding.String()))
-		shown.ReplaceTip = "Unbind " + pending.OtherName + " and use this key here"
+		conflict = fmt.Sprintf("Used by %s (%s)", pending.OtherName, w.PlatformKeyText(host.HostOS(), pending.Binding.String()))
+		replaceTip = "Unbind " + pending.OtherName + " and use this key here"
 	} else if text := p.notes.Note(id); text != "" {
-		shown.Refusal = text
+		refusal = text
 	} else if bound {
-		shown.Warning = Warning(BindingOf(chord))
+		warning = Warning(BindingOf(chord))
 	}
-	return detailTemplate.MustBuild(markup.Scope{
-		"detail": shown, "unbindBtnW": unbindBtnW, "resetBtnW": resetBtnW, "replaceBtnW": replaceBtnW,
-	}, ctx.SizesScope())
+	compactH := ctx.Sizes.Compact
+	return Col(PadX(ctx.Sizes.CellPad), PadB(ctx.Sizes.TightGap), Gap(ctx.Sizes.TightGap),
+		If(bound || overridden, Row(H(compactH), Gap(ctx.Sizes.TightGap),
+			If(bound, Button("Unbind", W(unbindBtnW), H(compactH), OnClick(unbind), Tooltip("Leave the action without a key"))),
+			If(overridden, Button("Reset", W(resetBtnW), H(compactH), OnClick(reset), Tooltip("Back to the default key"))),
+		)),
+		If(conflict != "", Row(H(compactH), Gap(ctx.Sizes.TightGap),
+			Text(conflict, Small(), Color(w.Error), Ellipsis(), Grow(1)),
+			Button("Replace", W(replaceBtnW), H(compactH), OnClick(replace), Tooltip(replaceTip)),
+		)),
+		If(refusal != "", Note(refusal, w.Error)),
+		If(warning != "", Note(warning, w.Muted)),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	pageSource = `<col>
-  <row h="{{rowH}}" gap="{{tightGap}}">
-    <field state="search" grow="1" bg="sunken" placeholder="Filter by action or key" text-menu="search"/>
-  </row>
-  <spacer h="{{gutter}}"/>
-  <slot name="table"/>
-  <text if="noMatch" muted>No shortcut matches</text>
-  <caption h="{{labelH}}">Text editing</caption>
-  <row for="keys in textKeys" h="{{compactH}}" gap="{{tightGap}}">
-    <text small grow="1" ellipsis>{{keys.Action}}</text>
-    <text small muted>{{keys.Keys}}</text>
-  </row>
-</col>
-`
-	// at most one of the conflict, the refusal and the warning is set
-	detailSource = `<col pad-x="{{cellPad}}" pad-b="{{tightGap}}" gap="{{tightGap}}">
-  <row if="detail.HasButtons" h="{{compactH}}" gap="{{tightGap}}">
-    <button if="detail.Bound" w="{{unbindBtnW}}" h="{{compactH}}" on-click="detail.Unbind"
-            tooltip="Leave the action without a key">Unbind</button>
-    <button if="detail.Overridden" w="{{resetBtnW}}" h="{{compactH}}" on-click="detail.Reset"
-            tooltip="Back to the default key">Reset</button>
-  </row>
-  <row if="detail.Conflict" h="{{compactH}}" gap="{{tightGap}}">
-    <text small color="error" ellipsis grow="1">{{detail.Conflict}}</text>
-    <button w="{{replaceBtnW}}" h="{{compactH}}" on-click="detail.Replace" tooltip="{{detail.ReplaceTip}}">Replace</button>
-  </row>
-  <note if="detail.Refusal" tone="error">{{detail.Refusal}}</note>
-  <note if="detail.Warning" tone="muted">{{detail.Warning}}</note>
-</col>
-`
-)

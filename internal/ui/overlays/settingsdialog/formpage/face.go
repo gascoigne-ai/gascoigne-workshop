@@ -4,7 +4,6 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -14,16 +13,6 @@ import (
 // wrapping, and a font that shrank to nothing could not be read).
 const fontMinW = 120
 
-// faceView is what the control line of a face shows.
-type faceView struct {
-	Font    Node
-	Size    Node
-	Changed bool // the size differs from the default: its Reset icon
-	Reset   func()
-}
-
-var faceLineTemplate = markup.Must("faceline.vml", faceLineSource)
-
 // faceRow is one row for a font and its size: the title block of the font
 // (its Reset icon, the description with the size's range), then the font
 // drop-down, which grows, and the stepper with its own Reset icon. The icon's
@@ -32,12 +21,10 @@ var faceLineTemplate = markup.Must("faceline.vml", faceLineSource)
 // under the line, the size's first.
 func (p *Page) faceRow(ctx *w.Ctx, host Host, face form.Face) Node {
 	font, size := form.SchemaRow(face.Font), form.SchemaRow(face.Size)
-	line := faceView{
-		Font:    p.Fonts.Control(ctx, host, face.Role),
-		Size:    p.stepControl(ctx, host, size),
-		Changed: settings.Changed(host.Settings(), size.Key),
-		Reset:   func() { p.Reset(host, size.Key) },
-	}
+	fontControl := p.Fonts.Control(ctx, host, face.Role)
+	sizeControl := p.stepControl(ctx, host, size)
+	sizeChanged := settings.Changed(host.Settings(), size.Key)
+	resetSize := func() { p.Reset(host, size.Key) }
 	note := p.model.Note(size.Key)
 	if note == "" {
 		note = p.model.Note(font.Key)
@@ -47,20 +34,17 @@ func (p *Page) faceRow(ctx *w.Ctx, host Host, face form.Face) Node {
 		Changed:     settings.Changed(host.Settings(), font.Key),
 		Reset:       func() { p.Reset(host, font.Key) },
 		Description: Paragraph(form.FaceDescription(font, size)),
-		Below:       faceLineTemplate.MustBuild(markup.Scope{"face": line, "fontMinW": fontMinW}, ctx.SizesScope()),
-		Note:        note,
+		Below: Row(Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
+			Col(Grow(1), MinW(fontMinW),
+				fontControl,
+			),
+			sizeControl,
+			Row(W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), AlignItems(AlignCenter),
+				If(sizeChanged, IconButton(Icon("undo", Grow(1)), W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(resetSize),
+					Tooltip("Changed from the default. Remove it from settings.json so the default applies"))),
+			),
+		),
+		Note: note,
 	}
-	return settingRowTemplate.MustBuild(markup.Scope{"setting": view}, ctx.SizesScope())
+	return view.row(ctx)
 }
-
-const faceLineSource = `<row gap="{{looseGap}}" align-items="center">
-  <col grow="1" min-w="{{fontMinW}}">
-    <slot name="face.Font"/>
-  </col>
-  <slot name="face.Size"/>
-  <row w="{{iconBtnW}}" h="{{compactH}}" align-items="center">
-    <icon-button if="face.Changed" icon="undo" w="{{iconBtnW}}" h="{{compactH}}" on-click="face.Reset"
-                 tooltip="Changed from the default. Remove it from settings.json so the default applies"/>
-  </row>
-</row>
-`

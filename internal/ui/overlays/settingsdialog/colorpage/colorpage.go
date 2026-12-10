@@ -11,7 +11,6 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	w "github.com/gascoigne-ai/uitoolkit/core"
-	"github.com/gascoigne-ai/uitoolkit/markup"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -87,19 +86,6 @@ func (p *Page) resetAll(host Host) {
 	p.Forget()
 }
 
-var pageTemplate = markup.Must("colorpage.vml", colorpageSource)
-
-// colorRow is what the template shows of one customizable color.
-type colorRow struct {
-	Label  string
-	Token  w.Token // also the swatch's background: the color in effect
-	Input  *TextField
-	Border w.Token // the field's border, red while the typed hex is refused
-	Note   string  // why the typed hex was refused, "" when it was not
-	Edited func()
-	Reset  func()
-}
-
 // Widths of the controls of a color row, by role.
 const (
 	labelColW = 76  // the label column
@@ -112,50 +98,31 @@ const (
 // View is the Colors section of the settings menu: one row per
 // customizable color with a swatch, its hex and a reset button.
 func (p *Page) View(ctx *w.Ctx, host Host) Node {
-	colors := make([]colorRow, 0, len(theme.CustomColors))
-	for _, custom := range theme.CustomColors {
-		colors = append(colors, p.row(host, custom))
-	}
-	return pageTemplate.MustBuild(markup.Scope{
-		"colors":    colors,
-		"resetAll":  func() { p.resetAll(host) },
-		"labelColW": labelColW, "swatchW": swatchW, "hexFieldW": hexFieldW,
-		"resetBtnW": resetBtnW, "resetAllW": resetAllW,
-	}, ctx.SizesScope())
+	return Col(
+		Caption("Colors", H(ctx.Sizes.Label)),
+		For(theme.CustomColors, func(_ int, custom theme.CustomColor) Node { return p.row(ctx, host, custom) }),
+		Row(H(ctx.Sizes.Row), Button("Reset colors", W(resetAllW), OnClick(func() { p.resetAll(host) }))),
+	)
 }
 
-func (p *Page) row(host Host, custom theme.CustomColor) colorRow {
+// row is one customizable color: its label, a swatch of the color in effect,
+// the hex field, red while the typed hex is refused, and Reset; why the hex
+// was refused under it.
+func (p *Page) row(ctx *w.Ctx, host Host, custom theme.CustomColor) Node {
 	note := p.fields.Note(custom.Token)
 	border := w.Border
 	if note != "" {
 		border = w.Error
 	}
-	return colorRow{
-		Label:  custom.Label,
-		Token:  custom.Token,
-		Input:  p.Input(host, custom.Token),
-		Border: border,
-		Note:   note,
-		Edited: func() { p.edited(host, custom) },
-		Reset:  func() { p.reset(host, custom.Token) },
-	}
+	input := p.Input(host, custom.Token)
+	return Col(
+		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
+			Text(custom.Label, Small(), W(labelColW)),
+			Row(W(swatchW), H(ctx.Sizes.Note), Bg(custom.Token), Control("swatch")),
+			Field(input, W(hexFieldW), H(ctx.Sizes.Compact), Bg(w.Sunken), Border(border),
+				OnChange(func() { p.edited(host, custom) }), TextMenu(input)),
+			Button("Reset", W(resetBtnW), H(ctx.Sizes.Compact), OnClick(func() { p.reset(host, custom.Token) })),
+		),
+		If(note != "", Note(note, w.Error)),
+	)
 }
-
-// Templates, parsed once above.
-const (
-	colorpageSource = `<col>
-  <caption h="{{labelH}}">Colors</caption>
-  <col for="color in colors">
-    <row h="{{rowH}}" gap="{{tightGap}}">
-      <text small w="{{labelColW}}">{{color.Label}}</text>
-      <row w="{{swatchW}}" h="{{noteH}}" bg="{{color.Token}}" control="swatch"/>
-      <field state="color.Input" w="{{hexFieldW}}" h="{{compactH}}" bg="sunken" border="{{color.Border}}"
-             on-change="color.Edited" text-menu="color.Input"/>
-      <button w="{{resetBtnW}}" h="{{compactH}}" on-click="color.Reset">Reset</button>
-    </row>
-    <note if="color.Note" tone="error">{{color.Note}}</note>
-  </col>
-  <row h="{{rowH}}"><button w="{{resetAllW}}" on-click="resetAll">Reset colors</button></row>
-</col>
-`
-)
