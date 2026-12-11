@@ -151,12 +151,22 @@ func openWindow(statePath string) (*wgpuwindow.Window, error) {
 	if png.Encode(&dock, appicon.Image(512)) == nil {
 		desktop.SetDockIcon(dock.Bytes()) // the Dock ignores the window icon
 	}
-	config := window.NewConfig(
+	return wgpuwindow.New(windowConfig(runtime.GOOS, width, height))
+}
+
+// windowConfig is the window the program asks for on the system goos. A macOS
+// window has no icon of its own (the wgpu window refuses one there), so the
+// icon is asked for elsewhere only; on macOS the Dock icon stands for it.
+func windowConfig(goos string, width, height int) window.Config {
+	options := []window.Option{
 		window.Title("Gascoigne Workshop"), window.Size(width, height),
 		window.MinSize(720, 480), // below this the panes cannot show their controls
 		window.Resizable(),
-		window.Icon(appicon.Image(32), appicon.Image(64), appicon.Image(128)))
-	return wgpuwindow.New(config)
+	}
+	if goos != "darwin" {
+		options = append(options, window.Icon(appicon.Image(32), appicon.Image(64), appicon.Image(128)))
+	}
+	return window.NewConfig(options...)
 }
 
 // writeIcon saves the program icon as a PNG file.
