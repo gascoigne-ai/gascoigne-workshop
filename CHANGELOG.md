@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0 beta.2 (2026-12-12)
+
+- A URL typed without a scheme gets the protocol's default one when you send it (`https://` for REST, `wss://` for WebSocket and so on).
+- Fixed: on macOS the window did not open, because the wgpu renderer refuses a window icon there; the icon is now asked for on other systems only.
+- Fixed: the welcome dialog showed two scroll bars in a tall window; it has one.
+- Text scrolls sideways with the trackpad on a Mac (uitoolkit v0.0.3).
+- Internal: the views are built with the Go DSL, no markup templates.
+
 ## 0.1.0 beta.1 (2026-12-08)
 
 First release, a beta: ready for daily use and still growing.

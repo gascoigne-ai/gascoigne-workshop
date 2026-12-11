@@ -168,5 +168,5 @@ which also updates the formula); running the workflow by hand (a dry run) builds
 workflow artifacts without a release.
 
 ```sh
-git tag v0.1.0-beta.1 && git push origin v0.1.0-beta.1
+git tag v0.1.0-beta.2 && git push origin v0.1.0-beta.2
 ```

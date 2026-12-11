@@ -172,7 +172,7 @@ stack rect=0,0,640,480
       flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=497,456,44,20
         textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=507,456,24,20
       flow tip=What is in this version onClick=true rect=553,452,75,28
-        textB text="v0.1.0-beta.1" fg=muted small=true rect=553,452,75,28
+        textB text="v0.1.0-beta.2" fg=muted small=true rect=553,452,75,28
   flow w=120 padL=4 padT=4 padR=4 padB=4 floatTop=100 floatRight=100 floatMode=1 bg=bg control=menu float=true modal=true shadow=true onSelect=true onDismiss=true rect=100,100,120,32
     flow h=24 padL=10 padR=10 gap=8 bg=selected control=row alignItems=2 onClick=true rect=104,104,112,24
       textB text="Copy" grow=1 fg=text rect=114,108,92,16

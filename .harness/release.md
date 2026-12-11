@@ -26,6 +26,13 @@ Run before a tag `vX.Y.Z`. Tick a line with the date and what was seen; a line t
 - [x] `backend/wgpu/v0.0.1` tagged in `uitoolkit` and required by that tag, branch merged to `main`, 2026-12-08.
 - [x] Tag and push `v0.1.0-beta.1`, 2026-12-08: pre-release published with its files, `gascoigne-workshop-beta` written to the tap.
 
+## 0.1.0 beta.2
+
+- [x] `make check` green on Linux under `xvfb-run -a`, 2026-12-12.
+- [x] Golden PNGs regenerated for the version in the status bar, 2026-12-12, in the `workshop-gold` container (podman, `--init`); text dumps and the settings dialog digest follow the version.
+- [x] `CHANGELOG.md` and the welcome notes have the version.
+- [ ] No dry run of `release.yml` before the tag: the tag push ran the release directly.
+
 ## Next release
 
 - [x] `uitoolkit` root required at `v0.0.2` (drops `markup`, `Sizes.Scope` renamed `Sizes.Named`), backends kept at `v0.0.1`, 2026-12-10.
