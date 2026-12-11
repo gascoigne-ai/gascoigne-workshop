@@ -10,8 +10,8 @@ github.com/ebitengine/hideconsole v1.0.0 h1:5J4U0kXF+pv/DhiXt5/lTz0eO5ogJ1iXb8Yj
 github.com/ebitengine/hideconsole v1.0.0/go.mod h1:hTTBTvVYWKBuxPr7peweneWdkUwEuHuB3C1R/ielR1A=
 github.com/ebitengine/purego v0.11.0 h1:jhp/D+Nyv7UUW8HAcmcjt2N2rYrYi9m3SL21k0Ua/NI=
 github.com/ebitengine/purego v0.11.0/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
-github.com/gascoigne-ai/uitoolkit v0.0.2 h1:FtwbZYxoW95F6Cf5lue0CpJ6ea/aiiNuvVdT2ourU58=
-github.com/gascoigne-ai/uitoolkit v0.0.2/go.mod h1:9lWqaLfU0dGm5SaadmQxz5Pq4POBHS0TcXWLHbSN4S8=
+github.com/gascoigne-ai/uitoolkit v0.0.3 h1:WsIW8QXeYwqcEIljS9UitmQ7XKFtcmZCKOla0sqeDn0=
+github.com/gascoigne-ai/uitoolkit v0.0.3/go.mod h1:9lWqaLfU0dGm5SaadmQxz5Pq4POBHS0TcXWLHbSN4S8=
 github.com/gascoigne-ai/uitoolkit/backend/ebiten v0.0.1 h1:F6OuB/Gdab4Z1Yn9Oovyv/HTYASEXFsx3OmLxRQ3xQc=
 github.com/gascoigne-ai/uitoolkit/backend/ebiten v0.0.1/go.mod h1:GNU2QYMgrU1DBVff6rErJFspX78ZEjXlc7LfCSkV684=
 github.com/gascoigne-ai/uitoolkit/backend/wgpu v0.0.1 h1:OHKlvOWGM9Qd9ACQzdCm3enPMsFI03YRHqvXhZcufEY=
