@@ -56,7 +56,7 @@ Dependencies point inward: what each package may import is written once, in `int
 
 ## One request, end to end
 
-1. The user types a URL in the URL bar (`ui/editor/urlbar`) and presses Send or Ctrl+Enter.
+1. The user types a URL in the URL bar (`ui/editor/urlbar`) and presses Send or Ctrl+Enter. A URL with no scheme gets its protocol's default in the field first (`urlbar.AddDefaultScheme`; Connect does the same).
 2. `Component.send` (in `ui/window`) calls `dispatch`: `sends.Begin` (`feature/send/sends`) numbers the send, `request.Request.Expanded` fills `{{variables}}` from the collection and the active environment, the call log records it.
 3. A command runs off the UI goroutine: `reg.Send(ctx, req)` on the protocol registry, a name-to-`Protocol` table built in `feature/send/adapter/protocol` (`rest`, `websocket`, `sse`, `mcp`, `grpc`; its package doc says which are hand-written and why). Streaming protocols return a `Session` from `Connect` and report through the same bus.
 4. The result comes back as a message on the bus (`feature/workspace/bus`), drained once per frame on the UI goroutine; a late result of a cancelled send is dropped by its number (`sends.Accept`).

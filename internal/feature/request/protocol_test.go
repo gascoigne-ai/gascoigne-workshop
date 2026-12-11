@@ -115,19 +115,20 @@ func TestEachProtocolSaysHowItConnectsAndWhatItsMethodIs(t *testing.T) {
 		method       MethodKind
 		runsCommand  bool
 		resumeHeader string
+		scheme       string
 	}{
-		{ProtocolREST, OneShot, MethodHTTP, false, ""},
-		{ProtocolWebSocket, Always, MethodNone, false, ""},
-		{ProtocolMCP, Always, MethodNone, true, ""},
-		{ProtocolSSE, Always, MethodNone, false, "Last-Event-ID"},
-		{ProtocolGRPC, OnStream, MethodRPC, false, ""},
+		{ProtocolREST, OneShot, MethodHTTP, false, "", "https"},
+		{ProtocolWebSocket, Always, MethodNone, false, "", "wss"},
+		{ProtocolMCP, Always, MethodNone, true, "", "https"},
+		{ProtocolSSE, Always, MethodNone, false, "Last-Event-ID", "https"},
+		{ProtocolGRPC, OnStream, MethodRPC, false, "", ""},
 	}
 	for _, test := range tests {
 		info := test.protocol.Info()
-		got := []any{info.Connection, info.Method, info.RunsCommand, info.ResumeHeader}
-		want := []any{test.connection, test.method, test.runsCommand, test.resumeHeader}
+		got := []any{info.Connection, info.Method, info.RunsCommand, info.ResumeHeader, info.DefaultScheme}
+		want := []any{test.connection, test.method, test.runsCommand, test.resumeHeader, test.scheme}
 		if !reflect.DeepEqual(got, want) {
-			t.Errorf("%s: connection, method, command, resume = %v, want %v", test.protocol, got, want)
+			t.Errorf("%s: connection, method, command, resume, scheme = %v, want %v", test.protocol, got, want)
 		}
 	}
 }

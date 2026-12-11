@@ -283,6 +283,27 @@ func TestTypingIntoTheFieldEditsTheRequest(t *testing.T) {
 	}
 }
 
+func TestAddDefaultSchemeEditsTheFieldAndRequestAsOneUndoStep(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "example.com/a"})
+	world.bar.AddDefaultScheme(world.tab)
+	field := world.bar.Field(world.tab)
+	if field.Text != "https://example.com/a" || world.tab.Req.URL != "https://example.com/a" {
+		t.Fatalf("field %q, request %q, want both https://example.com/a", field.Text, world.tab.Req.URL)
+	}
+	if !field.Undo() || field.Text != "example.com/a" || field.CanUndo() {
+		t.Fatalf("one Undo must give back the bare URL: field %q, more undo %v", field.Text, field.CanUndo())
+	}
+}
+
+func TestAddDefaultSchemeLeavesAURLWithASchemeAlone(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolWebSocket, URL: "ws://localhost:8080"})
+	world.bar.AddDefaultScheme(world.tab)
+	field := world.bar.Field(world.tab)
+	if field.Text != "ws://localhost:8080" || world.tab.Req.URL != "ws://localhost:8080" || field.CanUndo() {
+		t.Fatalf("field %q, request %q, undo %v", field.Text, world.tab.Req.URL, field.CanUndo())
+	}
+}
+
 func TestSendAndFocusURLActOnTheCurrentTab(t *testing.T) {
 	world := newWorld(t, &request.Request{Name: "R", URL: "http://x/"})
 	world.bar.Send()

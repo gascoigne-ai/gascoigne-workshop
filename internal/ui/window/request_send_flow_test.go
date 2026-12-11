@@ -156,6 +156,33 @@ func TestOtherProtocolsAnswerThroughTheSameUI(t *testing.T) {
 	})
 }
 
+// Nothing listens on port 1, so a send fails fast without the network.
+func TestSendAddsHTTPSToABareRESTURL(t *testing.T) {
+	a := testApp(t)
+	tab := a.cur()
+	a.pointTabAt(tab, "127.0.0.1:1/x")
+
+	click(a, sendX, urlBarY)
+	if want := "https://127.0.0.1:1/x"; tab.Req.URL != want || a.editor.URLBar.Field(tab.Tab).Text != want {
+		t.Fatalf("request %q, field %q, want both %q", tab.Req.URL, a.editor.URLBar.Field(tab.Tab).Text, want)
+	}
+	waitForResponse(t, a, tab)
+}
+
+// The Connect button reaches connect without send, so this guards connect.
+func TestConnectAddsWSSToABareWebSocketURL(t *testing.T) {
+	a := testApp(t)
+	tab := a.cur()
+	click(a, 300, urlBarY) // rest -> websocket
+	a.pointTabAt(tab, "127.0.0.1:1/ws")
+
+	click(a, sendX, urlBarY)
+	if want := "wss://127.0.0.1:1/ws"; tab.Req.URL != want || a.editor.URLBar.Field(tab.Tab).Text != want {
+		t.Fatalf("request %q, field %q, want both %q", tab.Req.URL, a.editor.URLBar.Field(tab.Tab).Text, want)
+	}
+	until(t, a, "failed connect", func() bool { return tab.State() != tabs.ConnConnecting })
+}
+
 // Every pane of both areas, with and without a response, must build and
 // lay out; a pane that reads a nil response would panic here.
 func TestEveryPaneBuildsInEveryResponseState(t *testing.T) {

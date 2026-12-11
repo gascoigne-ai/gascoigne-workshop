@@ -22,6 +22,7 @@
 package urlbar
 
 import (
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/uitoolkit/widget"
@@ -72,6 +73,20 @@ func (c *Component) Reload(tab *tabs.Tab) { *c.Field(tab) = widget.NewTextField(
 // Edited keeps the request and its Params table in step with the field.
 func (c *Component) Edited(tab *tabs.Tab) {
 	c.edit(tab, requestedit.URLTyped{Text: c.Field(tab).Text})
+}
+
+// AddDefaultScheme gives the URL of tab its protocol's default scheme when it
+// has none, as one edit of the field that Undo takes back. It edits the field,
+// not only the request: the next keystroke copies the field over the request.
+func (c *Component) AddDefaultScheme(tab *tabs.Tab) {
+	field := c.Field(tab)
+	fixed := request.WithDefaultScheme(field.Text, tab.Req.Protocol.Info().DefaultScheme)
+	if fixed == field.Text {
+		return
+	}
+	field.SelectAll()
+	field.Insert(fixed)
+	c.Edited(tab)
 }
 
 // Type inserts text at the caret of the field of tab, as typing would.

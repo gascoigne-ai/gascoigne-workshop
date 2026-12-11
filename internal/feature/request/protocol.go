@@ -46,6 +46,11 @@ type ProtocolInfo struct {
 	Method       MethodKind
 	RunsCommand  bool   // its URL may be a command run on this machine (MCP's stdio:)
 	ResumeHeader string // header that resumes a stream after a reconnect; "" when it cannot
+	// DefaultScheme is the scheme a URL typed without one gets on send; ""
+	// adds none. It is always the TLS one (the user's choice): a local plain
+	// server is typed with http:// or ws://. gRPC has none, since its dial
+	// already reads a bare host:port as plaintext grpc://.
+	DefaultScheme string
 }
 
 // Protocols is every protocol, in the order the protocol chip cycles.
@@ -57,10 +62,10 @@ type ProtocolInfo struct {
 // half. An unknown or empty protocol text is a parse error at the edge
 // (the user's answer), never a fallback to REST.
 var Protocols = []ProtocolInfo{
-	{Name: ProtocolREST, Label: "REST", Connection: OneShot, Method: MethodHTTP},
-	{Name: ProtocolWebSocket, Label: "WS", Connection: Always},
-	{Name: ProtocolMCP, Label: "MCP", Connection: Always, RunsCommand: true},
-	{Name: ProtocolSSE, Label: "SSE", Connection: Always, ResumeHeader: "Last-Event-ID"},
+	{Name: ProtocolREST, Label: "REST", Connection: OneShot, Method: MethodHTTP, DefaultScheme: "https"},
+	{Name: ProtocolWebSocket, Label: "WS", Connection: Always, DefaultScheme: "wss"},
+	{Name: ProtocolMCP, Label: "MCP", Connection: Always, RunsCommand: true, DefaultScheme: "https"},
+	{Name: ProtocolSSE, Label: "SSE", Connection: Always, ResumeHeader: "Last-Event-ID", DefaultScheme: "https"},
 	{Name: ProtocolGRPC, Label: "gRPC", Connection: OnStream, Method: MethodRPC},
 }
 

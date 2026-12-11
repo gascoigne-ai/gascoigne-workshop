@@ -37,6 +37,11 @@ Sending a request and reading the answer: the protocol clients, the request edit
   in the URL field, the body editor and every table (`App.withVariables`, `App.cellStyler`).
   Completion is a key (`Ctrl+Space`, `complete-variable`), not a popup while typing, so the field
   keeps the keyboard; the pure part is `request.VarCompletion`.
+- **Default scheme**: on Send or Connect, a URL typed without a scheme (`example.com/a`,
+  `localhost:8080`) gets its protocol's `DefaultScheme` in the field and the request, as one
+  edit Undo takes back (`request.WithDefaultScheme`, `urlbar.AddDefaultScheme`): `https` for
+  REST, SSE and MCP, `wss` for WebSocket, none for gRPC (a bare `host:port` is plaintext). A
+  URL starting with a `{{variable}}` is left alone: the variable owns the scheme.
 - **Path parameters**: a `:name` path segment has a `:name` row in Params, kept in step by
   `MergeParams`; `Request.Expanded` fills it (`ApplyPathParams`) and it never reaches the query.
 - **Assertions** (`send/assert`): `Request.Tests` holds one assertion per line, run after

@@ -20,6 +20,7 @@ func (a *Component) send(tab *reqTab) {
 		a.toggleConnection(tab)
 		return
 	}
+	a.editor.URLBar.AddDefaultScheme(tab.Tab)
 	a.dispatch(tab, tab.Req)
 }
 
@@ -161,7 +162,10 @@ func (a *Component) toggleConnection(tab *reqTab) {
 }
 
 // connect dials in the background; the outcome arrives as a wsOpened or wsFailed.
+// A URL typed without a scheme gets its protocol's default first, here and
+// not in toggleConnection, since a reconnect comes here too.
 func (a *Component) connect(tab *reqTab) {
+	a.editor.URLBar.AddDefaultScheme(tab.Tab)
 	if !a.editor.Auth.Allowed(tab.Tab, tab.Req, func() { a.connect(tab) }) {
 		return
 	}
