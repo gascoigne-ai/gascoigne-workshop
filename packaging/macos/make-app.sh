@@ -15,6 +15,8 @@ cp "$binary" "$app/Contents/MacOS/gascoigne-workshop"
 chmod 755 "$app/Contents/MacOS/gascoigne-workshop"
 cp "$library" "$app/Contents/Frameworks/libwgpu_native.dylib"
 cp "$licenses/LICENSE.MIT" "$licenses/LICENSE.APACHE" "$app/Contents/Resources/licenses/wgpu-native/"
+# The workshop's own licence (Apache-2.0) sits beside them.
+cp "$here/../../LICENSE" "$app/Contents/Resources/licenses/LICENSE"
 sed -e "s/@SHORT_VERSION@/${version%%-*}/g" -e "s/@VERSION@/$version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
 
 # The icon is drawn by the program itself: write it large, scale it down.

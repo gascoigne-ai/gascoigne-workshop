@@ -101,6 +101,27 @@ func TestMacBundleCarriesTheLibraryLicences(t *testing.T) {
 	}
 }
 
+// The workshop is Apache-2.0 (the tap's formula says so): the repo has the licence
+// text at its root and the app carries a copy of it.
+func TestWorkshopIsApacheLicensedAndTheAppCarriesTheLicence(t *testing.T) {
+	licence, err := os.ReadFile("../LICENSE")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Apache License", "Version 2.0, January 2004", "END OF TERMS AND CONDITIONS"} {
+		if !strings.Contains(string(licence), want) {
+			t.Errorf("LICENSE lacks %q", want)
+		}
+	}
+	script, err := os.ReadFile("macos/make-app.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `"$here/../../LICENSE"`; !strings.Contains(string(script), want) {
+		t.Errorf("make-app.sh does not copy the workshop licence (%s)", want)
+	}
+}
+
 // macOS reads CFBundleShortVersionString as numbers and dots only, so a
 // pre-release suffix such as -beta.1 must not reach it.
 func TestMacShortVersionDropsThePreReleaseSuffix(t *testing.T) {
