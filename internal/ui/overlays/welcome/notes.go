@@ -11,6 +11,12 @@ type welcomeSection struct {
 // welcomeNotes are the release notes of this version, shown by the welcome
 // dialog; CHANGELOG.md holds the same list for the release page.
 var welcomeNotes = []welcomeSection{
+	{"New in beta.2", []string{
+		"A URL typed without a scheme gets the protocol's default one when you send it.",
+		"Fixed: the window did not open on macOS.",
+		"Fixed: the welcome dialog showed two scroll bars.",
+		"Text scrolls sideways with the trackpad on a Mac.",
+	}},
 	{"Early access", []string{
 		"0.1.0 is a beta: ready to use every day, and still growing fast, so details will keep improving.",
 		"Your collections are plain files: read them, diff them and keep them in git.",

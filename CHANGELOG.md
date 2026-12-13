@@ -4,6 +4,14 @@
 
 - macOS: Homebrew installs the app as a cask (`brew install --cask gascoigne-workshop-beta`), so it shows up in `/Applications`, Spotlight and Launchpad. The app carries the renderer library inside the bundle (no download on the first run) and is signed ad hoc, not notarized. The Linux install stays a formula.
 
+## 0.1.0 beta.2 (2026-12-12)
+
+- A URL typed without a scheme gets the protocol's default one when you send it (`https://` for REST, `wss://` for WebSocket and so on).
+- Fixed: on macOS the window did not open, because the wgpu renderer refuses a window icon there; the icon is now asked for on other systems only.
+- Fixed: the welcome dialog showed two scroll bars in a tall window; it has one.
+- Text scrolls sideways with the trackpad on a Mac (uitoolkit v0.0.3).
+- Internal: the views are built with the Go DSL, no markup templates.
+
 ## 0.1.0 beta.1 (2026-12-08)
 
 First release, a beta: ready for daily use and still growing.

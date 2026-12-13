@@ -60,7 +60,7 @@ import (
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-const version = "v0.1.0-beta.1"
+const version = "v0.1.0-beta.2"
 
 // Component is the whole window: the state of a frame, the settings in
 // effect, what is remembered between runs, and the screen areas it hosts.
