@@ -42,6 +42,41 @@ func TestMacInfoPlistIsWellFormedAndMatchesTheScript(t *testing.T) {
 	}
 }
 
+// The app ships its own renderer library (the program looks for it in
+// Contents/Frameworks, see cmd/workshop/bundle.go), and a bundle with code in it
+// must be signed from the inside out. The script cannot run here, so the order
+// and the flags are checked in its text. Hardened runtime (--options runtime)
+// would make macOS refuse the ad-hoc signed library, and --deep signs in an
+// order of its own.
+func TestMacBundleBundlesAndSignsTheLibrary(t *testing.T) {
+	data, err := os.ReadFile("macos/make-app.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := string(data)
+	for _, want := range []string{
+		"Contents/Frameworks/libwgpu_native.dylib",
+		"codesign --force --sign - \"$app/Contents/Frameworks/libwgpu_native.dylib\"",
+		"codesign --force --sign - \"$app\"",
+		"codesign --verify --strict",
+	} {
+		if !strings.Contains(script, want) {
+			t.Errorf("make-app.sh lacks %q", want)
+		}
+	}
+	library := strings.Index(script, "codesign --force --sign - \"$app/Contents/Frameworks")
+	bundle := strings.Index(script, "codesign --force --sign - \"$app\"")
+	verify := strings.Index(script, "codesign --verify")
+	if !(library >= 0 && library < bundle && bundle < verify) {
+		t.Errorf("signing order wrong: library %d, bundle %d, verify %d; want library < bundle < verify", library, bundle, verify)
+	}
+	for _, banned := range []string{"--deep", "--options runtime"} {
+		if strings.Contains(script, banned) {
+			t.Errorf("make-app.sh uses %s", banned)
+		}
+	}
+}
+
 // macOS reads CFBundleShortVersionString as numbers and dots only, so a
 // pre-release suffix such as -beta.1 must not reach it.
 func TestMacShortVersionDropsThePreReleaseSuffix(t *testing.T) {

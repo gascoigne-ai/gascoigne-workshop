@@ -151,7 +151,11 @@ func openWindow(statePath string) (*wgpuwindow.Window, error) {
 	if png.Encode(&dock, appicon.Image(512)) == nil {
 		desktop.SetDockIcon(dock.Bytes()) // the Dock ignores the window icon
 	}
-	return wgpuwindow.New(windowConfig(runtime.GOOS, width, height))
+	var options []wgpuwindow.Option
+	if executable, err := os.Executable(); err == nil {
+		options = libraryOptions(executable, os.Getenv)
+	}
+	return wgpuwindow.New(windowConfig(runtime.GOOS, width, height), options...)
 }
 
 // windowConfig is the window the program asks for on the system goos. A macOS

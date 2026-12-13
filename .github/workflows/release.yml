@@ -2,8 +2,9 @@ name: release
 on:
   push:
     tags: ["v*"]
-  # A dry run: builds every platform and the Homebrew formula and keeps the files as
-  # workflow artifacts, makes no release (release and tap run only for a tag).
+  # A dry run: builds every platform, installs the Homebrew formula (Linux) and cask
+  # (macOS) and keeps the files as workflow artifacts, makes no release (release and
+  # tap run only for a tag).
   workflow_dispatch:
     inputs:
       version:
@@ -76,23 +77,25 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build the app bundle and the bare binary
+      - name: Build the app bundle
         run: |
           # make release, not make install: install adds the Linux-only desktop
           # entry and puts the binary in a prefix, while the bundle script
           # takes the built binary itself.
           make release
-          packaging/macos/make-app.sh "$VERSION" bin/workshop-release dist
+          # The renderer library goes into the bundle: the toolkit's own fetcher downloads
+          # it and checks it against the pin, the same pin the checksums job publishes.
+          wgpu=$(go list -m -f '{{.Version}}' github.com/gascoigne-ai/uitoolkit/backend/wgpu)
+          go run "github.com/gascoigne-ai/uitoolkit/backend/wgpu/internal/install/cmd/fetch@$wgpu" -dir "$PWD/.cache/wgpu-native"
+          library=$(ls .cache/wgpu-native/*/darwin-arm64/lib/libwgpu_native.dylib)
+          packaging/macos/make-app.sh "$VERSION" bin/workshop-release dist "$library"
+          # The library must still load from inside the bundle.
+          python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "dist/Gascoigne Workshop.app/Contents/Frameworks/libwgpu_native.dylib"
           ditto -c -k --keepParent "dist/Gascoigne Workshop.app" "gascoigne-workshop-$VERSION-macos-arm64.zip"
-          mkdir -p dist/bare
-          cp bin/workshop-release dist/bare/gascoigne-workshop
-          tar -C dist/bare -czf "gascoigne-workshop-$VERSION-darwin-arm64.tar.gz" gascoigne-workshop
       - uses: actions/upload-artifact@v4
         with:
           name: macos
-          path: |
-            *.zip
-            *.tar.gz
+          path: "*.zip"
   checksums:
     needs: [linux, macos]
     runs-on: ubuntu-latest
@@ -119,7 +122,8 @@ jobs:
           path: |
             assets/checksums.txt
             assets/wgpu-native.pin
-  # Installs the formula the tap script writes, from the files just built.
+  # Installs the formula (Linux) or the cask (macOS) the tap scripts write, from the
+  # files just built.
   brew:
     needs: [version, checksums]
     strategy:
@@ -135,7 +139,34 @@ jobs:
         with:
           path: assets
           merge-multiple: true
+      - name: Install the cask, check the app and audit the cask
+        if: runner.os == 'macOS'
+        run: |
+          git clone --depth 1 https://github.com/gascoigne-ai/tap.git tap
+          brew tap-new --no-git local/test
+          cask=$(brew --repository local/test)/Casks/gascoigne-workshop-beta.rb
+          name=local/test/gascoigne-workshop-beta
+
+          SUMS_DIR="$PWD/assets" BASE_URL="file://$PWD/assets" OUT="$cask" tap/scripts/update-workshop-beta-cask.sh "$VERSION"
+          appdir="$RUNNER_TEMP/Applications"
+          mkdir -p "$appdir"
+          brew install --cask --appdir="$appdir" "$name"
+          app="$appdir/Gascoigne Workshop.app"
+          codesign --verify --strict --verbose=2 "$app"
+          # The cask drops the quarantine flag (a Gatekeeper block otherwise).
+          if xattr -p com.apple.quarantine "$app" 2>/dev/null; then echo "::error::app is still quarantined"; exit 1; fi
+          # The `binary` link on the PATH works, and the library loads from the bundle.
+          "$(brew --prefix)/bin/gascoigne-workshop" -icon-png "$RUNNER_TEMP/icon.png"
+          test -s "$RUNNER_TEMP/icon.png"
+          python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$app/Contents/Frameworks/libwgpu_native.dylib"
+
+          # Audit the cask as a release writes it, with the GitHub URLs.
+          SUMS_DIR="$PWD/assets" OUT="$cask" tap/scripts/update-workshop-beta-cask.sh "$VERSION"
+          brew style "$cask"
+          brew audit --cask --strict "$name"
+          brew uninstall --cask "$name"
       - name: Install, test and audit the formula
+        if: runner.os == 'Linux'
         run: |
           if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
           git clone --depth 1 https://github.com/gascoigne-ai/tap.git tap
@@ -173,14 +204,15 @@ jobs:
           flags=()
           if [[ $VERSION == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" assets/* --generate-notes --title "$GITHUB_REF_NAME" "${flags[@]}"
-  # Points gascoigne-workshop-beta in gascoigne-ai/tap at this pre-release. Needs the
-  # TAP_TOKEN secret: a token with contents write on that repo. Without it the job only warns.
+  # Points the Linux formula and the macOS cask of gascoigne-workshop-beta in gascoigne-ai/tap
+  # at this pre-release. Needs the TAP_TOKEN secret: a token with contents write on that
+  # repo. Without it the job only warns.
   tap:
     needs: [version, release]
     if: contains(needs.version.outputs.version, '-')
     runs-on: ubuntu-latest
     steps:
-      - name: Update formula
+      - name: Update formula and cask
         env:
           TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
           VERSION: ${{ needs.version.outputs.version }}
@@ -192,9 +224,10 @@ jobs:
           git clone "https://x-access-token:${TAP_TOKEN}@github.com/gascoigne-ai/tap.git" tap
           cd tap
           scripts/update-workshop-beta.sh "$VERSION"
+          scripts/update-workshop-beta-cask.sh "$VERSION"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/gascoigne-workshop-beta.rb
+          git add Formula/gascoigne-workshop-beta.rb Casks/gascoigne-workshop-beta.rb
           git diff --cached --quiet && exit 0
           git commit -m "chore: gascoigne-workshop-beta $VERSION"
           git push

@@ -38,4 +38,4 @@ Goldens are drawn under software GL, so they are regenerated on Linux like CI, n
 Look at every changed PNG, then run the set three times without `-update`: all green.
 - [ ] `version` in `internal/ui/window/window.go` is the tag.
 - [ ] `CHANGELOG.md` and the README's feature list match what the program does.
-- [ ] The dry run of `release.yml` produced both Linux tarballs, the macOS zip and tarball and `checksums.txt`, and its `brew` jobs passed.
+- [ ] The dry run of `release.yml` produced both Linux tarballs, the macOS zip (the app with `libwgpu_native.dylib` in `Contents/Frameworks`, signed ad hoc) and `checksums.txt`, and its `brew` jobs passed: the formula on Linux, the cask on macOS (app signed, not quarantined, `gascoigne-workshop` on the PATH, library loads).

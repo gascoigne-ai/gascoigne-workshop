@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- macOS: Homebrew installs the app as a cask (`brew install --cask gascoigne-workshop-beta`), so it shows up in `/Applications`, Spotlight and Launchpad. The app carries the renderer library inside the bundle (no download on the first run) and is signed ad hoc, not notarized. The Linux install stays a formula.
+
 ## 0.1.0 beta.1 (2026-12-08)
 
 First release, a beta: ready for daily use and still growing.
