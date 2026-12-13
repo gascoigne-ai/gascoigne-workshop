@@ -88,7 +88,15 @@ jobs:
           wgpu=$(go list -m -f '{{.Version}}' github.com/gascoigne-ai/uitoolkit/backend/wgpu)
           go run "github.com/gascoigne-ai/uitoolkit/backend/wgpu/internal/install/cmd/fetch@$wgpu" -dir "$PWD/.cache/wgpu-native"
           library=$(ls .cache/wgpu-native/*/darwin-arm64/lib/libwgpu_native.dylib)
-          packaging/macos/make-app.sh "$VERSION" bin/workshop-release dist "$library"
+          # wgpu-native is MIT or Apache-2.0: both licence files travel with the library,
+          # taken from the tag of the pinned version.
+          # The fetcher unpacks to <dir>/<wgpu-native tag>/darwin-arm64/lib/.
+          tag=$(basename "$(dirname "$(dirname "$(dirname "$library")")")")
+          mkdir -p .cache/wgpu-licenses
+          for licence in LICENSE.MIT LICENSE.APACHE; do
+            curl -fsSL -o ".cache/wgpu-licenses/$licence" "https://raw.githubusercontent.com/gfx-rs/wgpu-native/$tag/$licence"
+          done
+          packaging/macos/make-app.sh "$VERSION" bin/workshop-release dist "$library" .cache/wgpu-licenses
           # The library must still load from inside the bundle.
           python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "dist/Gascoigne Workshop.app/Contents/Frameworks/libwgpu_native.dylib"
           ditto -c -k --keepParent "dist/Gascoigne Workshop.app" "gascoigne-workshop-$VERSION-macos-arm64.zip"

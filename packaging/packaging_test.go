@@ -77,6 +77,30 @@ func TestMacBundleBundlesAndSignsTheLibrary(t *testing.T) {
 	}
 }
 
+// wgpu-native is MIT or Apache-2.0 and both want the licence text to travel with
+// a redistributed copy, so the bundle carries both files beside the library.
+func TestMacBundleCarriesTheLibraryLicences(t *testing.T) {
+	script, err := os.ReadFile("macos/make-app.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := os.ReadFile("../.github/workflows/release.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "Contents/Resources/licenses/wgpu-native"; !strings.Contains(string(script), want) {
+		t.Errorf("make-app.sh lacks %q", want)
+	}
+	for _, want := range []string{"LICENSE.MIT", "LICENSE.APACHE"} {
+		if !strings.Contains(string(script), want) {
+			t.Errorf("make-app.sh lacks %q", want)
+		}
+		if !strings.Contains(string(workflow), want) {
+			t.Errorf("release.yml lacks %q (the job must fetch it)", want)
+		}
+	}
+}
+
 // macOS reads CFBundleShortVersionString as numbers and dots only, so a
 // pre-release suffix such as -beta.1 must not reach it.
 func TestMacShortVersionDropsThePreReleaseSuffix(t *testing.T) {

@@ -1,18 +1,20 @@
 #!/bin/sh
 # Build "Gascoigne Workshop.app" on macOS from a built binary and the renderer library.
-#   packaging/macos/make-app.sh VERSION BINARY OUTDIR LIBRARY
+#   packaging/macos/make-app.sh VERSION BINARY OUTDIR LIBRARY LICENSES
 # LIBRARY is libwgpu_native.dylib, fetched and checked against the toolkit's pin; the
-# program finds it in Contents/Frameworks (cmd/workshop/bundle.go).
+# program finds it in Contents/Frameworks (cmd/workshop/bundle.go). LICENSES is a folder
+# with wgpu-native's LICENSE.MIT and LICENSE.APACHE, which travel with the library.
 # Needs sips, iconutil and codesign, which ship with macOS.
 set -eu
-version=$1 binary=$2 out=$3 library=$4
+version=$1 binary=$2 out=$3 library=$4 licenses=$5
 here=$(cd "$(dirname "$0")" && pwd)
 app="$out/Gascoigne Workshop.app"
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources/licenses/wgpu-native"
 cp "$binary" "$app/Contents/MacOS/gascoigne-workshop"
 chmod 755 "$app/Contents/MacOS/gascoigne-workshop"
 cp "$library" "$app/Contents/Frameworks/libwgpu_native.dylib"
+cp "$licenses/LICENSE.MIT" "$licenses/LICENSE.APACHE" "$app/Contents/Resources/licenses/wgpu-native/"
 sed -e "s/@SHORT_VERSION@/${version%%-*}/g" -e "s/@VERSION@/$version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
 
 # The icon is drawn by the program itself: write it large, scale it down.
