@@ -306,11 +306,6 @@ func (a *Component) newRegistry() request.Registry {
 
 // Sizes of the window chrome, in logical pixels.
 const (
-	sidebarW = 260           // the collections tree's default width
-	headerH  = sizes.HeaderH // the banner: title, environment chip, settings
-	tabsH    = sizes.TabsH   // the request tab row: a tab's height plus the room above it
-	urlH     = sizes.URLBarH // the URL bar: its controls plus padding above and below
-
 	// Smallest sizes the dividers allow.
 	minSidebarW = 160
 	minMainW    = 420
@@ -322,7 +317,7 @@ func (a *Component) sidebarWidth() int {
 	if a.sidebarSplit.Size > 0 {
 		return int(a.sidebarSplit.Size)
 	}
-	return sidebarW - 1
+	return sizes.SidebarOf(a.ctx.Sizes) - 1
 }
 
 // view is the whole window as a function of the app state: the
@@ -343,7 +338,7 @@ func (a *Component) view() Node {
 	return Stack(
 		// the frame: collections tree | main column, above the status bar
 		Col(Bg(core.Frame),
-			Split(&a.sidebarSplit, sidebarW-1, Grow(1), MinFirst(minSidebarW), MinSecond(minMainW),
+			Split(&a.sidebarSplit, float64(sizes.SidebarOf(a.ctx.Sizes)-1), Grow(1), MinFirst(minSidebarW), MinSecond(minMainW),
 				sidebar,
 				// the main column: header, request tabs, URL bar, then request | response
 				Col(Grow(1),

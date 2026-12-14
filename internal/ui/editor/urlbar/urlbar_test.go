@@ -161,7 +161,7 @@ func TestTheURLBarLaysOutAsPinned(t *testing.T) {
 				world := newWorld(t, &request.Request{Name: "R"})
 				state.setUp(world)
 				root := world.bar.View(world.ctx)
-				Layout(world.ctx, root, size.width, sizes.URLBarH)
+				Layout(world.ctx, root, size.width, sizes.URLBarOf(world.ctx.Sizes))
 				want, err := os.ReadFile(filepath.Join("testdata", name+".dump"))
 				if err != nil {
 					t.Fatal(err)

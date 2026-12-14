@@ -36,7 +36,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	send := func() { c.deps.Sends.Send(tab) }
 	url := c.Field(tab)
 	chipBg := streamBg(streaming)
-	return Row(H(sizes.URLBarH), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
+	return Row(HOf(sizes.URLBarOf), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
 		Row(Grow(1), Bg(w.Sunken), Control("field"), Tooltip(c.deps.Styles.Tip(tab)),
 			Row(W(sizes.ProtocolChipW), OnClick(func() { c.CycleProtocol(tab) }), Tooltip("Protocol: click to change"),
 				Text(info.Label, TextCenter(), Grow(1), Color(w.Muted)),

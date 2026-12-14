@@ -56,7 +56,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 			),
 		)
 	}
-	return Row(H(sizes.TabsH), PadT(ctx.Sizes.TabGap), Bg(w.Frame), Control("tabstrip"), BorderB(w.Border),
+	return Row(HOf(sizes.TabsOf), PadT(ctx.Sizes.TabGap), Bg(w.Frame), Control("tabstrip"), BorderB(w.Border),
 		widget.HScroll(&c.scroll, Grow(1),
 			For(items, tabView),
 		),

@@ -475,9 +475,9 @@ func TestPlaceholderRowHasNoMenu(t *testing.T) {
 }
 
 // The Params table: columns name|value|description at weights 28/40/32;
-// the name|value divider is at x=438, the header row at y=234.
+// the name|value divider is at x=434, the header row at y=234.
 const (
-	nameValueDividerX = 438
+	nameValueDividerX = 434
 	headersPaneTabIdx = 2
 )
 

@@ -48,7 +48,7 @@ func (c *Component) Prune() bool { return c.stack.Prune(c.deps.Clock.Now()) }
 func (c *Component) Stack() ToastStack { return c.stack }
 
 // View is the stack of toasts above the status bar.
-func (c *Component) View() Node {
+func (c *Component) View(chrome core.Sizes) Node {
 	width, height := c.deps.Window.Size()
-	return Toasts(&c.stack, width, height, sizes.StatusH)
+	return Toasts(&c.stack, width, height, sizes.StatusBarOf(chrome))
 }

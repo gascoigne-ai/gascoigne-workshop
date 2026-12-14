@@ -33,7 +33,7 @@ func newBar(t *testing.T, fake *fakeDeps) (*core.Ctx, *Component) {
 // laidOut is the bar in a window 900 wide.
 func laidOut(ctx *core.Ctx, bar *Component) Node {
 	root := bar.View(ctx)
-	Layout(ctx, root, 900, sizes.StatusH)
+	Layout(ctx, root, 900, sizes.StatusBarOf(ctx.Sizes))
 	return root
 }
 

@@ -107,7 +107,7 @@ func TestTheToastsLayOutAsPinned(t *testing.T) {
 			a.w, a.h = size.width, size.height
 			a.toast("Cookies cleared", severity.Info)
 			a.toast("Enter the gRPC server first, for example grpc://localhost:50051", severity.Error)
-			assertDumpPinned(t, a, Stack(a.over.Toasts.View()), name, size.width, size.height)
+			assertDumpPinned(t, a, Stack(a.over.Toasts.View(a.ctx.Sizes)), name, size.width, size.height)
 		})
 	}
 }
@@ -116,7 +116,7 @@ func TestTheToastsLayOutAsPinned(t *testing.T) {
 func TestNoToastsNoToastsView(t *testing.T) {
 	a := testApp(t)
 	t.Cleanup(a.WaitWrites)
-	root := Stack(a.over.Toasts.View())
+	root := Stack(a.over.Toasts.View(a.ctx.Sizes))
 	Layout(a.ctx, root, winW, winH)
 	if got := len(root.Children()); got != 0 {
 		t.Fatalf("the window gets %d toast views with no toasts:\n%s", got, Dump(root))

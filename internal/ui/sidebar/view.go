@@ -37,7 +37,7 @@ func (c *Component) View(ctx *w.Ctx, viewH int) Node {
 	gutter, rowH := ctx.Sizes.Gutter, ctx.Sizes.Row
 	collectionMenu := func(posX, posY int) { c.deps.Menus.Open(posX, posY, c.CollectionMenu()) }
 	return Col(
-		Row(H(sizes.HeaderH), PadX(gutter), Gap(ctx.Sizes.TightGap), Bg(w.Bg), BorderB(w.Border),
+		Row(HOf(sizes.HeaderOf), PadX(gutter), Gap(ctx.Sizes.TightGap), Bg(w.Bg), BorderB(w.Border),
 			widget.SegmentIconChip("folder", !c.showSent, W(sizes.ModeChipW), H(rowH), OnClick(func() { c.showSent = false }), OnRightClick(collectionMenu),
 				Tooltip("Collections. Right-click: new, open, rename, save, close, delete a collection")),
 			widget.SegmentIconChip("history", c.showSent, W(sizes.ModeChipW), H(rowH), OnClick(func() { c.showSent = true }), Tooltip("History: the requests sent so far")),

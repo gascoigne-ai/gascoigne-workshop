@@ -62,7 +62,19 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 
 **Adding a component**: pick a height class and a spacing step, never a number. A size no class or step fits is a new rule in `theme.go` and a row here, or a fixed number listed in this paragraph with the reason.
 
-Window chrome (`internal/ui/window/window.go`, fixed numbers with a role each): header `headerH` 44, request tab row `tabsH` 42, URL bar `sizes.URLBarH` 56, status bar `statusH` 28, sidebar `sidebarW` 260 by default.
+**The app's own sizes** (`internal/ui/sizes`) are rules over `ctx.Sizes`, so they follow the text size and the theme's metrics. u is the grid unit. The values are those of the default settings (interface size 14, a line of 16), where `RowH` is 28 and `CompactH` 24.
+
+| Size | Rule | Value |
+|---|---|---|
+| URL field and Send (`PrimaryHOf`) | `RowH` + 4u | 36 |
+| URL bar (`URLBarOf`) | `PrimaryHOf` + 2 `LooseGap` | 52 |
+| Request tab row (`TabsOf`) | `RowH` + 2 `TightGap` | 40 |
+| Status bar (`StatusBarOf`) | `CompactH` + 2u | 28 |
+| Header (`HeaderOf`) | `DialogTitleH` | 44 |
+| Sidebar, default width (`SidebarOf`) | 16 dialog steps | 256 |
+| Action button, least width (`ActionWOf`) | `DialogButtonMinW` | 80 |
+
+**The variables** every size starts from are stated on both built-in themes by `internal/ui/theme/design.go`: unit 2, leading 0 (compact; 2 is comfortable) and the spacing steps of the table above. A user theme's own `metrics` block wins. The radii stay in the theme files.
 
 ### Scale
 

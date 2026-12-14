@@ -1,12 +1,36 @@
-// Package sizes holds the fixed sizes of the app's chrome.
+// Package sizes holds the sizes of the app's chrome.
+//
+// A height or a bar is a rule over the toolkit's core.Sizes, so it follows the
+// text size and the theme's metrics; each is a func(core.Sizes) int, the form
+// view.HOf takes. u in the rules is the grid unit, Steps.Hair. The variables
+// the rules start from are in ui/theme (design.go).
 package sizes
 
 import "github.com/gascoigne-ai/uitoolkit/core"
 
-// StatusH is the height of the status bar. It lives here, not in the
-// statusbar package, because the toasts stack above the bar and may not
-// import a sibling ui package.
-const StatusH = 28
+// PrimaryHOf is the height of the URL field and Send, the one control that
+// stands out: a row plus 4u.
+func PrimaryHOf(at core.Sizes) int { return at.Row + 2*at.Steps.Near }
+
+// URLBarOf is the URL bar: its controls with room above and below.
+func URLBarOf(at core.Sizes) int { return PrimaryHOf(at) + 2*at.LooseGap }
+
+// TabsOf is the request tab row: a tab's height plus the room above it.
+func TabsOf(at core.Sizes) int { return at.Row + 2*at.TightGap }
+
+// StatusBarOf is the status bar: its compact controls plus a hair above and
+// below. The toasts stack above it, and may not import the statusbar package.
+func StatusBarOf(at core.Sizes) int { return at.Compact + 2*at.Steps.Hair }
+
+// HeaderOf is the banner; the sidebar's header row is as high.
+func HeaderOf(at core.Sizes) int { return at.DialogTitle }
+
+// SidebarOf is the width the sidebar starts with: 16 dialog steps.
+func SidebarOf(at core.Sizes) int { return 16 * at.Steps.Dialog }
+
+// ActionWOf is the least width of a button that runs an action, so that
+// neighbours match.
+func ActionWOf(at core.Sizes) int { return at.DialogButtonMinW }
 
 // Widths of the buttons, chips and slots of the app, by role. Each holds a
 // label of the default face with its padding (a content size, not a rule over
@@ -64,8 +88,6 @@ const (
 
 // Sizes the sidebar shares with the window and the tabs.
 const (
-	HeaderH    = 44 // the banner: title, environment chip, settings; the sidebar's header row is as high
-	URLBarH    = 56 // the URL bar: its controls plus padding above and below
 	TreeIndent = 16 // how far each folder level of the tree moves right
 	BadgeW     = 40 // the slot of a method or protocol badge in a tree row
 )

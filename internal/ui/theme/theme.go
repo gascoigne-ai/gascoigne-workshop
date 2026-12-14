@@ -47,6 +47,7 @@ var themeFiles embed.FS
 // JSON syntax) from themes/<id>.json laid over it. The toolkit's palettes
 // and control styles are in uitoolkit/core/themes; both are plain theme files.
 func appTheme(id string, base core.Theme) core.Theme {
+	base.Metrics = designMetrics()
 	data, err := themeFiles.ReadFile("themes/" + id + ".json")
 	if err != nil {
 		panic(err)

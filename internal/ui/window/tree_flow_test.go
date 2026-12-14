@@ -50,7 +50,7 @@ func TestTreeScrollsWhenItDoesNotFit(t *testing.T) {
 	}
 	a.Step(core.Input{})
 	rowsN := len(collection.Rows(&a.col().Folder, a.side.Tree().Expanded()))
-	if rowsN*uitest.Sizes.Row <= a.h-headerH-sizes.StatusH {
+	if rowsN*uitest.Sizes.Row <= a.h-headerH-sizes.StatusBarOf(uitest.Sizes) {
 		t.Fatalf("test setup: %d rows fit, nothing to scroll", rowsN)
 	}
 
@@ -62,7 +62,7 @@ func TestTreeScrollsWhenItDoesNotFit(t *testing.T) {
 	// scroll to the end, then click the last row: it must open that request
 	a.Step(core.Input{X: 100, Y: 100, Wheel: -50})
 	last := collection.Rows(&a.col().Folder, a.side.Tree().Expanded())[rowsN-1]
-	click(a, 100, a.h-sizes.StatusH-uitest.Sizes.Row/2)
+	click(a, 100, a.h-sizes.StatusBarOf(uitest.Sizes)-uitest.Sizes.Row/2)
 	if a.cur().Req != last.Req {
 		t.Fatalf("clicking the bottom row opened %q, want %q", a.cur().Req.Name, last.Name)
 	}

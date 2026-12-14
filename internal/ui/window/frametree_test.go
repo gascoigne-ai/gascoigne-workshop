@@ -147,7 +147,7 @@ func TestTheDrawnTreeMatchesAFreshBuildAcrossASession(t *testing.T) {
 		}
 		s.step("drop "+name, core.Input{X: x + 60, Y: y})
 	}
-	drag("the sidebar divider", 261, 400)
+	drag("the sidebar divider", sidebarW+1, 400)
 	responseTab, _ := lineCenter(t, dumpedLines(a, `text="Response"`)[0])
 	drag("the pane divider", responseTab-32-12, 400) // the label is 63 wide; its pane starts 12 before it
 	if a.sidebarSplit.Size == 0 || a.paneSplit.Size == 0 {

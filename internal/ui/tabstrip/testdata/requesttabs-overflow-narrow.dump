@@ -1,4 +1,4 @@
-flow h=42 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,42
+flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,42
   hscrollB grow=1 clip=true rect=0,6,380,36
     flow onRightClick=true onMiddleClick=true rect=18,6,203,36
       flow w=3 bg=collection.0 alignSelf=4 rect=18,6,3,36

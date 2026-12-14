@@ -4,6 +4,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/collections"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/environments"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	"strings"
 
@@ -207,7 +208,9 @@ func (a *Component) completeVariable() {
 	for i, name := range names {
 		items[i] = MenuItem{Label: name, Run: func() { a.insertVariable(t, name, from) }}
 	}
-	a.openMenu(sidebarW+120, headerH+tabsH+urlH-a.ctx.Sizes.LooseGap, items)
+	chrome := a.ctx.Sizes
+	below := sizes.HeaderOf(chrome) + sizes.TabsOf(chrome) + sizes.URLBarOf(chrome)
+	a.openMenu(sizes.SidebarOf(chrome)+120, below-chrome.LooseGap, items)
 }
 
 // insertVariable writes {{name}} at the cursor of the URL field, replacing

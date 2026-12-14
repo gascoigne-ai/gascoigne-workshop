@@ -87,7 +87,7 @@ func TestTheWindowSplitsAreWiredToTheApp(t *testing.T) {
 				t.Fatalf("the window has %d splits, want 2", len(splits))
 			}
 			wants := [][]string{
-				{fmt.Sprintf("state:%p", &a.sidebarSplit), "def:259 ", "vertical:false ratio:false", "minFirst:160 minSecond:420"},
+				{fmt.Sprintf("state:%p", &a.sidebarSplit), "def:255 ", "vertical:false ratio:false", "minFirst:160 minSecond:420"},
 				{fmt.Sprintf("state:%p", &a.paneSplit), "def:0.5 ", fmt.Sprintf("vertical:%t ratio:true", layout == "stacked"), "minFirst:220 minSecond:220"},
 			}
 			for i, split := range splits {

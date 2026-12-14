@@ -3,6 +3,7 @@ package window
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/header/envchip"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"testing"
 
 	w "github.com/gascoigne-ai/uitoolkit/core"
@@ -14,7 +15,7 @@ import (
 func TestStatusBarTemplateMatchesTheGoView(t *testing.T) {
 	a := testApp(t)
 	a.notices.SetStatus("Sent 200 OK in 120ms")
-	goView := Row(H(sizes.StatusH), PadXOf(w.GutterOf), GapOf(w.GutterOf), Bg(w.Frame), Control("statusbar"), BorderT(w.Border),
+	goView := Row(H(sizes.StatusBarOf(uitest.Sizes)), PadXOf(w.GutterOf), GapOf(w.GutterOf), Bg(w.Frame), Control("statusbar"), BorderT(w.Border),
 		Text(a.notices.Status(), Small(), Muted(), Ellipsis(), Grow(1)),
 		Button("Log", W(44), H(20), OnClick(a.over.Calls().Open), Tooltip("Show the log of calls")),
 		Row(OnClick(a.OpenWelcome), Tooltip("What is in this version"),
@@ -22,8 +23,8 @@ func TestStatusBarTemplateMatchesTheGoView(t *testing.T) {
 		),
 	)
 	tplView := a.statusBar()
-	Layout(a.ctx, goView, 900, sizes.StatusH)
-	Layout(a.ctx, tplView, 900, sizes.StatusH)
+	Layout(a.ctx, goView, 900, sizes.StatusBarOf(uitest.Sizes))
+	Layout(a.ctx, tplView, 900, sizes.StatusBarOf(uitest.Sizes))
 	if got, want := Dump(tplView), Dump(goView); got != want {
 		t.Fatalf("template:\n%s\nGo:\n%s", got, want)
 	}

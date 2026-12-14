@@ -2,6 +2,7 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -54,7 +55,7 @@ func TestWelcomeShowsAgainForANewVersion(t *testing.T) {
 
 func TestClickingTheVersionOpensWelcome(t *testing.T) {
 	a := testApp(t)
-	click(a, a.w-30, a.h-sizes.StatusH/2)
+	click(a, a.w-30, a.h-sizes.StatusBarOf(uitest.Sizes)/2)
 	if a.over.Dialog() == nil || !strings.Contains(a.over.Dialog().Title, "0.1.0 beta") {
 		t.Fatalf("dialog = %+v, want the welcome dialog", a.over.Dialog())
 	}
