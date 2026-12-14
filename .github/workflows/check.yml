@@ -1,5 +1,8 @@
 name: check
 on: [push, pull_request]
+# Every job only reads the repository, whatever the default of the token is.
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
