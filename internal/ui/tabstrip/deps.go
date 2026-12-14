@@ -31,6 +31,9 @@ type Marks interface {
 	Dirty(tab *tabs.Tab) bool
 	// Stripe is the color of the collection holding req, none for a request in no collection.
 	Stripe(req *request.Request) w.Token
+	// Folders are the names of the collection and the folders down to req,
+	// none for a request in no collection.
+	Folders(req *request.Request) []string
 }
 
 // Menus shows the context menu of a tab.

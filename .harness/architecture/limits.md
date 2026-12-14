@@ -5,6 +5,7 @@ is cut, refused or shown plainly, never a panic.
 
 | Input | Bound | Past it | Constant |
 |---|---|---|---|
+| Request tab tooltip (path, method, URL) | 200 runes | cut with `…` | `tabstrip.maxTip` |
 | Response body in the viewer | 2 MiB | first part as plain lines, with a note; Save body keeps all | `respview.ViewLimit` |
 | REST response body kept | 32 MiB | cut, `Response.Truncated` | `protocol.maxBody` |
 | Image response | 64 Mi pixels | not decoded | `respview.maxImagePixels` |

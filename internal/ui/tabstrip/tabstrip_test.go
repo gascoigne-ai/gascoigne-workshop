@@ -34,7 +34,10 @@ type fake struct {
 	dirty    map[*tabs.Tab]bool
 	menus    [][3]int // posX, posY, index of each tab menu asked for
 	newCount int      // requests the "+" made
+	paths    map[*request.Request][]string
 }
+
+func (fake *fake) Folders(req *request.Request) []string { return fake.paths[req] }
 
 func (fake *fake) Tabs() []*tabs.Tab        { return fake.set.Tabs() }
 func (fake *fake) Active() int              { return fake.set.Active() }
@@ -152,6 +155,12 @@ var stripStates = []struct {
 		world := newWorld(t, wideW, 0, rest("Search repositories by stars, newest first, then by name", "DELETE"),
 			&request.Request{Name: "Echo", Protocol: request.ProtocolWebSocket})
 		world.fake.dirty[world.fake.Tabs()[0]] = true
+		return world
+	}},
+	{"clash", func(t *testing.T) *world {
+		admin, root := rest("Login", "GET"), rest("Login", "POST")
+		world := newWorld(t, wideW, 0, admin, root)
+		world.fake.paths = map[*request.Request][]string{admin: {"Shop", "admin"}, root: {"Shop"}}
 		return world
 	}},
 	{"overflow", func(t *testing.T) *world {

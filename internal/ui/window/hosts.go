@@ -377,6 +377,11 @@ func (host tabstripHost) Stripe(req *request.Request) w.Token {
 	return host.collectionToken(request.Node{Req: req})
 }
 
+// Folders are where req is in its collection.
+func (host tabstripHost) Folders(req *request.Request) []string {
+	return host.cols.Set().FolderNames(req)
+}
+
 // OpenTabMenu opens the menu of tab index at the pointer.
 func (host tabstripHost) OpenTabMenu(posX, posY, index int) {
 	host.openMenu(posX, posY, host.tabMenuItems(index))

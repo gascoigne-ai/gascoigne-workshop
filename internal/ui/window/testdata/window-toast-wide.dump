@@ -44,7 +44,7 @@ stack rect=0,0,1280,800
           hscrollB grow=1 clip=true rect=256,50,984,34
             flow bg=bg edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=256,50,202,34
               flow w=3 bg=collection.0 alignSelf=4 rect=256,50,3,34
-              flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=259,50,175,34
+              flow padL=10 gap=8 tip=GitHub REST API / Repository / Search Repos · GET · {{baseUrl}}/search/repositories?q=gioui&order=desc&sort=stars alignItems=5 onClick=true onDragOver=true rect=259,50,175,34
                 textB text="GET" w=48 fg=method.GET small=true rect=269,61,48,14
                 textB text="Search Repos" rect=325,59,89,16
                 flow w=12 alignSelf=4 rect=422,50,12,34

@@ -13,9 +13,12 @@ import (
 
 // tabItem is what the strip shows of one open request.
 type tabItem struct {
-	Badge  string  // the request's method or protocol
-	Color  w.Token // the badge's color
-	Name   string
+	Badge string  // the request's method or protocol
+	Color w.Token // the badge's color
+	Name  string
+	// Folder tells apart tabs with one name; "" for a name no other tab has.
+	Folder string
+	Tip    string
 	Dirty  bool
 	Active bool
 	Stripe w.Token // the color of the tab's collection
@@ -30,15 +33,11 @@ type tabItem struct {
 
 // View is the strip of open requests, with a "+" for a new one.
 func (c *Component) View(ctx *w.Ctx) Node {
-	var items []tabItem
-	for i, tab := range c.deps.Tabs.Tabs() {
-		item := c.item(i, tab)
-		if i > 0 {
-			// the line between two tabs stays off the strip's edges, so the tabs
-			// read as one strip and not as boxes
-			item.Separator = ctx.Sizes.TabSepInset
-		}
-		items = append(items, item)
+	items := c.items()
+	for i := 1; i < len(items); i++ {
+		// the line between two tabs stays off the strip's edges, so the tabs
+		// read as one strip and not as boxes
+		items[i].Separator = ctx.Sizes.TabSepInset
 	}
 	badgeW := sizes.BadgeSlot(ctx, sizes.TabBadgeWOf(ctx.Sizes))
 	closeTip := c.deps.Hints.Hint("Close tab", "close-tab")
@@ -46,9 +45,11 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	tabView := func(_ int, tab tabItem) Node {
 		return Row(When(tab.Active, widget.ActiveTab()), When(tab.Separator > 0, Separator(tab.Separator)), OnMiddleClick(tab.MiddlePress), OnRightClick(tab.Menu),
 			Row(WOf(sizes.StripeWOf), AlignSelf(AlignStretch), When(tab.Stripe != "", Bg(tab.Stripe))),
-			Row(PadLOf(w.LabelPadOf), Gap(ctx.Sizes.LooseGap), AlignItems(AlignBaseline), OnClick(tab.Press), OnDragOver(tab.DragOver),
+			Row(PadLOf(w.LabelPadOf), Gap(ctx.Sizes.LooseGap), AlignItems(AlignBaseline), OnClick(tab.Press), OnDragOver(tab.DragOver), Tooltip(tab.Tip),
 				Text(tab.Badge, Small(), When(tab.Color != "", Color(tab.Color)), W(badgeW)),
-				Text(tab.Name),
+				// siblings, not a row of their own: a nested row has no baseline
+				Text(tab.Name, When(!tab.Active, Muted())),
+				If(tab.Folder != "", Text("· "+tab.Folder, Muted())),
 				Row(WOf(w.GutterOf), AlignSelf(AlignStretch),
 					If(tab.Dirty, Text(DirtyMark, Color(w.AccentLine), Grow(1))),
 				),
@@ -66,6 +67,24 @@ func (c *Component) View(ctx *w.Ctx) Node {
 			widget.Icon("plus", Grow(1)),
 		),
 	)
+}
+
+// items are the view models of the open tabs, in order. A tab whose name
+// another one has too shows the folder that holds its request.
+func (c *Component) items() []tabItem {
+	open := c.deps.Tabs.Tabs()
+	shared := sharedNames(open)
+	items := make([]tabItem, 0, len(open))
+	for i, tab := range open {
+		item := c.item(i, tab)
+		folders := c.deps.Marks.Folders(tab.Req)
+		if shared[tab.Req.Name] && len(folders) > 0 {
+			item.Folder = folders[len(folders)-1]
+		}
+		item.Tip = tooltip(tab.Req, folders)
+		items = append(items, item)
+	}
+	return items
 }
 
 // item is the view model of tab index: badge, name, dirty mark and handlers.
