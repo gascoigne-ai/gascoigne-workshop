@@ -24,6 +24,7 @@ var sizingCalls = []string{
 	"Pad", "PadX", "PadY", "PadL", "PadT", "PadR", "PadB",
 	"Margin", "MarginX", "MarginY", "MarginL", "MarginT", "MarginR", "MarginB",
 	"Gap", "BorderInset", "DismissMargin", "FloatTR", "FloatAt", "Separator", "VRuleInset",
+	"FormRow",
 }
 
 // sizesFile is the one file that may spell pixels out.
@@ -37,16 +38,12 @@ type sizeLiteralException struct {
 }
 
 // sizeLiteralExceptions only shrinks: a new size belongs in internal/ui/sizes.
-var sizeLiteralExceptions = []sizeLiteralException{
-	{"internal/ui/overlays/calltrace/calltrace.go", "H(min(ctx.Sizes.DialogMaxH, height-2*ctx.Sizes.DialogMargin))", "not yet moved: the log's height is computed in the view"},
-	{"internal/ui/editor/ws/view.go", "H(ctx.Sizes.Row + 2*looseGap)", "not yet moved: the composer bar's height is computed in the view"},
-	{"internal/ui/editor/urlbar/view.go", "VRuleInset(8)", "not yet moved: the inset of the URL bar's dividers"},
-}
+var sizeLiteralExceptions []sizeLiteralException
 
 // sizeLiterals returns the sizing calls of source that hold an integer
 // literal above 1, anywhere in an argument: 2*gutter counts too, so a view
 // does no size arithmetic of its own. 0 and 1 are "none" and "a hairline".
-// Calls are matched by name, dot-imported or through the view package, so a
+// Calls are matched by name, dot-imported or through view or widget, so a
 // size handed over in a variable or a table field is not seen.
 func sizeLiterals(fileSet *token.FileSet, source *ast.File) []string {
 	var found []string
@@ -71,7 +68,7 @@ func isSizingCall(call *ast.CallExpr) bool {
 		return slices.Contains(sizingCalls, function.Name)
 	case *ast.SelectorExpr:
 		qualifier, ok := function.X.(*ast.Ident)
-		return ok && qualifier.Name == "view" && slices.Contains(sizingCalls, function.Sel.Name)
+		return ok && (qualifier.Name == "view" || qualifier.Name == "widget") && slices.Contains(sizingCalls, function.Sel.Name)
 	}
 	return false
 }
@@ -128,6 +125,7 @@ func TestSizeLiteralsAreFound(t *testing.T) {
 	}{
 		{"dot-imported option", `Row(H(28))`, []string{"H(28)"}},
 		{"qualified option", `view.Gap(6)`, []string{"view.Gap(6)"}},
+		{"a form row's label column", `widget.FormRow("Timeout", 160)`, []string{`widget.FormRow("Timeout", 160)`}},
 		{"arithmetic holds a literal", `PadX(2 * gutter)`, []string{"PadX(2 * gutter)"}},
 		{"one of two arguments", `FloatTR(top, 12)`, []string{"FloatTR(top, 12)"}},
 		{"none and hairline", `Row(Gap(0), Pad(1))`, nil},

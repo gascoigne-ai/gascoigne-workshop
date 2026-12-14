@@ -2,6 +2,7 @@ package urlbar
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	. "github.com/gascoigne-ai/uitoolkit/view"
@@ -17,6 +18,22 @@ func MethodLabel(req *request.Request) (string, w.Token) {
 		return "Pick method...", w.Muted
 	}
 	return req.Method, w.Accent
+}
+
+// protocolW is the width of the protocol chip: the widest label it can cycle
+// to, so changing the protocol moves nothing.
+func (c *Component) protocolW(ctx *w.Ctx, tab *tabs.Tab) int {
+	var labels []string
+	for _, protocol := range c.deps.Protocols.Offered(tab.Req.Protocol) {
+		labels = append(labels, protocol.Info().Label)
+	}
+	return sizes.ChipW(ctx, labels...)
+}
+
+// methodW is the width of the method chip: the widest method it can cycle to,
+// or the current one, which an import may make longer.
+func methodW(ctx *w.Ctx, current string) int {
+	return sizes.ChipW(ctx, append([]string{current}, methodOrder...)...)
 }
 
 // View is the bar of the current tab.
@@ -38,20 +55,20 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	chipBg := streamBg(streaming)
 	return Row(HOf(sizes.URLBarOf), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
 		Row(Grow(1), Bg(w.Sunken), Control("field"), Tooltip(c.deps.Styles.Tip(tab)),
-			Row(W(sizes.ProtocolChipW), OnClick(func() { c.CycleProtocol(tab) }), Tooltip("Protocol: click to change"),
+			Row(W(c.protocolW(ctx, tab)), OnClick(func() { c.CycleProtocol(tab) }), Tooltip("Protocol: click to change"),
 				Text(info.Label, TextCenter(), Grow(1), Color(w.Muted)),
 			),
 			// a divider between the chips, none after the last one
-			If(httpMethod || rpcMethod, VRuleInset(8)),
-			If(httpMethod, Row(W(sizes.MethodChipW), OnClick(func() { c.CycleMethod(tab) }), Tooltip("Method: click to change"),
+			If(httpMethod || rpcMethod, VRuleInset(looseGap)),
+			If(httpMethod, Row(W(methodW(ctx, tab.Req.Method)), OnClick(func() { c.CycleMethod(tab) }), Tooltip("Method: click to change"),
 				Text(tab.Req.Method, TextCenter(), Grow(1), Color(theme.MethodToken(tab.Req.Method))),
 			)),
-			If(rpcMethod, Row(W(sizes.GRPCMethodW), PadX(ctx.Sizes.LabelPad), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
+			If(rpcMethod, Row(WOf(sizes.GRPCMethodWOf), PadXOf(w.LabelPadOf), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
 				Tooltip("Method: click to list the server's methods"),
 				Text(grpcMethod, Ellipsis(), Grow(1), Color(grpcMethodColor)),
 			)),
-			If(info.Connection == request.OnStream, VRuleInset(8)),
-			If(info.Connection == request.OnStream, Row(W(sizes.StreamChipW), When(chipBg != "", Bg(chipBg)),
+			If(info.Connection == request.OnStream, VRuleInset(looseGap)),
+			If(info.Connection == request.OnStream, Row(W(sizes.ChipW(ctx, "Stream")), When(chipBg != "", Bg(chipBg)),
 				OnClick(func() { c.deps.GRPC.ToggleStream(tab) }),
 				Tooltip("Stream: keep the call open and show every message in the Messages pane"),
 				Text("Stream", TextCenter(), Grow(1), Color(streamColor(streaming))),
@@ -61,11 +78,11 @@ func (c *Component) View(ctx *w.Ctx) Node {
 			widget.Field(url, Grow(1), widget.Placeholder("Enter URL"), widget.Styled(segments), OnChange(func() { c.Edited(tab) }),
 				widget.OnEnter(send), widget.TextMenu(url)),
 		),
-		If(!socket && !sending, widget.PrimaryButton("Send", MinW(sizes.SendBtnMinW), OnClick(send),
+		If(!socket && !sending, widget.PrimaryButton("Send", MinWOf(sizes.ActionWOf), OnClick(send),
 			Tooltip(c.deps.Hints.Hint("Send the request", "send")))),
-		If(socket, widget.PrimaryButton(connectionLabel, MinW(sizes.ConnectMinW), OnClick(func() { c.deps.Connections.ToggleConnection(tab) }),
+		If(socket, widget.PrimaryButton(connectionLabel, MinW(sizes.ChipW(ctx, "Connect", "Disconnect")), OnClick(func() { c.deps.Connections.ToggleConnection(tab) }),
 			Tooltip(c.deps.Hints.Hint(connectionHint, "send")))),
-		If(sending, widget.PrimaryButton("Cancel", W(sizes.CancelBtnW), OnClick(func() { c.deps.Sends.Cancel(tab) }),
+		If(sending, widget.PrimaryButton("Cancel", WOf(sizes.ActionWOf), OnClick(func() { c.deps.Sends.Cancel(tab) }),
 			Tooltip("Cancel the running request"))),
 	)
 }

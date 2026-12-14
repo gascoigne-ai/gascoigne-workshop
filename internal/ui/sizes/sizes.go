@@ -32,65 +32,69 @@ func SidebarOf(at core.Sizes) int { return 16 * at.Steps.Dialog }
 // neighbours match.
 func ActionWOf(at core.Sizes) int { return at.DialogButtonMinW }
 
-// Widths of the buttons, chips and slots of the app, by role. Each holds a
-// label of the default face with its padding (a content size, not a rule over
-// a line height), so it stays a fixed number; the layout lets a longer label
-// grow where the element is a minimum (`MinW`).
-const (
-	// Chips and buttons of the editor panes.
-	WrapChipW    = 56  // the Wrap chip of a body and a response
-	FormatBtnW   = 70  // the Format button of the body pane
-	ChooseBtnW   = 90  // the Choose... button of the file body
-	SchemaBtnW   = 104 // the schema buttons of the GraphQL pane
-	TimeoutW     = 80  // the timeout field of the request settings
-	ModeChipW    = 36  // one icon chip of the sidebar's mode switch
-	CompactChipW = 72  // the Compact chip of a response
-	PrettyChipW  = 56  // the Pretty chip of a response
-	RawChipW     = 44  // the Raw chip of a response
-	HistoryBtnW  = 66  // the History button of a response
-	SaveBtnW     = 56  // the Save button of an image response
-	CountW       = 64  // the item count beside the response chips
+// Widths of the slots whose content changes. A button or chip has no width
+// here: it is its label and padding, and ActionWOf or ChipW where neighbours
+// have to match.
 
-	// The URL bar.
-	ProtocolChipW = 64  // the protocol chip
-	MethodChipW   = 84  // the HTTP method chip
-	StreamChipW   = 56  // the Stream chip of a gRPC call
-	SendBtnMinW   = 80  // the Send button
-	ConnectMinW   = 96  // the Connect and Disconnect button
-	CancelBtnW    = 80  // the Cancel button of a running request
-	GRPCMethodW   = 200 // the method chip of a gRPC call: wide, as method names are long
+// CountWOf is the item count beside the response chips.
+func CountWOf(at core.Sizes) int { return 4 * at.Steps.Dialog }
 
-	// The socket bar (WebSocket and MCP).
-	ReconnectChipW = 116 // the Auto-reconnect chip
-	ToolsBtnMinW   = 84  // the Tools button of an MCP bar
-	ResourcesMinW  = 104 // the Resources button
-	PromptsBtnMinW = 94  // the Prompts button
-	SmallBtnMinW   = 56  // Ping and Clear
-	FormatMsgMinW  = 40  // the { } button of the message composer
-	SendMsgMinW    = 70  // the Send button of the message composer
+// GRPCMethodWOf is the method chip of a gRPC call: wide, as method names are
+// long, and fixed, so picking a method moves nothing.
+func GRPCMethodWOf(at core.Sizes) int { return 25 * at.Steps.Loose }
 
-	// Tabs, the header and the sidebar tree.
-	TabsH         = 42  // the request tab row: a tab's height plus the room above it
-	TabBadgeW     = 48  // the slot of a request tab's method badge, so editing never changes the tab's width
-	TabDirtyW     = 12  // the slot of a request tab's unsaved dot
-	TabStripeW    = 3   // the collection color stripe of a request tab
-	TabLabelInset = 11  // room before the label of a request tab, past the stripe
-	TabCloseW     = 24  // the close slot of a request tab
-	NewTabW       = 40  // the new request slot after the tabs
-	TitleMinW     = 48  // the least width of the header's title
-	EnvMinW       = 24  // the least width of the environment chip
-	EnvMaxW       = 200 // the chip stops here and cuts a long name
-	TreeStripeW   = 3   // the collection stripe of a tree row
-	TreeStripeH   = 14  // and its height
-	TreeTriangleW = 12  // the slot of a folder's triangle
-	DetailGap     = 10  // the gap between the sections of an MCP detail
-)
+// TreeBadgeWOf is the slot of a method or protocol badge in a tree row, before
+// BadgeSlot widens it for large text.
+func TreeBadgeWOf(at core.Sizes) int { return 5 * at.Steps.Loose }
 
-// Sizes the sidebar shares with the window and the tabs.
-const (
-	TreeIndent = 16 // how far each folder level of the tree moves right
-	BadgeW     = 40 // the slot of a method or protocol badge in a tree row
-)
+// TabBadgeWOf is the badge slot of a request tab, so that editing never
+// changes the tab's width.
+func TabBadgeWOf(at core.Sizes) int { return 6 * at.Steps.Loose }
+
+// StripeWOf is the collection color stripe of a tab and of a tree row: a
+// hair and a half.
+func StripeWOf(at core.Sizes) int { return at.Steps.Hair + at.Steps.Hair/2 }
+
+// NewTabWOf is the new-request slot after the tabs.
+func NewTabWOf(at core.Sizes) int { return 5 * at.Steps.Loose }
+
+// TitleMinWOf is the least width of the header's title.
+func TitleMinWOf(at core.Sizes) int { return 6 * at.Steps.Loose }
+
+// EnvMaxWOf is where the environment chip stops and cuts a long name.
+func EnvMaxWOf(at core.Sizes) int { return 25 * at.Steps.Loose }
+
+// ComposerOf is the bar over the message composer: a row with room around it.
+func ComposerOf(at core.Sizes) int { return at.Row + 2*at.LooseGap }
+
+// LabelColumnOf and SettingColumnOf are the label columns of a form row: of a
+// field's name, and of a setting's longer one.
+func LabelColumnOf(at core.Sizes) int   { return 15 * at.Steps.Loose }
+func SettingColumnOf(at core.Sizes) int { return 20 * at.Steps.Loose }
+
+// MCPListWOf is the list of tools, resources and prompts beside the open one,
+// as wide as the sidebar.
+func MCPListWOf(at core.Sizes) int { return SidebarOf(at) }
+
+// LogWOf is the width of the log dialog, wide enough for a URL per line.
+func LogWOf(at core.Sizes) int { return 205 * at.Steps.Near }
+
+// LogHOf is the height of the log dialog in a window height high: as tall as a
+// dialog gets, keeping its margin off the window's edges.
+func LogHOf(at core.Sizes, height int) int {
+	return min(at.DialogMaxH, height-2*at.DialogMargin)
+}
+
+// ChipW is the width of a chip that holds the longest of labels. The chips of
+// one segmented group, and a chip whose label changes, pass every label, so
+// they are equally wide and choosing one moves nothing.
+func ChipW(ctx *core.Ctx, labels ...string) int {
+	widest := 0
+	for _, label := range labels {
+		widest = max(widest, ctx.Width(ctx.F.UI, label))
+	}
+	return widest + 2*ctx.Sizes.ButtonPadX
+}
 
 // BadgeLabels are the method and protocol badges the tree and the tabs show.
 var BadgeLabels = []string{"GET", "POST", "PUT", "PATCH", "DEL", "WS", "SSE", "MCP", "gRPC"}

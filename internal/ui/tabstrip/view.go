@@ -11,10 +11,6 @@ import (
 	. "github.com/gascoigne-ai/uitoolkit/view"
 )
 
-// tabSeparatorInset keeps the line between two tabs off the strip's
-// edges, so the tabs read as one strip and not as boxes.
-const tabSeparatorInset = 12
-
 // tabItem is what the strip shows of one open request.
 type tabItem struct {
 	Badge  string  // the request's method or protocol
@@ -36,22 +32,28 @@ type tabItem struct {
 func (c *Component) View(ctx *w.Ctx) Node {
 	var items []tabItem
 	for i, tab := range c.deps.Tabs.Tabs() {
-		items = append(items, c.item(i, tab))
+		item := c.item(i, tab)
+		if i > 0 {
+			// the line between two tabs stays off the strip's edges, so the tabs
+			// read as one strip and not as boxes
+			item.Separator = ctx.Sizes.Gutter
+		}
+		items = append(items, item)
 	}
-	badgeW := sizes.BadgeSlot(ctx, sizes.TabBadgeW)
+	badgeW := sizes.BadgeSlot(ctx, sizes.TabBadgeWOf(ctx.Sizes))
 	closeTip := c.deps.Hints.Hint("Close tab", "close-tab")
 	newTip := c.deps.Hints.Hint("New request", "new-request")
 	tabView := func(_ int, tab tabItem) Node {
 		return Row(When(tab.Active, widget.ActiveTab()), When(tab.Separator > 0, Separator(tab.Separator)), OnMiddleClick(tab.MiddlePress), OnRightClick(tab.Menu),
-			Row(W(sizes.TabStripeW), AlignSelf(AlignStretch), When(tab.Stripe != "", Bg(tab.Stripe))),
-			Row(PadL(sizes.TabLabelInset), Gap(ctx.Sizes.LooseGap), AlignItems(AlignBaseline), OnClick(tab.Press), OnDragOver(tab.DragOver),
+			Row(WOf(sizes.StripeWOf), AlignSelf(AlignStretch), When(tab.Stripe != "", Bg(tab.Stripe))),
+			Row(PadLOf(w.LabelPadOf), Gap(ctx.Sizes.LooseGap), AlignItems(AlignBaseline), OnClick(tab.Press), OnDragOver(tab.DragOver),
 				Text(tab.Badge, Small(), When(tab.Color != "", Color(tab.Color)), W(badgeW)),
 				Text(tab.Name),
-				Row(W(sizes.TabDirtyW), AlignSelf(AlignStretch),
+				Row(WOf(w.GutterOf), AlignSelf(AlignStretch),
 					If(tab.Dirty, Text(DirtyMark, Color(w.AccentLine), Grow(1))),
 				),
 			),
-			Row(W(sizes.TabCloseW), OnClick(tab.Close), Tooltip(closeTip),
+			Row(WOf(w.CompactOf), OnClick(tab.Close), Tooltip(closeTip),
 				widget.Icon("cross", Grow(1)),
 			),
 		)
@@ -60,7 +62,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 		widget.HScroll(&c.scroll, Grow(1),
 			For(items, tabView),
 		),
-		Row(W(sizes.NewTabW), OnClick(c.deps.Requests.NewRequest), Tooltip(newTip),
+		Row(WOf(sizes.NewTabWOf), OnClick(c.deps.Requests.NewRequest), Tooltip(newTip),
 			widget.Icon("plus", Grow(1)),
 		),
 	)
@@ -80,9 +82,6 @@ func (c *Component) item(index int, tab *tabs.Tab) tabItem {
 		DragOver:    func() { c.deps.Tabs.Update(tabs.DragOver{Index: index}) },
 		Menu:        func(pointerX, pointerY int) { c.deps.Menus.OpenTabMenu(pointerX, pointerY, index) },
 		Close:       func() { c.deps.Tabs.Update(tabs.Close{Index: index}) },
-	}
-	if index > 0 {
-		item.Separator = tabSeparatorInset
 	}
 	return item
 }

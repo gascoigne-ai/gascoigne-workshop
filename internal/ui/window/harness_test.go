@@ -535,9 +535,9 @@ const (
 	chipsY     = 202
 	noneChipX  = 300
 	jsonChipX  = 374
-	textChipX  = 444
-	formChipX  = 514
-	multiChipX = 600
+	textChipX  = 425
+	formChipX  = 480
+	multiChipX = 550
 	formatX    = 722
 	editorX    = 500
 	editorY    = 320
@@ -552,13 +552,13 @@ func openBodyPane(t *testing.T) *Component {
 }
 
 // tabX is the left edge and width of tab i in the request-tab strip,
-// from the layout the view uses: 14px padding, a fixed badge slot, 8px
+// from the layout the view uses: 13px padding, a fixed badge slot, 8px
 // gaps, the name, a fixed slot for the unsaved dot and a 24px close
 // button. Nothing but the name changes a tab's width.
 func (a *Component) tabX(index int) (left, width int) {
 	x := sidebarW
 	for j, t := range a.openTabs() {
-		wd := 14 + sizes.TabBadgeW + 8 + a.ctx.Width(a.ctx.F.UI, t.Req.Name) + 8 + sizes.TabDirtyW + 24
+		wd := 13 + sizes.TabBadgeWOf(a.ctx.Sizes) + 8 + a.ctx.Width(a.ctx.F.UI, t.Req.Name) + 8 + a.ctx.Sizes.Gutter + 24
 		if j == index {
 			return x, wd
 		}
@@ -654,8 +654,8 @@ func sendAndWait(t *testing.T, app *Component, url string) {
 const (
 	toolbarY   = chipsY // the response toolbar shares a band with the request pane's first row
 	compactX   = 818    // the response toolbar's chips: Compact, Pretty, Raw
-	prettyX    = 888
-	rawX       = 944
+	prettyX    = 900
+	rawX       = 982
 	findBtnX   = 1176
 	copyBtnX   = 1214
 	curlBtnX   = 1252

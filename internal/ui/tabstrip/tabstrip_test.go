@@ -2,6 +2,7 @@ package tabstrip
 
 import (
 	"fmt"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
@@ -24,7 +25,7 @@ const (
 )
 
 // stripY is the middle of the strip, from its top.
-const stripY = sizes.TabsH / 2
+var stripY = sizes.TabsOf(uitest.Sizes) / 2
 
 // fake is every dependency of the strip at once: a real tab list, and a
 // record of what the strip asked of the host.
@@ -101,7 +102,7 @@ func (world *world) frame(in core.Input) {
 	world.ctx.In = in
 	world.strip.BeginFrame(in)
 	root := world.strip.View(world.ctx)
-	Layout(world.ctx, root, world.width, sizes.TabsH)
+	Layout(world.ctx, root, world.width, sizes.TabsOf(world.ctx.Sizes))
 	Update(world.ctx, root)
 }
 
@@ -117,7 +118,7 @@ func (world *world) click(posX, posY int) {
 func (world *world) tabX(index int) (left, width int) {
 	x := 0
 	for i, tab := range world.fake.Tabs() {
-		wd := 14 + sizes.TabBadgeW + 8 + world.ctx.Width(world.ctx.F.UI, tab.Req.Name) + 8 + sizes.TabDirtyW + 24
+		wd := 13 + sizes.TabBadgeWOf(world.ctx.Sizes) + 8 + world.ctx.Width(world.ctx.F.UI, tab.Req.Name) + 8 + world.ctx.Sizes.Gutter + 24
 		if i == index {
 			return x, wd
 		}
@@ -178,7 +179,7 @@ func TestTheStripLaysOutAsPinned(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				world := state.setUp(t)
 				root := world.strip.View(world.ctx)
-				Layout(world.ctx, root, size.width, sizes.TabsH)
+				Layout(world.ctx, root, size.width, sizes.TabsOf(world.ctx.Sizes))
 				want, err := os.ReadFile(filepath.Join("testdata", name+".dump"))
 				if err != nil {
 					t.Fatal(err)
@@ -287,18 +288,18 @@ func TestTheTabSlotsFitTheirContentAtEveryTextSize(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, badge := range sizes.BadgeLabels {
-			if got := ctx.Width(ctx.F.Small, badge); got-sizes.BadgeOverhang > sizes.BadgeSlot(ctx, sizes.TabBadgeW)+sizes.BadgeOverhang {
-				t.Errorf("%d: %q is %dpx wide, the tab badge slot is %dpx", size, badge, got, sizes.BadgeSlot(ctx, sizes.TabBadgeW))
+			if got := ctx.Width(ctx.F.Small, badge); got-sizes.BadgeOverhang > sizes.BadgeSlot(ctx, sizes.TabBadgeWOf(ctx.Sizes))+sizes.BadgeOverhang {
+				t.Errorf("%d: %q is %dpx wide, the tab badge slot is %dpx", size, badge, got, sizes.BadgeSlot(ctx, sizes.TabBadgeWOf(ctx.Sizes)))
 			}
-			if got := ctx.Width(ctx.F.Small, badge); got-sizes.BadgeOverhang > sizes.BadgeSlot(ctx, sizes.BadgeW)+sizes.BadgeOverhang {
-				t.Errorf("%d: %q is %dpx wide, the tree badge slot is %dpx", size, badge, got, sizes.BadgeSlot(ctx, sizes.BadgeW))
+			if got := ctx.Width(ctx.F.Small, badge); got-sizes.BadgeOverhang > sizes.BadgeSlot(ctx, sizes.TreeBadgeWOf(ctx.Sizes))+sizes.BadgeOverhang {
+				t.Errorf("%d: %q is %dpx wide, the tree badge slot is %dpx", size, badge, got, sizes.BadgeSlot(ctx, sizes.TreeBadgeWOf(ctx.Sizes)))
 			}
 		}
-		if size == settings.DefaultFontSize && (sizes.BadgeSlot(ctx, sizes.TabBadgeW) != sizes.TabBadgeW || sizes.BadgeSlot(ctx, sizes.BadgeW) != sizes.BadgeW) {
-			t.Errorf("at the default size the slots must stay %d and %d", sizes.TabBadgeW, sizes.BadgeW)
+		if size == settings.DefaultFontSize && (sizes.BadgeSlot(ctx, sizes.TabBadgeWOf(ctx.Sizes)) != sizes.TabBadgeWOf(ctx.Sizes) || sizes.BadgeSlot(ctx, sizes.TreeBadgeWOf(ctx.Sizes)) != sizes.TreeBadgeWOf(ctx.Sizes)) {
+			t.Errorf("at the default size the slots must stay %d and %d", sizes.TabBadgeWOf(ctx.Sizes), sizes.TreeBadgeWOf(ctx.Sizes))
 		}
-		if got := ctx.Width(ctx.F.UI, DirtyMark); got > sizes.TabDirtyW {
-			t.Errorf("%d: the dirty mark is %dpx wide, the slot is %dpx", size, got, sizes.TabDirtyW)
+		if got := ctx.Width(ctx.F.UI, DirtyMark); got > ctx.Sizes.Gutter {
+			t.Errorf("%d: the dirty mark is %dpx wide, the slot is %dpx", size, got, ctx.Sizes.Gutter)
 		}
 	}
 }

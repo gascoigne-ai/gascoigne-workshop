@@ -84,7 +84,7 @@ var urlBarStates = []urlBarState{
 var (
 	protocolChipX = sidebarW + uitest.Sizes.Gutter + 32
 	methodChipX   = protocolChipX + 32 + 1 + 42
-	streamChipX   = protocolChipX + 32 + 1 + sizes.GRPCMethodW + 1 + 28
+	streamChipX   = protocolChipX + 32 + 1 + sizes.GRPCMethodWOf(uitest.Sizes) + 1 + 28
 )
 
 const urlFieldX = 1100

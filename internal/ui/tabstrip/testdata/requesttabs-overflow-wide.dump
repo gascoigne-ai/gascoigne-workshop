@@ -1,124 +1,124 @@
-flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,1020,42
-  hscrollB grow=1 clip=true rect=0,6,980,36
-    flow onRightClick=true onMiddleClick=true rect=18,6,203,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=18,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=21,6,176,36
-        textB text="GET" w=48 fg=method.GET small=true rect=32,18,48,14
-        textB text="Search Repos" rect=88,16,89,16
-        flow w=12 alignSelf=4 rect=185,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=197,6,24,36
-        iconB grow=1 icon=cross rect=197,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=221,6,198,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=221,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=224,6,171,36
-        textB text="GET" w=48 fg=method.GET small=true rect=235,18,48,14
-        textB text="New Request" rect=291,16,84,16
-        flow w=12 alignSelf=4 rect=383,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=395,6,24,36
-        iconB grow=1 icon=cross rect=395,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=419,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=419,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=422,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=433,18,48,14
-        textB text="New Request 2" rect=489,16,96,16
-        flow w=12 alignSelf=4 rect=593,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=605,6,24,36
-        iconB grow=1 icon=cross rect=605,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=629,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=629,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=632,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=643,18,48,14
-        textB text="New Request 3" rect=699,16,96,16
-        flow w=12 alignSelf=4 rect=803,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=815,6,24,36
-        iconB grow=1 icon=cross rect=815,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=839,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=839,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=842,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=853,18,48,14
-        textB text="New Request 4" rect=909,16,96,16
-        flow w=12 alignSelf=4 rect=1013,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1025,6,24,36
-        iconB grow=1 icon=cross rect=1025,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1049,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=1049,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=1052,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=1063,18,48,14
-        textB text="New Request 5" rect=1119,16,96,16
-        flow w=12 alignSelf=4 rect=1223,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1235,6,24,36
-        iconB grow=1 icon=cross rect=1235,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1259,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=1259,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=1262,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=1273,18,48,14
-        textB text="New Request 6" rect=1329,16,96,16
-        flow w=12 alignSelf=4 rect=1433,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1445,6,24,36
-        iconB grow=1 icon=cross rect=1445,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1469,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=1469,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=1472,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=1483,18,48,14
-        textB text="New Request 7" rect=1539,16,96,16
-        flow w=12 alignSelf=4 rect=1643,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1655,6,24,36
-        iconB grow=1 icon=cross rect=1655,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1679,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=1679,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=1682,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=1693,18,48,14
-        textB text="New Request 8" rect=1749,16,96,16
-        flow w=12 alignSelf=4 rect=1853,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1865,6,24,36
-        iconB grow=1 icon=cross rect=1865,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1889,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=1889,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=1892,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=1903,18,48,14
-        textB text="New Request 9" rect=1959,16,96,16
-        flow w=12 alignSelf=4 rect=2063,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2075,6,24,36
-        iconB grow=1 icon=cross rect=2075,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2099,6,218,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=2099,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=2102,6,191,36
-        textB text="GET" w=48 fg=method.GET small=true rect=2113,18,48,14
-        textB text="New Request 10" rect=2169,16,104,16
-        flow w=12 alignSelf=4 rect=2281,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2293,6,24,36
-        iconB grow=1 icon=cross rect=2293,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2317,6,218,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=2317,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=2320,6,191,36
-        textB text="GET" w=48 fg=method.GET small=true rect=2331,18,48,14
-        textB text="New Request 11" rect=2387,16,104,16
-        flow w=12 alignSelf=4 rect=2499,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2511,6,24,36
-        iconB grow=1 icon=cross rect=2511,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2535,6,218,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=2535,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=2538,6,191,36
-        textB text="GET" w=48 fg=method.GET small=true rect=2549,18,48,14
-        textB text="New Request 12" rect=2605,16,104,16
-        flow w=12 alignSelf=4 rect=2717,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2729,6,24,36
-        iconB grow=1 icon=cross rect=2729,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2753,6,218,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=2753,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=2756,6,191,36
-        textB text="GET" w=48 fg=method.GET small=true rect=2767,18,48,14
-        textB text="New Request 13" rect=2823,16,104,16
-        flow w=12 alignSelf=4 rect=2935,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2947,6,24,36
-        iconB grow=1 icon=cross rect=2947,6,24,36
-    flow borderInset=12 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=2971,6,218,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=2971,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=2974,6,191,36
-        textB text="GET" w=48 fg=method.GET small=true rect=2985,18,48,14
-        textB text="New Request 14" rect=3041,16,104,16
-        flow w=12 alignSelf=4 rect=3153,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=3165,6,24,36
-        iconB grow=1 icon=cross rect=3165,6,24,36
-  flow w=40 tip=New request (Ctrl+T) onClick=true rect=980,6,40,36
-    iconB grow=1 icon=plus rect=980,6,40,36
+flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,1020,40
+  hscrollB grow=1 clip=true rect=0,6,980,34
+    flow onRightClick=true onMiddleClick=true rect=18,6,202,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=18,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=21,6,175,34
+        textB text="GET" w=48 fg=method.GET small=true rect=31,17,48,14
+        textB text="Search Repos" rect=87,15,89,16
+        flow w=12 alignSelf=4 rect=184,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=196,6,24,34
+        iconB grow=1 icon=cross rect=196,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=220,6,197,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=220,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=223,6,170,34
+        textB text="GET" w=48 fg=method.GET small=true rect=233,17,48,14
+        textB text="New Request" rect=289,15,84,16
+        flow w=12 alignSelf=4 rect=381,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=393,6,24,34
+        iconB grow=1 icon=cross rect=393,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=417,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=417,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=420,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=430,17,48,14
+        textB text="New Request 2" rect=486,15,96,16
+        flow w=12 alignSelf=4 rect=590,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=602,6,24,34
+        iconB grow=1 icon=cross rect=602,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=626,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=626,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=629,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=639,17,48,14
+        textB text="New Request 3" rect=695,15,96,16
+        flow w=12 alignSelf=4 rect=799,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=811,6,24,34
+        iconB grow=1 icon=cross rect=811,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=835,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=835,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=838,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=848,17,48,14
+        textB text="New Request 4" rect=904,15,96,16
+        flow w=12 alignSelf=4 rect=1008,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1020,6,24,34
+        iconB grow=1 icon=cross rect=1020,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1044,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=1044,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=1047,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=1057,17,48,14
+        textB text="New Request 5" rect=1113,15,96,16
+        flow w=12 alignSelf=4 rect=1217,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1229,6,24,34
+        iconB grow=1 icon=cross rect=1229,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1253,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=1253,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=1256,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=1266,17,48,14
+        textB text="New Request 6" rect=1322,15,96,16
+        flow w=12 alignSelf=4 rect=1426,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1438,6,24,34
+        iconB grow=1 icon=cross rect=1438,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1462,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=1462,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=1465,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=1475,17,48,14
+        textB text="New Request 7" rect=1531,15,96,16
+        flow w=12 alignSelf=4 rect=1635,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1647,6,24,34
+        iconB grow=1 icon=cross rect=1647,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1671,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=1671,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=1674,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=1684,17,48,14
+        textB text="New Request 8" rect=1740,15,96,16
+        flow w=12 alignSelf=4 rect=1844,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=1856,6,24,34
+        iconB grow=1 icon=cross rect=1856,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=1880,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=1880,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=1883,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=1893,17,48,14
+        textB text="New Request 9" rect=1949,15,96,16
+        flow w=12 alignSelf=4 rect=2053,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2065,6,24,34
+        iconB grow=1 icon=cross rect=2065,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2089,6,217,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=2089,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=2092,6,190,34
+        textB text="GET" w=48 fg=method.GET small=true rect=2102,17,48,14
+        textB text="New Request 10" rect=2158,15,104,16
+        flow w=12 alignSelf=4 rect=2270,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2282,6,24,34
+        iconB grow=1 icon=cross rect=2282,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2306,6,217,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=2306,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=2309,6,190,34
+        textB text="GET" w=48 fg=method.GET small=true rect=2319,17,48,14
+        textB text="New Request 11" rect=2375,15,104,16
+        flow w=12 alignSelf=4 rect=2487,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2499,6,24,34
+        iconB grow=1 icon=cross rect=2499,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2523,6,217,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=2523,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=2526,6,190,34
+        textB text="GET" w=48 fg=method.GET small=true rect=2536,17,48,14
+        textB text="New Request 12" rect=2592,15,104,16
+        flow w=12 alignSelf=4 rect=2704,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2716,6,24,34
+        iconB grow=1 icon=cross rect=2716,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=2740,6,217,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=2740,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=2743,6,190,34
+        textB text="GET" w=48 fg=method.GET small=true rect=2753,17,48,14
+        textB text="New Request 13" rect=2809,15,104,16
+        flow w=12 alignSelf=4 rect=2921,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=2933,6,24,34
+        iconB grow=1 icon=cross rect=2933,6,24,34
+    flow borderInset=12 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=2957,6,217,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=2957,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=2960,6,190,34
+        textB text="GET" w=48 fg=method.GET small=true rect=2970,17,48,14
+        textB text="New Request 14" rect=3026,15,104,16
+        flow w=12 alignSelf=4 rect=3138,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=3150,6,24,34
+        iconB grow=1 icon=cross rect=3150,6,24,34
+  flow w=40 tip=New request (Ctrl+T) onClick=true rect=980,6,40,34
+    iconB grow=1 icon=plus rect=980,6,40,34

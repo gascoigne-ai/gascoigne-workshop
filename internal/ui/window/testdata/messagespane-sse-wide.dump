@@ -2,11 +2,11 @@ flow grow=1 rect=0,0,1024,300
   plain h=12 grow=1 rect=0,0,1024,12
   flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=0,12,1024,36
     textB text="Not connected" fg=muted small=true rect=12,23,77,14
-    plain grow=1 rect=95,30,668,0
-    flow h=24 padL=10 padR=10 minW=116 bg=sunken control=button shrink=true lighten=true onClick=true rect=769,18,119,24
-      textB text="Auto-reconnect" grow=1 fg=chip-text ellipsis=true center=true rect=779,18,99,24
-    flow h=24 padL=10 padR=10 minW=56 bg=sunken control=button tip=Send a ping frame lighten=true onClick=true rect=894,18,56,24
-      textB text="Ping" grow=1 fg=chip-text ellipsis=true center=true rect=904,18,36,24
-    flow h=24 padL=10 padR=10 minW=56 bg=sunken control=button tip=Empty the message log lighten=true onClick=true rect=956,18,56,24
-      textB text="Clear" grow=1 fg=chip-text ellipsis=true center=true rect=966,18,36,24
+    plain grow=1 rect=95,30,678,0
+    flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=779,18,119,24
+      textB text="Auto-reconnect" grow=1 fg=chip-text ellipsis=true center=true rect=789,18,99,24
+    flow h=24 padL=10 padR=10 bg=sunken control=button tip=Send a ping frame lighten=true onClick=true rect=904,18,48,24
+      textB text="Ping" grow=1 fg=chip-text ellipsis=true center=true rect=914,18,28,24
+    flow h=24 padL=10 padR=10 bg=sunken control=button tip=Empty the message log lighten=true onClick=true rect=958,18,54,24
+      textB text="Clear" grow=1 fg=chip-text ellipsis=true center=true rect=968,18,34,24
   codeB grow=1 bg=sunken rect=0,48,1024,252

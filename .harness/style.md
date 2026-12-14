@@ -6,7 +6,7 @@ The one document for how the UI looks: the rules a view follows, the visual lang
 
 These are hard rules (`rules.md` makes them part of the repo's rules).
 
-- **Tokens, never literals.** Colors, spacing, sizes and font sizes in a view or widget come from the color tokens and size roles of the toolkit's `core` (`Sizes`, read from `ctx.Sizes`); the app adds its own tokens (`method.*`, `json.*`, `collection.*`) in `internal/ui/theme/themes/*.json`. A view reads them from `core` and `ctx.Sizes` (`ctx.Sizes.Gutter`) and the app's named widths (`sizes.WrapChipW`). No sizing call under `internal/ui` holds an integer literal above 1 (`e2e/sizeliterals_test.go`; only `ui/sizes/sizes.go` is exempt).
+- **Tokens, never literals.** Colors, spacing, sizes and font sizes in a view or widget come from the color tokens and size roles of the toolkit's `core` (`Sizes`, read from `ctx.Sizes`); the app adds its own tokens (`method.*`, `json.*`, `collection.*`) in `internal/ui/theme/themes/*.json`. A view reads them from `core` and `ctx.Sizes` (`ctx.Sizes.Gutter`) and the app's size rules (`sizes.ActionWOf`). No sizing call under `internal/ui` holds an integer literal above 1 (`e2e/sizeliterals_test.go`; only `ui/sizes/sizes.go` is exempt).
 - **Corners through the theme.** A component takes its radius from `view.Control(name)` or `Ctx.Radius(name)`, so the Corners setting reaches it. A square fill in a rounded panel is a bug. Tabs are square by choice (section 4); toasts do not follow this yet (Not done).
 - **Icon-only controls have a tooltip**, and buttons and tabs name their shortcut in it (`Component.hint`; `window_focusorder_test.go` holds it).
 - **Contrast is tested.** The palettes hold their ratios in `theming/palette_test.go`; `TestNonTextElementsAreVisible` holds the floors for borders, rules, icons and row states. A color change that breaks them is a change of these rules, not of a test.
@@ -33,7 +33,7 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | `SlimH` | `BaseLine` + 2U | 20 | pills, and buttons in the status bar |
 | `NoteH` | `BaseSmallLine` + 2U | 18 | one-line notes |
 
-**Sizes follow the faces.** `Ctx.Sizes` (`SizesFor(line, small)`) applies these rules to the line heights of the faces the context really draws with, so a larger text size never clips a row. It is recomputed in `NewCtx`, `SetTheme` and `SetFonts`, never in `SetScale` (the scale multiplies at draw time). The UI line is clamped to 13..28 (a 24 px font has a line near 27, so the largest Text size is not cut short) and the small line to 1..line; spacings never move. Toolkit widgets read them: Go views write `HOf(core.RowOf)`, `WOf(core.IconBtnOf)` or `SeparatorOf(f)`, which `Layout` resolves from `ctx.Sizes` on every pass (a later `H` or `W` replaces the role), and widgets with a `*Ctx` read `ctx.Sizes` directly (`MenuRowHeight(ctx)`). The constants in the tables are the same rules for the default faces (`DefaultSizes()` equals them) and stay only for code outside the toolkit that still uses them (`MenuRowH`, ...). The app's views follow the same rule: Go code writes `HOf(core.CompactOf)` or `ctx.Sizes.Row`, and a width that holds a label is one named constant per role in `internal/ui/sizes` (`sizes.WrapChipW`), so a view holds no raw size. Text size therefore moves the app's rows, bars and chips too. Dialog widths follow the units too: `DialogW` 380 (a message dialog) and `DialogButtonMinW` 80 (5 dialog steps).
+**Sizes follow the faces.** `Ctx.Sizes` (`SizesFor(line, small)`) applies these rules to the line heights of the faces the context really draws with, so a larger text size never clips a row. It is recomputed in `NewCtx`, `SetTheme` and `SetFonts`, never in `SetScale` (the scale multiplies at draw time). The UI line is clamped to 13..28 (a 24 px font has a line near 27, so the largest Text size is not cut short) and the small line to 1..line; spacings never move. Toolkit widgets read them: Go views write `HOf(core.RowOf)`, `WOf(core.IconBtnOf)` or `SeparatorOf(f)`, which `Layout` resolves from `ctx.Sizes` on every pass (a later `H` or `W` replaces the role), and widgets with a `*Ctx` read `ctx.Sizes` directly (`MenuRowHeight(ctx)`). The constants in the tables are the same rules for the default faces (`DefaultSizes()` equals them) and stay only for code outside the toolkit that still uses them (`MenuRowH`, ...). The app's views follow the same rule: Go code writes `HOf(core.CompactOf)` or `ctx.Sizes.Row`, a button or chip is as wide as its label and padding (at least `sizes.ActionWOf` for an action, `sizes.ChipW` for neighbours that must match), and any other width is a rule in `internal/ui/sizes`, so a view holds no raw size. Text size therefore moves the app's rows, bars and chips too. Dialog widths follow the units too: `DialogW` 380 (a message dialog) and `DialogButtonMinW` 80 (5 dialog steps).
 
 **Spacing steps** are named multiples of `Unit`; each role constant is one step:
 
@@ -73,6 +73,19 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | Header (`HeaderOf`) | `DialogTitleH` | 44 |
 | Sidebar, default width (`SidebarOf`) | 16 dialog steps | 256 |
 | Action button, least width (`ActionWOf`) | `DialogButtonMinW` | 80 |
+| Segmented group and chips that cycle (`ChipW`) | widest label + 2 `ButtonPadX` | by label |
+| Message composer bar (`ComposerOf`) | `RowH` + 2 `LooseGap` | 44 |
+| Form label column: a field, a setting (`LabelColumnOf`, `SettingColumnOf`) | 15, 20 loose steps | 120, 160 |
+| MCP list (`MCPListWOf`) | `SidebarOf` | 256 |
+| Log dialog (`LogWOf`, `LogHOf`) | 205 near steps; `DialogMaxH` inside `DialogMargin` | 820 x 560 |
+| Environment chip, most (`EnvMaxWOf`) | 25 loose steps | 200 |
+| gRPC method chip (`GRPCMethodWOf`) | 25 loose steps | 200 |
+| Response item count (`CountWOf`) | 4 dialog steps | 64 |
+| Tab and tree badge slots (`TabBadgeWOf`, `TreeBadgeWOf`) | 6, 5 loose steps | 48, 40 |
+| Collection stripe (`StripeWOf`) | a hair and a half | 3 |
+| New-request slot, least title width (`NewTabWOf`, `TitleMinWOf`) | 5, 6 loose steps | 40, 48 |
+
+The body type chips are the one segmented group that keeps natural widths: at the widest label's width the seven do not fit the request pane.
 
 **The variables** every size starts from are stated on both built-in themes by `internal/ui/theme/design.go`: unit 2, leading 0 (compact; 2 is comfortable) and the spacing steps of the table above. A user theme's own `metrics` block wins. The radii stay in the theme files.
 
@@ -215,7 +228,7 @@ Every dialog is a modal floating panel over a dimmed scrim (`widget.Dialog`, `Re
 **Proto (gRPC).** Padded `Gutter`, gap 8, like Auth: a `RowH` row of two choice chips, *Reflection* and *Proto files*. Reflection shows one muted line, "Methods come from the server's reflection". Proto files shows two lists, each a caption (FILES, IMPORT PATHS), its rows (a `Sunken` path field `RowH` high that grows, then a Remove icon button `IconBtnW` x `CompactH` with the trash icon, gap `TightGap`) and its add button (*Add file...*, *Add path*). Problems found in the files follow, one small `Error` line each, `file:line:col: message`.
 
 **Sidebar.**
-- The header row holds the two modes as icon chips (`segment-icon-chip`: a folder for *Collections*, a clock for *History*, `ModeChipW` wide, the tooltip names the mode), the lit one a primary button, then the filter growing; right-click on the folder chip opens the collection menu.
+- The header row holds the two modes as icon chips (`segment-icon-chip`: a folder for *Collections*, a clock for *History*, `IconBtnW` wide, the tooltip names the mode), the lit one a primary button, then the filter growing; right-click on the folder chip opens the collection menu.
 - With no collection open, the tree's place holds, on `Sunken` padded `Gutter` with gap 8: a muted note "No collection is open", then *Open collection folder...* and *New collection...*, `RowH` high and as wide as the sidebar. Nothing is made on disk until one is pressed.
 - A collection's root row looks like a folder row (same height, indent, disclosure triangle, no icon of its own) except that its name is bold, also in the pieces the filter splits it into, so where one collection ends and the next begins reads at a glance. Folder and request names stay regular.
 - Dragging a node onto a row outlines the row in `AccentLine`; while Alt is held the outline is `OK`, the cue that releasing copies.

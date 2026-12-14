@@ -14,7 +14,7 @@ import (
 func (c *Component) View(ctx *w.Ctx) Node {
 	gutter := ctx.Sizes.Gutter
 	return Row(HOf(sizes.HeaderOf), PadX(gutter), Bg(w.Hero), Control("hero"),
-		Text(c.deps.Title.Title(), Bold(), Ellipsis(), Shrink(), MinW(sizes.TitleMinW), Color(w.HeroText)),
+		Text(c.deps.Title.Title(), Bold(), Ellipsis(), Shrink(), MinWOf(sizes.TitleMinWOf), Color(w.HeroText)),
 		Spacer(),
 		c.chip.View(ctx),
 		Spacer(W(gutter)),

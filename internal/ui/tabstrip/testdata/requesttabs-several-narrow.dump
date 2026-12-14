@@ -1,36 +1,36 @@
-flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,42
-  hscrollB grow=1 clip=true rect=0,6,380,36
-    flow onRightClick=true onMiddleClick=true rect=18,6,203,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=18,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=21,6,176,36
-        textB text="GET" w=48 fg=method.GET small=true rect=32,18,48,14
-        textB text="Search Repos" rect=88,16,89,16
-        flow w=12 alignSelf=4 rect=185,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=197,6,24,36
-        iconB grow=1 icon=cross rect=197,6,24,36
-    flow borderInset=12 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=221,6,210,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=221,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=224,6,183,36
-        textB text="GET" w=48 fg=method.GET small=true rect=235,18,48,14
-        textB text="Repository Info" rect=291,16,96,16
-        flow w=12 alignSelf=4 rect=395,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=407,6,24,36
-        iconB grow=1 icon=cross rect=407,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=431,6,146,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=431,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=434,6,119,36
-        textB text="WS" w=48 fg=muted small=true rect=445,18,48,14
-        textB text="Echo" rect=501,16,32,16
-        flow w=12 alignSelf=4 rect=541,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=553,6,24,36
-        iconB grow=1 icon=cross rect=553,6,24,36
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=577,6,175,36
-      flow w=3 bg=collection.0 alignSelf=4 rect=577,6,3,36
-      flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=580,6,148,36
-        textB text="MCP" w=48 fg=muted small=true rect=591,18,48,14
-        textB text="List Tools" rect=647,16,61,16
-        flow w=12 alignSelf=4 rect=716,6,12,36
-      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=728,6,24,36
-        iconB grow=1 icon=cross rect=728,6,24,36
-  flow w=40 tip=New request (Ctrl+T) onClick=true rect=380,6,40,36
-    iconB grow=1 icon=plus rect=380,6,40,36
+flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,40
+  hscrollB grow=1 clip=true rect=0,6,380,34
+    flow onRightClick=true onMiddleClick=true rect=18,6,202,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=18,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=21,6,175,34
+        textB text="GET" w=48 fg=method.GET small=true rect=31,17,48,14
+        textB text="Search Repos" rect=87,15,89,16
+        flow w=12 alignSelf=4 rect=184,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=196,6,24,34
+        iconB grow=1 icon=cross rect=196,6,24,34
+    flow borderInset=12 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=220,6,209,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=220,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=223,6,182,34
+        textB text="GET" w=48 fg=method.GET small=true rect=233,17,48,14
+        textB text="Repository Info" rect=289,15,96,16
+        flow w=12 alignSelf=4 rect=393,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=405,6,24,34
+        iconB grow=1 icon=cross rect=405,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=429,6,145,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=429,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=432,6,118,34
+        textB text="WS" w=48 fg=muted small=true rect=442,17,48,14
+        textB text="Echo" rect=498,15,32,16
+        flow w=12 alignSelf=4 rect=538,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=550,6,24,34
+        iconB grow=1 icon=cross rect=550,6,24,34
+    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=574,6,174,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=574,6,3,34
+      flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=577,6,147,34
+        textB text="MCP" w=48 fg=muted small=true rect=587,17,48,14
+        textB text="List Tools" rect=643,15,61,16
+        flow w=12 alignSelf=4 rect=712,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=724,6,24,34
+        iconB grow=1 icon=cross rect=724,6,24,34
+  flow w=40 tip=New request (Ctrl+T) onClick=true rect=380,6,40,34
+    iconB grow=1 icon=plus rect=380,6,40,34

@@ -102,7 +102,7 @@ func (a *Component) sentCandidates(folder string) []collections.Entry {
 
 // Badge is the method label shown before a request's name.
 func (a *Component) Badge(protocol request.Protocol, method string) Node {
-	return Text(theme.RequestBadge(protocol, method), Small(), Color(theme.MethodToken(method)), W(sizes.BadgeSlot(a.ctx, sizes.BadgeW)))
+	return Text(theme.RequestBadge(protocol, method), Small(), Color(theme.MethodToken(method)), W(sizes.BadgeSlot(a.ctx, sizes.TreeBadgeWOf(a.ctx.Sizes))))
 }
 
 // sidebarHost is what the sidebar asks of the App (sidebar.Deps). The store

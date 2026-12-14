@@ -60,11 +60,10 @@ func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) N
 		gutter := ctx.Sizes.Gutter
 		return Col(Grow(1),
 			Spacer(H(gutter)),
-			// written out, a copy of widget.Toolbar, as in the text view's
-			Row(H(ctx.Sizes.Toolbar), PadX(gutter), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter), BorderB(w.Border),
+			widget.Toolbar(GapOf(w.TightGapOf),
 				Text(state.pictureInfo, Small(), Muted()),
 				Spacer(),
-				widget.Button("Save", W(sizes.SaveBtnW), H(ctx.Sizes.Compact), OnClick(func() { c.saveBody(tab) }), Tooltip("Save the image to a file")),
+				widget.Button("Save", MinWOf(sizes.ActionWOf), H(ctx.Sizes.Compact), OnClick(func() { c.saveBody(tab) }), Tooltip("Save the image to a file")),
 			),
 			widget.Image(state.shown, Grow(1), Bg(w.Sunken), Tooltip("The image, scaled down to fit")),
 		)
@@ -76,18 +75,18 @@ func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) N
 	gutter, compactH, iconBtnW := ctx.Sizes.Gutter, ctx.Sizes.Compact, ctx.Sizes.IconBtnW
 	openHistory := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.historyMenu(tab)) }
 	openMenu := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.menuItems(ctx, tab)) }
+	modeW := sizes.ChipW(ctx, "Compact", "Pretty", "Raw")
 	return Col(Grow(1),
 		// same top inset as the request pane, so first rows line up
 		Spacer(H(gutter)),
-		// written out, a copy of widget.Toolbar, as in the picture's
-		Row(H(ctx.Sizes.Toolbar), PadX(gutter), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter), BorderB(w.Border),
-			widget.SegmentChip("Compact", state.look.Compact(), W(sizes.CompactChipW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Compact) })),
-			widget.SegmentChip("Pretty", state.look.Mode == viewer.Pretty, W(sizes.PrettyChipW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Pretty) })),
-			widget.SegmentChip("Raw", state.look.Raw(), W(sizes.RawChipW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Raw) })),
+		widget.Toolbar(GapOf(w.TightGapOf),
+			widget.SegmentChip("Compact", state.look.Compact(), W(modeW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Compact) })),
+			widget.SegmentChip("Pretty", state.look.Mode == viewer.Pretty, W(modeW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Pretty) })),
+			widget.SegmentChip("Raw", state.look.Raw(), W(modeW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Raw) })),
 			Row(W(gutter)),
-			widget.SegmentChip("Wrap", state.view.Wrap, W(sizes.WrapChipW), H(compactH), OnClick(func() { c.toggleWrap(tab) })),
+			widget.SegmentChip("Wrap", state.view.Wrap, H(compactH), OnClick(func() { c.toggleWrap(tab) })),
 			Spacer(),
-			If(len(tab.Earlier) > 0, widget.Button("History", W(sizes.HistoryBtnW), H(compactH), OnClickAt(openHistory), Tooltip("Earlier responses of this request"))),
+			If(len(tab.Earlier) > 0, widget.Button("History", H(compactH), OnClickAt(openHistory), Tooltip("Earlier responses of this request"))),
 			widget.IconButton(widget.Icon("search", Grow(1)), W(iconBtnW), H(compactH), OnClick(c.OpenFind), Tooltip(c.deps.Hints.Hint("Find in response", "find"))),
 			widget.IconButton(widget.Icon("copy", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.copyBody(ctx, tab) }), Tooltip("Copy the response body")),
 			widget.IconButton(widget.Icon("prompt", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.copyCurl(ctx, tab) }), Tooltip("Copy the request as a cURL command")),
@@ -105,7 +104,7 @@ func (c *Component) findBar(ctx *w.Ctx, tab *tabs.Tab) Node {
 	count := viewer.Count(state.find.Text, len(state.view.Matches()), state.look.Match)
 	return Row(H(ctx.Sizes.Row), PadX(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap), BorderB(w.Border),
 		widget.Field(&state.find, Grow(1), widget.Placeholder("Find"), OnChange(func() { c.runFind(tab) }), widget.OnEnter(func() { c.findEnter(ctx, tab) }), widget.TextMenu(&state.find)),
-		Text(count, Small(), Muted(), W(sizes.CountW)),
+		Text(count, Small(), Muted(), WOf(sizes.CountWOf)),
 		widget.IconButton(widget.Icon("chevron-up", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.findStep(tab, -1) }), Tooltip("Previous match")),
 		widget.IconButton(widget.Icon("chevron-down", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.findStep(tab, 1) }), Tooltip("Next match")),
 		widget.IconButton(widget.Icon("cross", Grow(1)), W(iconBtnW), H(compactH), OnClick(func() { c.CloseFind(tab) }), Tooltip("Close search (Esc)")),

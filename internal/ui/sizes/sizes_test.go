@@ -10,8 +10,8 @@ import (
 	"github.com/gascoigne-ai/uitoolkit/core"
 )
 
-// sizesFor are the sizes a window has at the interface font size and leading.
-func sizesFor(t *testing.T, fontSize, leading int) core.Sizes {
+// ctxFor is a window's context at the interface font size and leading.
+func ctxFor(t *testing.T, fontSize, leading int) *core.Ctx {
 	t.Helper()
 	prefs := settings.Default()
 	prefs.FontSize = fontSize
@@ -21,7 +21,13 @@ func sizesFor(t *testing.T, fontSize, leading int) core.Sizes {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return ctx.Sizes
+	return ctx
+}
+
+// sizesFor are the sizes of that context.
+func sizesFor(t *testing.T, fontSize, leading int) core.Sizes {
+	t.Helper()
+	return ctxFor(t, fontSize, leading).Sizes
 }
 
 func TestSizesAtTheDefaultFontSize(t *testing.T) {
@@ -39,6 +45,21 @@ func TestSizesAtTheDefaultFontSize(t *testing.T) {
 		{"header", sizes.HeaderOf(at), 44},
 		{"sidebar", sizes.SidebarOf(at), 256},
 		{"action button", sizes.ActionWOf(at), 80},
+		{"count slot", sizes.CountWOf(at), 64},
+		{"gRPC method chip", sizes.GRPCMethodWOf(at), 200},
+		{"tree badge slot", sizes.TreeBadgeWOf(at), 40},
+		{"tab badge slot", sizes.TabBadgeWOf(at), 48},
+		{"collection stripe", sizes.StripeWOf(at), 3},
+		{"new tab slot", sizes.NewTabWOf(at), 40},
+		{"header title, least", sizes.TitleMinWOf(at), 48},
+		{"environment chip, most", sizes.EnvMaxWOf(at), 200},
+		{"message composer bar", sizes.ComposerOf(at), 44},
+		{"form label column", sizes.LabelColumnOf(at), 120},
+		{"settings label column", sizes.SettingColumnOf(at), 160},
+		{"log dialog", sizes.LogWOf(at), 820},
+		{"MCP list", sizes.MCPListWOf(at), 256},
+		{"log dialog height in an 800 window", sizes.LogHOf(at, 800), 560},
+		{"log dialog height in a low window", sizes.LogHOf(at, 400), 320},
 	}
 	for _, tc := range cases {
 		if tc.got != tc.want {
@@ -93,5 +114,16 @@ func TestBarsHoldTheirControlsAtEveryFontSizeAndDensity(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAChipIsItsLabelAndPaddingAndAGroupTakesTheWidest(t *testing.T) {
+	ctx := ctxFor(t, settings.Default().FontSize, 0)
+	pad := 2 * ctx.Sizes.ButtonPadX
+	if got, want := sizes.ChipW(ctx, "Raw"), ctx.Width(ctx.F.UI, "Raw")+pad; got != want {
+		t.Errorf("one label: %d, want %d", got, want)
+	}
+	if got, want := sizes.ChipW(ctx, "Raw", "Compact", "Pretty"), ctx.Width(ctx.F.UI, "Compact")+pad; got != want {
+		t.Errorf("a group: %d, want %d", got, want)
 	}
 }

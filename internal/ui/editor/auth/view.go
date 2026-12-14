@@ -6,6 +6,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
@@ -35,20 +36,19 @@ type authField struct {
 type authType struct {
 	id     request.AuthType
 	label  string
-	width  int
 	fields []authField
 }
 
 var authTypes = []authType{
-	{id: request.AuthNone, label: "None", width: 64},
-	{id: request.AuthBearer, label: "Bearer", width: 72, fields: []authField{
+	{id: request.AuthNone, label: "None"},
+	{id: request.AuthBearer, label: "Bearer", fields: []authField{
 		{id: requestedit.AuthToken, label: "Token", secret: true},
 	}},
-	{id: request.AuthBasic, label: "Basic", width: 64, fields: []authField{
+	{id: request.AuthBasic, label: "Basic", fields: []authField{
 		{id: requestedit.AuthUser, label: "User"},
 		{id: requestedit.AuthPassword, label: "Password", secret: true},
 	}},
-	{id: request.AuthAPIKey, label: "API key", width: 80, fields: []authField{
+	{id: request.AuthAPIKey, label: "API key", fields: []authField{
 		{id: requestedit.AuthKeyName, label: "Name"},
 		{id: requestedit.AuthKeyValue, label: "Value", secret: true},
 		{label: "Add to",
@@ -66,6 +66,15 @@ func authTypeOf(id request.AuthType) authType {
 	return authTypes[0]
 }
 
+// typeLabels are the labels of the type chooser, one segmented group.
+func typeLabels() []string {
+	labels := make([]string, len(authTypes))
+	for i, described := range authTypes {
+		labels[i] = described.label
+	}
+	return labels
+}
+
 // authFieldByID finds a field in any type.
 func authFieldByID(id requestedit.AuthField) (authField, bool) {
 	for _, described := range authTypes {
@@ -78,17 +87,15 @@ func authFieldByID(id requestedit.AuthField) (authField, bool) {
 	return authField{}, false
 }
 
-// authChoiceChipWidth is the width of every chip of a chooser field.
-const authChoiceChipWidth = 70
-
 // View is the Auth pane of tab: a type chooser and the fields of that type.
 // scroll is the pane's scroll state.
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	current := authTypeOf(tab.Req.Auth.Type)
 	hasSecret := slices.ContainsFunc(current.fields, func(field authField) bool { return field.secret })
+	typeW := sizes.ChipW(ctx, typeLabels()...)
 	typeChip := func(_ int, at authType) Node {
 		pick := func() { c.edit(tab, requestedit.AuthTypeChosen{Type: at.id}) }
-		return widget.SegmentChip(at.label, at.id == current.id, W(at.width), OnClick(pick))
+		return widget.SegmentChip(at.label, at.id == current.id, W(typeW), OnClick(pick))
 	}
 	fieldRow := func(_ int, field authField) Node { return c.authFieldRow(ctx, tab, field) }
 	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
@@ -109,12 +116,17 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) 
 func (c *Component) authFieldRow(ctx *w.Ctx, tab *tabs.Tab, field authField) Node {
 	if field.choices != nil {
 		stored := tab.Req.Auth.KeyIn
+		var labels []string
+		for _, choice := range field.choices {
+			labels = append(labels, choice.label)
+		}
+		chipW := sizes.ChipW(ctx, labels...)
 		choiceChip := func(_ int, choice authChoice) Node {
 			pick := func() { c.edit(tab, requestedit.AuthKeyInChosen{In: choice.id}) }
 			lit := stored == choice.id || (stored == "" && choice.id == request.KeyInHeader)
-			return widget.SegmentChip(choice.label, lit, W(authChoiceChipWidth), OnClick(pick))
+			return widget.SegmentChip(choice.label, lit, W(chipW), OnClick(pick))
 		}
-		return widget.FormRow(field.label, 120,
+		return widget.FormRow(field.label, sizes.LabelColumnOf(ctx.Sizes),
 			Row(Gap(ctx.Sizes.TightGap),
 				For(field.choices, choiceChip),
 			),
@@ -123,7 +135,7 @@ func (c *Component) authFieldRow(ctx *w.Ctx, tab *tabs.Tab, field authField) Nod
 	input := c.Field(tab, field.id)
 	input.Masked = field.secret && !c.state(tab).showSecrets
 	sync := func() { c.edit(tab, requestedit.AuthFieldSet{Field: field.id, Value: input.Text}) }
-	return widget.FormRow(field.label, 120,
+	return widget.FormRow(field.label, sizes.LabelColumnOf(ctx.Sizes),
 		widget.Field(input, Grow(1), Bg(w.Sunken), OnChange(sync), widget.TextMenu(input)),
 	)
 }
