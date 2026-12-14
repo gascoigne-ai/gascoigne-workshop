@@ -116,8 +116,9 @@ func (world *world) click(posX, posY int) {
 
 // tabX is the left edge and width of tab index, from the layout of the
 // view: 14px before the badge slot, 8px gaps, the name, a fixed slot for
-// the unsaved dot and a 24px close button. Nothing but the name changes a
-// tab's width.
+// the unsaved dot and a 24px close button. Only the name, and the folder
+// shown when another tab has that name, change a tab's width; no test that
+// uses this clashes.
 func (world *world) tabX(index int) (left, width int) {
 	x := 0
 	for i, tab := range world.fake.Tabs() {
