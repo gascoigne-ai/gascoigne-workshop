@@ -130,6 +130,8 @@ The look follows the gascoigne CLI dashboard (`theming.Dark`/`Light` doc, `TestP
 
 An unknown token draws in `Text`, so a typo stays visible.
 
+The light theme's method colors are `GET` `#14753f`, `POST` `#9c500a`, `PUT` `#1c68a8`, `DELETE` `#c42318` and `PATCH` `#7a1f3d`: small text, so each holds 4.5:1 on `Bg`, `Sunken`, `Frame`, `Panel` and `Hover` (`TestLightMethodColorsAreReadable`). On `Selected` they stay under it.
+
 ### Type
 
 - The interface font is the embedded Go font, code the Go Mono font; the user may pick installed families (Settings, `uitoolkit/desktop/fonts`). A saved family that is not installed draws in the Go font.

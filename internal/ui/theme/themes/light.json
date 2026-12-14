@@ -1,10 +1,10 @@
 {
   "colors": {
-    "method.GET": "#17804a",
-    "method.POST": "#a8570c",
-    "method.PUT": "#1f6fb2",
+    "method.GET": "#14753f",
+    "method.POST": "#9c500a",
+    "method.PUT": "#1c68a8",
     "method.PATCH": "#7a1f3d",
-    "method.DELETE": "#d1281b",
+    "method.DELETE": "#c42318",
     "collection.0": "#0b7fa8",
     "collection.1": "#6c3fc7",
     "collection.2": "#6b8a0a",

@@ -138,3 +138,18 @@ func TestCustomColorLookup(t *testing.T) {
 		t.Fatal("text is not customizable")
 	}
 }
+
+// A method name is small text on a tree row, so it is readable on the light
+// theme's surfaces and on a row under the pointer.
+func TestLightMethodColorsAreReadable(t *testing.T) {
+	light := ThemeFor("light", FontSizes{})
+	surfaces := []core.Token{core.Bg, core.Sunken, core.Frame, core.Panel, core.Hover}
+	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
+		ink := light.Color(MethodToken(method))
+		for _, surface := range surfaces {
+			if ratio := core.ContrastRatio(ink, light.Color(surface)); ratio < NormalRatio {
+				t.Errorf("%s on %s has contrast %.2f, want at least %.1f", method, surface, ratio, NormalRatio)
+			}
+		}
+	}
+}
