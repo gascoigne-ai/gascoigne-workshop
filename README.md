@@ -41,7 +41,14 @@ code. Rules and design notes live in [`.harness/`](.harness).
 
 ## Install
 
-With Homebrew (Linux amd64 and arm64, macOS arm64):
+With Homebrew. On macOS (arm64) it is a cask, so the app lands in `/Applications`:
+
+```sh
+brew tap gascoigne-ai/tap https://github.com/gascoigne-ai/tap
+brew install --cask gascoigne-workshop-beta
+```
+
+On Linux (amd64 and arm64) it is a formula:
 
 ```sh
 brew tap gascoigne-ai/tap https://github.com/gascoigne-ai/tap
@@ -51,9 +58,13 @@ brew install gascoigne-workshop-beta
 
 Or download a beta from the
 [releases](https://github.com/gascoigne-ai/gascoigne-workshop/releases): a Linux tarball or a macOS
-arm64 app bundle. These download the renderer library (wgpu-native, from its GitHub release, checked
-against a pinned sha256) on the first run; Homebrew installs it with the program, which then
-downloads nothing. Or build from source.
+arm64 app bundle. The Linux tarball downloads the renderer library (wgpu-native, from its GitHub
+release, checked against a pinned sha256) on the first run; Homebrew installs it with the program,
+which then downloads nothing. The macOS app carries the library in `Contents/Frameworks` and is
+signed ad hoc (no Apple developer account, not notarized): a copy downloaded in a browser is
+quarantined, so open it once with right click, Open, or run
+`xattr -dr com.apple.quarantine "Gascoigne Workshop.app"`; the cask does that for you. Or build from
+source.
 
 On Linux the window needs X11 (XWayland under Wayland) and a Vulkan driver.
 

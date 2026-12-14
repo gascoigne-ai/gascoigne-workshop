@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- macOS: Homebrew installs the app as a cask (`brew install --cask gascoigne-workshop-beta`), so it shows up in `/Applications`, Spotlight and Launchpad. The app carries the renderer library inside the bundle (no download on the first run) and is signed ad hoc, not notarized. The Linux install stays a formula.
+
 ## 0.1.0 beta.2 (2026-12-12)
 
 - A URL typed without a scheme gets the protocol's default one when you send it (`https://` for REST, `wss://` for WebSocket and so on).
