@@ -29,7 +29,9 @@ flowchart LR
   states the variables they start from on the built-in themes. `e2e/sizeliterals_test.go` type-checks `internal/ui` (`go/types`, over the
   export data `go list -export` names) and rejects a numeric constant above 1 that reaches a toolkit sizing call, spelled out, named or
   stored in a variable or struct field; its exception table is empty, and a row would need a reason. It does not follow a size through a
-  function parameter, a slice or map element, a field another package declares, or a call outside the toolkit (the position of a menu).
+  function parameter, a slice or map element, a field another package declares, a local helper's result (`footH` of the destination picker,
+  `browserFootH`) or a call outside the toolkit (`openMenu`). Sizes it cannot see: the font list's `logic.Gap` and `logic.Drop`, which reach
+  `FloatAt` through `logic.Opened`, and the raw view's fallback menu position, which takes `core.DefaultSizes()`.
 - `internal/ui/window` is one package: Go cannot declare a method in another package, and everything
   that reads or writes the one `Component` struct needs its methods. Adapters come in through `Options` of
   `internal/app`, which maps them to `window.Stores`; `app` holds five files and no handler.

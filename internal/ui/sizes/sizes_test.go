@@ -32,7 +32,7 @@ func sizesFor(t *testing.T, fontSize, leading int) core.Sizes {
 }
 
 func TestSizesAtTheDefaultFontSize(t *testing.T) {
-	at := sizesFor(t, settings.Default().FontSize, 0)
+	at := sizesFor(t, settings.DefaultFontSize, 0)
 	cases := []struct {
 		name      string
 		got, want int
@@ -70,6 +70,8 @@ func TestSizesAtTheDefaultFontSize(t *testing.T) {
 		{"file browser, tallest", BrowserMaxHOf(at), 520},
 		{"destination picker in a low window", PickerHOf(at, 400), 320},
 		{"file browser in an 800 window", BrowserHOf(at, 800), 520},
+		{"room for a dialog in an 800 window", DialogRoomOf(at, 800), 720},
+		{"room for a dialog in a window all margin", DialogRoomOf(at, 10), 1},
 		{"font control chevron", ChevronWOf(at), 12},
 		{"font list", FontListWOf(at), 320},
 		{"font list, scrolling part", FontListHOf(at), 240},
@@ -159,7 +161,7 @@ func TestALabelColumnHoldsItsWidestLabel(t *testing.T) {
 }
 
 func TestAChipIsItsLabelAndPaddingAndAGroupTakesTheWidest(t *testing.T) {
-	ctx := ctxFor(t, settings.Default().FontSize, 0)
+	ctx := ctxFor(t, settings.DefaultFontSize, 0)
 	pad := 2 * ctx.Sizes.ButtonPadX
 	if got, want := ChipW(ctx, "Raw"), ctx.Width(ctx.F.UI, "Raw")+pad; got != want {
 		t.Errorf("one label: %d, want %d", got, want)

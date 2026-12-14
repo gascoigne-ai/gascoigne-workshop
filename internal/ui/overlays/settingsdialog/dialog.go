@@ -117,8 +117,7 @@ func (d *SettingsDialog) ResetScroll() { d.scroll.Y = 0 }
 func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 	width, height := host.Size()
 	// The dialog keeps a margin free around it in a small window.
-	margin := ctx.Sizes.DialogMargin
-	maxW, maxH := max(width-2*margin, 1), max(height-2*margin, 1)
+	maxW, maxH := sizes.DialogRoomOf(ctx.Sizes, width), sizes.DialogRoomOf(ctx.Sizes, height)
 	dw, dh := d.Size.W, d.Size.H
 	if dw == 0 {
 		dw = sizes.SettingsDialogWOf(ctx.Sizes)

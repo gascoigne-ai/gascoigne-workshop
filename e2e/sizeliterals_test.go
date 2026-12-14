@@ -27,9 +27,13 @@ var sizingCalls = map[string][]int{
 	"Pad": nil, "PadX": nil, "PadY": nil, "PadL": nil, "PadT": nil, "PadR": nil, "PadB": nil,
 	"Margin": nil, "MarginX": nil, "MarginY": nil, "MarginL": nil, "MarginT": nil, "MarginR": nil, "MarginB": nil,
 	"Gap": nil, "BorderInset": nil, "DismissMargin": nil, "FloatTR": nil, "FloatAt": nil, "Separator": nil, "VRuleInset": nil,
-	"MinFirst": nil, "MinSecond": nil,
-	"FormRow": {1}, // the label column; the label and the items are not sizes
-	"Split":   {1}, // the first pane's default size
+	"MinFirst": nil, "MinSecond": nil, "FieldPad": nil,
+	"Resizable":       {1, 2, 3, 4}, // the least and most width and height
+	"ResizableDialog": {1, 2, 3, 4},
+	"Toasts":          {1, 2, 3}, // the window's size and the inset at its bottom
+	"OpenMenu":        {2, 3},    // the position, after the context
+	"FormRow":         {1},       // the label column; the label and the items are not sizes
+	"Split":           {1},       // the first pane's default size
 }
 
 // sizesFile is the one file that may spell pixels out; a constant of its
@@ -315,6 +319,11 @@ var (
 		{"a named constant", `var _ = W(w); const w = 40`, []string{"W(w)"}},
 		{"a split pane's least size", `var _ = widget.MinFirst(160)`, []string{"widget.MinFirst(160)"}},
 		{"a split's default", `var _ = widget.Split(nil, 300)`, []string{"widget.Split(nil, 300)"}},
+		{"a resizable dialog's limits", `var _ = widget.ResizableDialog(nil, 520, 0, 0, 0)`, []string{"widget.ResizableDialog(nil, 520, 0, 0, 0)"}},
+		{"a resizable's limits", `var _ = widget.Resizable(nil, 0, 0, 0, 360)`, []string{"widget.Resizable(nil, 0, 0, 0, 360)"}},
+		{"a field's padding", `var _ = widget.FieldPad(8)`, []string{"widget.FieldPad(8)"}},
+		{"a toast area", `var _ = widget.Toasts(nil, 0, 0, 40)`, []string{"widget.Toasts(nil, 0, 0, 40)"}},
+		{"a menu's position", `func f() { widget.OpenMenu(ctx, 0, 300, nil) }`, []string{"widget.OpenMenu(ctx, 0, 300, nil)"}},
 		{"a keyed table field", `type row struct{ width int }; var rows = []row{{width: 40}}; func f() { W(rows[0].width) }`, []string{"width: 40"}},
 		{"a positional table field", `type row struct{ width int }; var rows = []*row{{40}}; func f() { W(rows[0].width) }`, []string{"{40}"}},
 		{"a field no call takes", `type row struct{ count int }; var _ = row{count: 40}`, nil},

@@ -108,6 +108,10 @@ func PickerWOf(at core.Sizes) int { return 55 * at.Steps.Loose }
 // PickerMaxHOf is the tallest the destination picker grows.
 func PickerMaxHOf(at core.Sizes) int { return 30 * at.Steps.Dialog }
 
+// DialogRoomOf is the most a dialog may take of a window side that long,
+// keeping its margin off both edges, and at least a pixel.
+func DialogRoomOf(at core.Sizes, window int) int { return max(window-2*at.DialogMargin, 1) }
+
 // PickerHOf is the height of the destination picker in a window windowH high,
 // keeping a dialog's margin off the window's edges.
 func PickerHOf(at core.Sizes, windowH int) int {
