@@ -85,7 +85,7 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | Collection stripe (`StripeWOf`) | a hair and a half | 3 |
 | New-request slot, least title width (`NewTabWOf`, `TitleMinWOf`) | 5, 6 loose steps | 40, 48 |
 
-The body type chips are the one segmented group that keeps natural widths: at the widest label's width the seven do not fit the request pane.
+The body type chips are the one segmented group that keeps natural widths, so that all seven fit the request pane at the default size; with Format and Wrap beside them (a JSON body) the last ones still scroll.
 
 **The variables** every size starts from are stated on both built-in themes by `internal/ui/theme/design.go`: unit 2, leading 0 (compact; 2 is comfortable) and the spacing steps of the table above. A user theme's own `metrics` block wins. The radii stay in the theme files.
 

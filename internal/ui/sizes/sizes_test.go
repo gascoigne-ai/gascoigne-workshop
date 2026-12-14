@@ -1,10 +1,11 @@
-package sizes_test
+// An internal test package: as sizes_test, make release-packages would list it
+// as a package of its own, which go test cannot load.
+package sizes
 
 import (
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"github.com/gascoigne-ai/uitoolkit/core"
@@ -38,28 +39,28 @@ func TestSizesAtTheDefaultFontSize(t *testing.T) {
 	}{
 		{"row", at.Row, 28},
 		{"compact", at.Compact, 24},
-		{"primary control", sizes.PrimaryHOf(at), 36},
-		{"URL bar", sizes.URLBarOf(at), 52},
-		{"tab row", sizes.TabsOf(at), 40},
-		{"status bar", sizes.StatusBarOf(at), 28},
-		{"header", sizes.HeaderOf(at), 44},
-		{"sidebar", sizes.SidebarOf(at), 256},
-		{"action button", sizes.ActionWOf(at), 80},
-		{"count slot", sizes.CountWOf(at), 64},
-		{"gRPC method chip", sizes.GRPCMethodWOf(at), 200},
-		{"tree badge slot", sizes.TreeBadgeWOf(at), 40},
-		{"tab badge slot", sizes.TabBadgeWOf(at), 48},
-		{"collection stripe", sizes.StripeWOf(at), 3},
-		{"new tab slot", sizes.NewTabWOf(at), 40},
-		{"header title, least", sizes.TitleMinWOf(at), 48},
-		{"environment chip, most", sizes.EnvMaxWOf(at), 200},
-		{"message composer bar", sizes.ComposerOf(at), 44},
-		{"form label column", sizes.LabelColumnOf(at), 120},
-		{"settings label column", sizes.SettingColumnOf(at), 160},
-		{"log dialog", sizes.LogWOf(at), 820},
-		{"MCP list", sizes.MCPListWOf(at), 256},
-		{"log dialog height in an 800 window", sizes.LogHOf(at, 800), 560},
-		{"log dialog height in a low window", sizes.LogHOf(at, 400), 320},
+		{"primary control", PrimaryHOf(at), 36},
+		{"URL bar", URLBarOf(at), 52},
+		{"tab row", TabsOf(at), 40},
+		{"status bar", StatusBarOf(at), 28},
+		{"header", HeaderOf(at), 44},
+		{"sidebar", SidebarOf(at), 256},
+		{"action button", ActionWOf(at), 80},
+		{"count slot", CountWOf(at), 64},
+		{"gRPC method chip", GRPCMethodWOf(at), 200},
+		{"tree badge slot", TreeBadgeWOf(at), 40},
+		{"tab badge slot", TabBadgeWOf(at), 48},
+		{"collection stripe", StripeWOf(at), 3},
+		{"new tab slot", NewTabWOf(at), 40},
+		{"header title, least", TitleMinWOf(at), 48},
+		{"environment chip, most", EnvMaxWOf(at), 200},
+		{"message composer bar", ComposerOf(at), 44},
+		{"form label column", LabelColumnOf(at), 120},
+		{"settings label column", SettingColumnOf(at), 160},
+		{"log dialog", LogWOf(at), 820},
+		{"MCP list", MCPListWOf(at), 256},
+		{"log dialog height in an 800 window", LogHOf(at, 800), 560},
+		{"log dialog height in a low window", LogHOf(at, 400), 320},
 	}
 	for _, tc := range cases {
 		if tc.got != tc.want {
@@ -94,11 +95,11 @@ func TestBarsHoldTheirControlsAtEveryFontSizeAndDensity(t *testing.T) {
 			}{
 				{"row", at.Row, at.Line},
 				{"compact", at.Compact, at.Line},
-				{"primary control", sizes.PrimaryHOf(at), at.Line},
-				{"status bar", sizes.StatusBarOf(at), at.Compact},
-				{"URL bar", sizes.URLBarOf(at), sizes.PrimaryHOf(at)},
-				{"tab row", sizes.TabsOf(at), at.Row},
-				{"header", sizes.HeaderOf(at), at.Row},
+				{"primary control", PrimaryHOf(at), at.Line},
+				{"status bar", StatusBarOf(at), at.Compact},
+				{"URL bar", URLBarOf(at), PrimaryHOf(at)},
+				{"tab row", TabsOf(at), at.Row},
+				{"header", HeaderOf(at), at.Row},
 			} {
 				if control.height < control.content {
 					t.Errorf("%s is %d high, its content %d", control.name, control.height, control.content)
@@ -107,7 +108,7 @@ func TestBarsHoldTheirControlsAtEveryFontSizeAndDensity(t *testing.T) {
 			// The toolkit's compact class has no minimum yet, so only the
 			// sizes the app makes are held to the target size.
 			for name, height := range map[string]int{
-				"primary control": sizes.PrimaryHOf(at), "status bar": sizes.StatusBarOf(at), "tab row": sizes.TabsOf(at),
+				"primary control": PrimaryHOf(at), "status bar": StatusBarOf(at), "tab row": TabsOf(at),
 			} {
 				if height < minTarget {
 					t.Errorf("%s is %d high, want at least %d", name, height, minTarget)
@@ -120,10 +121,10 @@ func TestBarsHoldTheirControlsAtEveryFontSizeAndDensity(t *testing.T) {
 func TestAChipIsItsLabelAndPaddingAndAGroupTakesTheWidest(t *testing.T) {
 	ctx := ctxFor(t, settings.Default().FontSize, 0)
 	pad := 2 * ctx.Sizes.ButtonPadX
-	if got, want := sizes.ChipW(ctx, "Raw"), ctx.Width(ctx.F.UI, "Raw")+pad; got != want {
+	if got, want := ChipW(ctx, "Raw"), ctx.Width(ctx.F.UI, "Raw")+pad; got != want {
 		t.Errorf("one label: %d, want %d", got, want)
 	}
-	if got, want := sizes.ChipW(ctx, "Raw", "Compact", "Pretty"), ctx.Width(ctx.F.UI, "Compact")+pad; got != want {
+	if got, want := ChipW(ctx, "Raw", "Compact", "Pretty"), ctx.Width(ctx.F.UI, "Compact")+pad; got != want {
 		t.Errorf("a group: %d, want %d", got, want)
 	}
 }

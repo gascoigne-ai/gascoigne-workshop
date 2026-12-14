@@ -44,8 +44,9 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) 
 		statusColor = w.OK
 	}
 	tightGap := ctx.Sizes.TightGap
-	// The type chips keep their own widths: at the widest label's width the
-	// seven do not fit the request pane and the last two scroll out of sight.
+	// The type chips keep their own widths, so that the seven fit the request
+	// pane at the default size. At the widest label's width they do not. With
+	// Format and Wrap beside them (a JSON body) the last ones still scroll.
 	chip := func(_ int, bodyType bodyChoice) Node {
 		id := bodyType.id
 		selected := id == kind

@@ -2,6 +2,7 @@ package theme
 
 import (
 	"image/color"
+	"math"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
@@ -149,6 +150,29 @@ func TestLightMethodColorsAreReadable(t *testing.T) {
 		for _, surface := range surfaces {
 			if ratio := core.ContrastRatio(ink, light.Color(surface)); ratio < NormalRatio {
 				t.Errorf("%s on %s has contrast %.2f, want at least %.1f", method, surface, ratio, NormalRatio)
+			}
+		}
+	}
+}
+
+// The ratios the light method colors were chosen by, so a change of a color or
+// of a surface shows.
+func TestLightMethodColorRatios(t *testing.T) {
+	light := ThemeFor("light", FontSizes{})
+	cases := []struct {
+		method                string
+		onBg, onSunken, hover float64
+	}{
+		{"GET", 5.36, 5.76, 4.64},
+		{"POST", 5.48, 5.89, 4.75},
+		{"PUT", 5.44, 5.84, 4.71},
+		{"DELETE", 5.43, 5.83, 4.70},
+	}
+	for _, tc := range cases {
+		ink := light.Color(MethodToken(tc.method))
+		for surface, want := range map[core.Token]float64{core.Bg: tc.onBg, core.Sunken: tc.onSunken, core.Hover: tc.hover} {
+			if got := core.ContrastRatio(ink, light.Color(surface)); math.Abs(float64(got)-want) > 0.005 {
+				t.Errorf("%s on %s has contrast %.2f, want %.2f", tc.method, surface, got, want)
 			}
 		}
 	}
