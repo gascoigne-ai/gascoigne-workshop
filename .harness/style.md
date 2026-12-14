@@ -30,10 +30,10 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | `RowH` | `BaseLine` + 6U | 28 | list and table rows, standard controls, dialog buttons |
 | `CompactH` | `BaseLine` + 4U | 24 | chips, icon buttons, inline fields in a row, menu rows (`MenuRowH`) |
 | `LabelH` | `BaseLine` + 3U | 22 | section captions |
-| `SlimH` | `BaseLine` + 2U | 20 | pills, and buttons in the status bar |
+| `SlimH` | `BaseLine` + 2U | 20 | pills |
 | `NoteH` | `BaseSmallLine` + 2U | 18 | one-line notes |
 
-**Sizes follow the faces.** `Ctx.Sizes` (`SizesFor(line, small)`) applies these rules to the line heights of the faces the context really draws with, so a larger text size never clips a row. It is recomputed in `NewCtx`, `SetTheme` and `SetFonts`, never in `SetScale` (the scale multiplies at draw time). The UI line is clamped to 13..28 (a 24 px font has a line near 27, so the largest Text size is not cut short) and the small line to 1..line; spacings never move. Toolkit widgets read them: Go views write `HOf(core.RowOf)`, `WOf(core.IconBtnOf)` or `SeparatorOf(f)`, which `Layout` resolves from `ctx.Sizes` on every pass (a later `H` or `W` replaces the role), and widgets with a `*Ctx` read `ctx.Sizes` directly (`MenuRowHeight(ctx)`). The constants in the tables are the same rules for the default faces (`DefaultSizes()` equals them) and stay only for code outside the toolkit that still uses them (`MenuRowH`, ...). The app's views follow the same rule: Go code writes `HOf(core.CompactOf)` or `ctx.Sizes.Row`, a button or chip is as wide as its label and padding (at least `sizes.ActionWOf` for an action, `sizes.ChipW` for neighbours that must match), and any other width is a rule in `internal/ui/sizes`, so a view holds no raw size. Text size therefore moves the app's rows, bars and chips too. Dialog widths follow the units too: `DialogW` 380 (a message dialog) and `DialogButtonMinW` 80 (5 dialog steps).
+**Sizes follow the faces.** `Ctx.Sizes` (`SizesFor(line, small)`) applies these rules to the line heights of the faces the context really draws with, so a larger text size never clips a row. It is recomputed in `NewCtx`, `SetTheme` and `SetFonts`, never in `SetScale` (the scale multiplies at draw time). The UI line is clamped to 13..28 (a 24 px font has a line near 27, so the largest Text size is not cut short) and the small line to 1..line; spacings never move. Toolkit widgets read them: Go views write `HOf(core.RowOf)`, `WOf(core.IconBtnOf)` or `SeparatorOf(f)`, which `Layout` resolves from `ctx.Sizes` on every pass (a later `H` or `W` replaces the role), and widgets with a `*Ctx` read `ctx.Sizes` directly (`MenuRowHeight(ctx)`). The constants in the tables are the same rules for the default faces (`DefaultSizes()` equals them) and stay only for code outside the toolkit that still uses them (`MenuRowH`, ...). The app's views follow the same rule: Go code writes `HOf(core.CompactOf)` or `ctx.Sizes.Row`, a button or chip is as wide as its label and padding, and any other width is a rule in `internal/ui/sizes`, so a view holds no raw size. Two exceptions to the label's width: a button in a pane or a dialog (`RowH` or higher) is at least `sizes.ActionWOf` wide, while a text button in a toolbar of compact controls sizes to its label (the status bar, the response and message toolbars, a dialog toolbar); a chip or button whose label changes in place (protocol, method, Connect and Disconnect) takes `sizes.ChipW` of all its labels. A segmented group keeps natural widths. Text size therefore moves the app's rows, bars and chips too. Dialog widths follow the units too: `DialogW` 380 (a message dialog) and `DialogButtonMinW` 80 (5 dialog steps).
 
 **Spacing steps** are named multiples of `Unit`; each role constant is one step:
 
@@ -73,9 +73,9 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | Header (`HeaderOf`) | `DialogTitleH` | 44 |
 | Sidebar, default width (`SidebarOf`) | 16 dialog steps | 256 |
 | Action button, least width (`ActionWOf`) | `DialogButtonMinW` | 80 |
-| Segmented group and chips that cycle (`ChipW`) | widest label + 2 `ButtonPadX` | by label |
+| Label that changes in place (`ChipW`) | widest label + 2 `ButtonPadX` | by label |
 | Message composer bar (`ComposerOf`) | `RowH` + 2 `LooseGap` | 44 |
-| Form label column: a field, a setting (`LabelColumnOf`, `SettingColumnOf`) | 15, 20 loose steps | 120, 160 |
+| Form label column (`LabelColumnW`) | widest label of the form + 2 `ButtonPadX` | by label |
 | MCP list (`MCPListWOf`) | `SidebarOf` | 256 |
 | Log dialog (`LogWOf`, `LogHOf`) | 205 near steps; `DialogMaxH` inside `DialogMargin` | 820 x 560 |
 | Environment chip, most (`EnvMaxWOf`) | 25 loose steps | 200 |
@@ -85,7 +85,7 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | Collection stripe (`StripeWOf`) | a hair and a half | 3 |
 | New-request slot, least title width (`NewTabWOf`, `TitleMinWOf`) | 5, 6 loose steps | 40, 48 |
 
-The body type chips are the one segmented group that keeps natural widths, so that all seven fit the request pane at the default size; with Format and Wrap beside them (a JSON body) the last ones still scroll.
+The seven body type chips fit the request pane at the default size; with Format and Wrap beside them (a JSON body) the last ones still scroll.
 
 **The variables** every size starts from are stated on both built-in themes by `internal/ui/theme/design.go`: unit 2, leading 0 (compact; 2 is comfortable) and the spacing steps of the table above. A user theme's own `metrics` block wins. The radii stay in the theme files.
 
@@ -176,7 +176,7 @@ The light theme's method colors are `GET` `#14753f`, `POST` `#9c500a`, `PUT` `#1
 
 **Window.** The header (44) is the app's identity: `Hero` with the `hero` gradient, the title bold in `HeroText`, icons in `HeroMuted` lit to `HeroText` on hover, the environment as a `HeroText` pill. Every pane starts its first row one `Gutter` below its tabs, so rows line up across the divider (`TestRequestAndResponsePanesShareTheirFirstRowBand`). The status bar (28) is `Frame` with a `Border` line on top, small muted text; the response status is a small bold pill, `OK`/`Warn`/`Error` on its `*Soft` color, then the timing.
 
-**Tabs.** The request tab row is `tabsH` (42), a pane tab row `TabBarH` (40), each with `TabGap` above. The strip draws one bottom `Border` line under transparent inactive tabs (label `Muted`); the open tab has the pane color `Bg`, its label in `Text` and a square 2 px `AccentLine` outline on top, left and right, open at the bottom so it runs into the pane. No tab name is bold. A strip that does not fit scrolls sideways with an arrow only at an end that can still scroll.
+**Tabs.** The request tab row is `sizes.TabsOf` (40), a pane tab row `TabBarH` (40), each with `TabGap` above. The strip draws one bottom `Border` line under transparent inactive tabs (label `Muted`); the open tab has the pane color `Bg`, its label in `Text` and a square 2 px `AccentLine` outline on top, left and right, open at the bottom so it runs into the pane. No tab name is bold. A strip that does not fit scrolls sideways with an arrow only at an end that can still scroll.
 
 **Buttons.** `Button`: `Sunken` fill, `ChipText` label, outlined, brightens on hover, label padded 10, ellipsized only when the row has no room. `PrimaryButton`: `Accent` fill, `AccentText` label, `AccentLine` outline. `SegmentChip`: a primary button when chosen, a button otherwise. `LinkButton`: `AccentLine` text on no fill, `Hover` under the pointer. Dialog buttons are `RowH` high and at least 80 wide.
 

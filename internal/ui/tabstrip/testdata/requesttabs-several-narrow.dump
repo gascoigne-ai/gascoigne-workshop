@@ -8,7 +8,7 @@ flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,40
         flow w=12 alignSelf=4 rect=184,6,12,34
       flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=196,6,24,34
         iconB grow=1 icon=cross rect=196,6,24,34
-    flow borderInset=12 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=220,6,209,34
+    flow borderInset=10 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=220,6,209,34
       flow w=3 bg=collection.0 alignSelf=4 rect=220,6,3,34
       flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=223,6,182,34
         textB text="GET" w=48 fg=method.GET small=true rect=233,17,48,14
@@ -16,7 +16,7 @@ flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,40
         flow w=12 alignSelf=4 rect=393,6,12,34
       flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=405,6,24,34
         iconB grow=1 icon=cross rect=405,6,24,34
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=429,6,145,34
+    flow borderInset=10 borderL=border-soft onRightClick=true onMiddleClick=true rect=429,6,145,34
       flow w=3 bg=collection.0 alignSelf=4 rect=429,6,3,34
       flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=432,6,118,34
         textB text="WS" w=48 fg=muted small=true rect=442,17,48,14
@@ -24,7 +24,7 @@ flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,40
         flow w=12 alignSelf=4 rect=538,6,12,34
       flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=550,6,24,34
         iconB grow=1 icon=cross rect=550,6,24,34
-    flow borderInset=12 borderL=border-soft onRightClick=true onMiddleClick=true rect=574,6,174,34
+    flow borderInset=10 borderL=border-soft onRightClick=true onMiddleClick=true rect=574,6,174,34
       flow w=3 bg=collection.0 alignSelf=4 rect=574,6,3,34
       flow padL=10 gap=8 alignItems=5 onClick=true onDragOver=true rect=577,6,147,34
         textB text="MCP" w=48 fg=muted small=true rect=587,17,48,14

@@ -168,9 +168,9 @@ stack rect=0,0,1280,800
               flow rect=780,188,488,22
                 textB text="Send the request to see the response" h=22 fg=muted rect=780,188,488,22
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,772,1280,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,772,1113,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=1137,776,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=1147,776,24,20
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,772,1114,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Show the log of calls lighten=true onClick=true rect=1138,774,43,24
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=1148,774,23,24
       flow tip=What is in this version onClick=true rect=1193,772,75,28
         textB text="v0.1.0-beta.2" fg=muted small=true rect=1193,772,75,28
   flow bg=shadow rect=0,0,1280,800
@@ -182,8 +182,8 @@ stack rect=0,0,1280,800
       flow w=32 h=24 control=row tip=Close (Esc) hoverBg=shadow onClick=true rect=1002,130,32,24
         iconB grow=1 fg=hero-muted icon=cross rect=1002,130,32,24
     flow h=40 padL=16 padR=16 gap=8 borderB=border-soft alignItems=2 rect=230,164,820,40
-      fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=246,170,700,28
-      flow h=24 padL=10 padR=10 minW=80 bg=sunken control=button tip=Forget the entries lighten=true onClick=true rect=954,172,80,24
-        textB text="Clear" grow=1 fg=chip-text ellipsis=true center=true rect=964,172,60,24
+      fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=246,170,726,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Forget the entries lighten=true onClick=true rect=980,172,54,24
+        textB text="Clear" grow=1 fg=chip-text ellipsis=true center=true rect=990,172,34,24
     codeB grow=1 bg=sunken roundCtl=menu roundCorners=12 rect=230,204,820,476
   tooltipB rect=0,0,1280,800

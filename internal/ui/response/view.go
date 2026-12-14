@@ -60,10 +60,10 @@ func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) N
 		gutter := ctx.Sizes.Gutter
 		return Col(Grow(1),
 			Spacer(H(gutter)),
-			widget.Toolbar(GapOf(w.TightGapOf),
+			widget.Toolbar(
 				Text(state.pictureInfo, Small(), Muted()),
 				Spacer(),
-				widget.Button("Save", MinWOf(sizes.ActionWOf), H(ctx.Sizes.Compact), OnClick(func() { c.saveBody(tab) }), Tooltip("Save the image to a file")),
+				widget.Button("Save", H(ctx.Sizes.Compact), OnClick(func() { c.saveBody(tab) }), Tooltip("Save the image to a file")),
 			),
 			widget.Image(state.shown, Grow(1), Bg(w.Sunken), Tooltip("The image, scaled down to fit")),
 		)
@@ -75,14 +75,13 @@ func (c *Component) bodyView(ctx *w.Ctx, tab *tabs.Tab, _ *widget.ScrollState) N
 	gutter, compactH, iconBtnW := ctx.Sizes.Gutter, ctx.Sizes.Compact, ctx.Sizes.IconBtnW
 	openHistory := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.historyMenu(tab)) }
 	openMenu := func(posX, posY int) { c.deps.Window.Open(posX, posY, c.menuItems(ctx, tab)) }
-	modeW := sizes.ChipW(ctx, "Compact", "Pretty", "Raw")
 	return Col(Grow(1),
 		// same top inset as the request pane, so first rows line up
 		Spacer(H(gutter)),
-		widget.Toolbar(GapOf(w.TightGapOf),
-			widget.SegmentChip("Compact", state.look.Compact(), W(modeW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Compact) })),
-			widget.SegmentChip("Pretty", state.look.Mode == viewer.Pretty, W(modeW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Pretty) })),
-			widget.SegmentChip("Raw", state.look.Raw(), W(modeW), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Raw) })),
+		widget.Toolbar(
+			widget.SegmentChip("Compact", state.look.Compact(), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Compact) })),
+			widget.SegmentChip("Pretty", state.look.Mode == viewer.Pretty, H(compactH), OnClick(func() { c.SetMode(tab, viewer.Pretty) })),
+			widget.SegmentChip("Raw", state.look.Raw(), H(compactH), OnClick(func() { c.SetMode(tab, viewer.Raw) })),
 			Row(W(gutter)),
 			widget.SegmentChip("Wrap", state.view.Wrap, H(compactH), OnClick(func() { c.toggleWrap(tab) })),
 			Spacer(),

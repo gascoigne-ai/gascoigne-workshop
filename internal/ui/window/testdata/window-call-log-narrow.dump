@@ -168,9 +168,9 @@ stack rect=0,0,640,480
               flow rect=453,188,175,22
                 textB text="Send the request to see the response" h=22 fg=muted rect=453,188,175,22
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,452,640,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,473,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=497,456,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=507,456,24,20
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,474,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Show the log of calls lighten=true onClick=true rect=498,454,43,24
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=508,454,23,24
       flow tip=What is in this version onClick=true rect=553,452,75,28
         textB text="v0.1.0-beta.2" fg=muted small=true rect=553,452,75,28
   flow bg=shadow rect=0,0,640,480
@@ -182,8 +182,8 @@ stack rect=0,0,640,480
       flow w=32 h=24 control=row tip=Close (Esc) hoverBg=shadow onClick=true rect=552,50,32,24
         iconB grow=1 fg=hero-muted icon=cross rect=552,50,32,24
     flow h=40 padL=16 padR=16 gap=8 borderB=border-soft alignItems=2 rect=40,84,560,40
-      fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=56,90,440,28
-      flow h=24 padL=10 padR=10 minW=80 bg=sunken control=button tip=Forget the entries lighten=true onClick=true rect=504,92,80,24
-        textB text="Clear" grow=1 fg=chip-text ellipsis=true center=true rect=514,92,60,24
+      fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=56,90,466,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Forget the entries lighten=true onClick=true rect=530,92,54,24
+        textB text="Clear" grow=1 fg=chip-text ellipsis=true center=true rect=540,92,34,24
     codeB grow=1 bg=sunken roundCtl=menu roundCorners=12 rect=40,124,560,316
   tooltipB rect=0,0,640,480

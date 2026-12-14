@@ -14,7 +14,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	gutter := ctx.Sizes.Gutter
 	return Row(HOf(sizes.StatusBarOf), PadX(gutter), Gap(gutter), Bg(w.Frame), Control("statusbar"), BorderT(w.Border),
 		Text(c.deps.Status.Status(), Small(), Muted(), Ellipsis(), Grow(1)),
-		widget.Button("Log", W(ctx.Sizes.WordBtnW), H(ctx.Sizes.Slim), OnClick(c.deps.Log.Open), Tooltip("Show the log of calls")),
+		widget.Button("Log", H(ctx.Sizes.Compact), OnClick(c.deps.Log.Open), Tooltip("Show the log of calls")),
 		Row(OnClick(c.deps.Welcome.OpenWelcome), Tooltip("What is in this version"),
 			Text(c.deps.Version, Small(), Muted()),
 		),

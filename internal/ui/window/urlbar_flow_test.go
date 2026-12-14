@@ -81,10 +81,22 @@ var urlBarStates = []urlBarState{
 
 // Points of the URL bar in the test window: the protocol chip, the method
 // chip and the Stream chip right of it (gRPC), and the URL field.
+// Each point is the middle of its chip. The protocol and method chips are as
+// wide as their widest label ("REST"/"gRPC", "DELETE") and the Stream chip as
+// its own, at the default text size; a one-pixel divider follows each but the
+// last.
+const (
+	protocolChipW = 57
+	methodChipW   = 74
+	streamChipW   = 65
+)
+
 var (
-	protocolChipX = sidebarW + uitest.Sizes.Gutter + 32
-	methodChipX   = protocolChipX + 32 + 1 + 42
-	streamChipX   = protocolChipX + 32 + 1 + sizes.GRPCMethodWOf(uitest.Sizes) + 1 + 28
+	protocolLeft  = sidebarW + uitest.Sizes.Gutter
+	methodLeft    = protocolLeft + protocolChipW + 1
+	protocolChipX = protocolLeft + protocolChipW/2
+	methodChipX   = methodLeft + methodChipW/2
+	streamChipX   = methodLeft + sizes.GRPCMethodWOf(uitest.Sizes) + 1 + streamChipW/2
 )
 
 const urlFieldX = 1100

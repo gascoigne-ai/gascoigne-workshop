@@ -81,7 +81,7 @@ func TestAPIKeyGoesInTheHeaderOrTheQuery(t *testing.T) {
 		t.Fatalf("header X-Key = %q", got)
 	}
 
-	click(a, 516, authRow3Y) // the Query choice
+	click(a, 462, authRow3Y) // the Query choice
 	if a.cur().Req.Auth.KeyIn != request.KeyInQuery {
 		t.Fatalf("KeyIn = %q", a.cur().Req.Auth.KeyIn)
 	}

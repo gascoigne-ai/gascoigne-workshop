@@ -17,7 +17,7 @@ func TestStatusBarTemplateMatchesTheGoView(t *testing.T) {
 	a.notices.SetStatus("Sent 200 OK in 120ms")
 	goView := Row(H(sizes.StatusBarOf(uitest.Sizes)), PadXOf(w.GutterOf), GapOf(w.GutterOf), Bg(w.Frame), Control("statusbar"), BorderT(w.Border),
 		Text(a.notices.Status(), Small(), Muted(), Ellipsis(), Grow(1)),
-		Button("Log", W(44), H(20), OnClick(a.over.Calls().Open), Tooltip("Show the log of calls")),
+		Button("Log", HOf(w.CompactOf), OnClick(a.over.Calls().Open), Tooltip("Show the log of calls")),
 		Row(OnClick(a.OpenWelcome), Tooltip("What is in this version"),
 			Text(version, Small(), Muted()),
 		),

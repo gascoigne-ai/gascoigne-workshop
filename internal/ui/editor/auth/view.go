@@ -66,11 +66,14 @@ func authTypeOf(id request.AuthType) authType {
 	return authTypes[0]
 }
 
-// typeLabels are the labels of the type chooser, one segmented group.
-func typeLabels() []string {
-	labels := make([]string, len(authTypes))
-	for i, described := range authTypes {
-		labels[i] = described.label
+// fieldLabels are the labels of every type's fields, so the label column does
+// not move when the type changes.
+func fieldLabels() []string {
+	var labels []string
+	for _, described := range authTypes {
+		for _, field := range described.fields {
+			labels = append(labels, field.label)
+		}
 	}
 	return labels
 }
@@ -92,12 +95,12 @@ func authFieldByID(id requestedit.AuthField) (authField, bool) {
 func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) Node {
 	current := authTypeOf(tab.Req.Auth.Type)
 	hasSecret := slices.ContainsFunc(current.fields, func(field authField) bool { return field.secret })
-	typeW := sizes.ChipW(ctx, typeLabels()...)
 	typeChip := func(_ int, at authType) Node {
 		pick := func() { c.edit(tab, requestedit.AuthTypeChosen{Type: at.id}) }
-		return widget.SegmentChip(at.label, at.id == current.id, W(typeW), OnClick(pick))
+		return widget.SegmentChip(at.label, at.id == current.id, OnClick(pick))
 	}
-	fieldRow := func(_ int, field authField) Node { return c.authFieldRow(ctx, tab, field) }
+	labelW := sizes.LabelColumnW(ctx, fieldLabels()...)
+	fieldRow := func(_ int, field authField) Node { return c.authFieldRow(ctx, tab, field, labelW) }
 	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
 		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
 			For(authTypes, typeChip),
@@ -113,20 +116,15 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) 
 // authFieldRow is the row of one field: a chooser lights the stored
 // choice, or its first one while nothing is stored; a text field is masked
 // while it is secret and the secrets are hidden.
-func (c *Component) authFieldRow(ctx *w.Ctx, tab *tabs.Tab, field authField) Node {
+func (c *Component) authFieldRow(ctx *w.Ctx, tab *tabs.Tab, field authField, labelW int) Node {
 	if field.choices != nil {
 		stored := tab.Req.Auth.KeyIn
-		var labels []string
-		for _, choice := range field.choices {
-			labels = append(labels, choice.label)
-		}
-		chipW := sizes.ChipW(ctx, labels...)
 		choiceChip := func(_ int, choice authChoice) Node {
 			pick := func() { c.edit(tab, requestedit.AuthKeyInChosen{In: choice.id}) }
 			lit := stored == choice.id || (stored == "" && choice.id == request.KeyInHeader)
-			return widget.SegmentChip(choice.label, lit, W(chipW), OnClick(pick))
+			return widget.SegmentChip(choice.label, lit, OnClick(pick))
 		}
-		return widget.FormRow(field.label, sizes.LabelColumnOf(ctx.Sizes),
+		return widget.FormRow(field.label, labelW,
 			Row(Gap(ctx.Sizes.TightGap),
 				For(field.choices, choiceChip),
 			),
@@ -135,7 +133,7 @@ func (c *Component) authFieldRow(ctx *w.Ctx, tab *tabs.Tab, field authField) Nod
 	input := c.Field(tab, field.id)
 	input.Masked = field.secret && !c.state(tab).showSecrets
 	sync := func() { c.edit(tab, requestedit.AuthFieldSet{Field: field.id, Value: input.Text}) }
-	return widget.FormRow(field.label, sizes.LabelColumnOf(ctx.Sizes),
+	return widget.FormRow(field.label, labelW,
 		widget.Field(input, Grow(1), Bg(w.Sunken), OnChange(sync), widget.TextMenu(input)),
 	)
 }

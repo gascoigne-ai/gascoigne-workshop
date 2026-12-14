@@ -623,10 +623,10 @@ func openSettingsPane(t *testing.T) *Component {
 // Basic, API key), field rows at y=242, 278, 314, then the show-secrets row.
 const (
 	authTabIdx  = 3
-	authNoneX   = 304
-	authBearerX = 378
-	authBasicX  = 452
-	authKeyX    = 530
+	authNoneX   = 295
+	authBearerX = 358
+	authBasicX  = 422
+	authKeyX    = 491
 	authFieldX  = 700
 	authRow1Y   = 242
 	authRow2Y   = 278
@@ -654,8 +654,8 @@ func sendAndWait(t *testing.T, app *Component, url string) {
 const (
 	toolbarY   = chipsY // the response toolbar shares a band with the request pane's first row
 	compactX   = 818    // the response toolbar's chips: Compact, Pretty, Raw
-	prettyX    = 900
-	rawX       = 982
+	prettyX    = 890
+	rawX       = 949
 	findBtnX   = 1176
 	copyBtnX   = 1214
 	curlBtnX   = 1252

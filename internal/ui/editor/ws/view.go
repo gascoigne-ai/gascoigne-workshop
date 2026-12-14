@@ -53,7 +53,7 @@ func (c *Component) toolbar(ctx *w.Ctx, tab *tabs.Tab) Node {
 		return func() { c.deps.Window.Open(ctx.In.X, ctx.In.Y, menu(tab)) }
 	}
 	compactH := ctx.Sizes.Compact
-	return widget.Toolbar(GapOf(w.TightGapOf),
+	return widget.Toolbar(
 		Text(StateText(tab.State()), Small(), Muted()),
 		Spacer(),
 		widget.SegmentChip("Auto-reconnect", tab.Reconnect, H(compactH), OnClick(func() { tab.Reconnect = !tab.Reconnect })),

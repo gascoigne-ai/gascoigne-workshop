@@ -171,16 +171,16 @@ stack rect=0,0,1280,800
             flow grow=1 rect=768,176,512,596
               plain h=12 grow=1 rect=768,176,512,12
               flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=768,188,512,36
-                flow h=24 padL=10 padR=10 minW=76 bg=sunken control=button shrink=true lighten=true onClick=true rect=780,194,76,24
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=780,194,76,24
                   textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=790,194,56,24
-                flow h=24 padL=10 padR=10 minW=76 bg=accent control=primary shrink=true lighten=true onClick=true rect=862,194,76,24
-                  textB text="Pretty" grow=1 fg=accent-text ellipsis=true center=true rect=872,194,56,24
-                flow h=24 padL=10 padR=10 minW=76 bg=sunken control=button shrink=true lighten=true onClick=true rect=944,194,76,24
-                  textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=954,194,56,24
-                flow w=12 rect=1026,206,12,0
-                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=1044,194,53,24
-                  textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=1054,194,33,24
-                plain grow=1 rect=1103,206,51,0
+                flow h=24 padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=862,194,57,24
+                  textB text="Pretty" grow=1 fg=accent-text ellipsis=true center=true rect=872,194,37,24
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=925,194,48,24
+                  textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=935,194,28,24
+                flow w=12 rect=979,206,12,0
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=997,194,53,24
+                  textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=1007,194,33,24
+                plain grow=1 rect=1056,206,98,0
                 flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=1160,194,32,24
                   iconB grow=1 icon=search rect=1160,194,32,24
                 flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=1198,194,32,24
@@ -189,9 +189,9 @@ stack rect=0,0,1280,800
                   iconB grow=1 icon=prompt rect=1236,194,32,24
               codeB grow=1 bg=sunken onRightClick=true rect=768,224,512,548
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,772,1280,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,772,1113,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=1137,776,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=1147,776,24,20
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,772,1114,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Show the log of calls lighten=true onClick=true rect=1138,774,43,24
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=1148,774,23,24
       flow tip=What is in this version onClick=true rect=1193,772,75,28
         textB text="v0.1.0-beta.2" fg=muted small=true rect=1193,772,75,28
   tooltipB rect=0,0,1280,800

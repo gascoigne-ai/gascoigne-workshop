@@ -180,6 +180,6 @@ func (l *Log) titleBar() Node {
 func (l *Log) toolbar(ctx *w.Ctx) Node {
 	return DialogToolbar(
 		Field(&l.filter, H(ctx.Sizes.Row), Grow(1), Bg(w.Sunken), Placeholder("Filter"), TextMenu(&l.filter)),
-		Button("Clear", MinWOf(sizes.ActionWOf), H(ctx.Sizes.Compact), OnClick(l.Clear), Tooltip("Forget the entries")),
+		Button("Clear", H(ctx.Sizes.Compact), OnClick(l.Clear), Tooltip("Forget the entries")),
 	)
 }

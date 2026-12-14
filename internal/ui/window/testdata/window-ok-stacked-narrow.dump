@@ -171,27 +171,27 @@ stack rect=0,0,640,480
             flow grow=1 rect=220,397,420,55
               plain h=12 grow=1 rect=220,397,420,12
               flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=220,409,420,36
-                flow h=24 padL=10 padR=10 minW=76 bg=sunken control=button shrink=true lighten=true onClick=true rect=232,415,76,24
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=232,415,76,24
                   textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=242,415,56,24
-                flow h=24 padL=10 padR=10 minW=76 bg=accent control=primary shrink=true lighten=true onClick=true rect=314,415,76,24
-                  textB text="Pretty" grow=1 fg=accent-text ellipsis=true center=true rect=324,415,56,24
-                flow h=24 padL=10 padR=10 minW=76 bg=sunken control=button shrink=true lighten=true onClick=true rect=396,415,76,24
-                  textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=406,415,56,24
-                flow w=12 rect=478,427,12,0
-                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=496,415,53,24
-                  textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=506,415,33,24
-                plain grow=1
-                flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=561,415,32,24
-                  iconB grow=1 icon=search rect=561,415,32,24
-                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=599,415,32,24
-                  iconB grow=1 icon=copy rect=599,415,32,24
-                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the request as a cURL command lighten=true onClick=true rect=637,415,32,24
-                  iconB grow=1 icon=prompt rect=637,415,32,24
+                flow h=24 padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=314,415,57,24
+                  textB text="Pretty" grow=1 fg=accent-text ellipsis=true center=true rect=324,415,37,24
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=377,415,48,24
+                  textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=387,415,28,24
+                flow w=12 rect=431,427,12,0
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=449,415,53,24
+                  textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=459,415,33,24
+                plain grow=1 rect=508,427,6,0
+                flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=520,415,32,24
+                  iconB grow=1 icon=search rect=520,415,32,24
+                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=558,415,32,24
+                  iconB grow=1 icon=copy rect=558,415,32,24
+                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the request as a cURL command lighten=true onClick=true rect=596,415,32,24
+                  iconB grow=1 icon=prompt rect=596,415,32,24
               codeB grow=1 bg=sunken onRightClick=true rect=220,445,420,7
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,452,640,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,473,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=497,456,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=507,456,24,20
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,474,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Show the log of calls lighten=true onClick=true rect=498,454,43,24
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=508,454,23,24
       flow tip=What is in this version onClick=true rect=553,452,75,28
         textB text="v0.1.0-beta.2" fg=muted small=true rect=553,452,75,28
   tooltipB rect=0,0,640,480

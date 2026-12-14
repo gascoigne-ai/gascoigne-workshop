@@ -36,7 +36,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 		if i > 0 {
 			// the line between two tabs stays off the strip's edges, so the tabs
 			// read as one strip and not as boxes
-			item.Separator = ctx.Sizes.Gutter
+			item.Separator = ctx.Sizes.TabSepInset
 		}
 		items = append(items, item)
 	}

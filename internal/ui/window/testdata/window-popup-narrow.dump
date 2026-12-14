@@ -168,9 +168,9 @@ stack rect=0,0,640,480
               flow rect=453,188,175,22
                 textB text="Send the request to see the response" h=22 fg=muted rect=453,188,175,22
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,452,640,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,473,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=497,456,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=507,456,24,20
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,452,474,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Show the log of calls lighten=true onClick=true rect=498,454,43,24
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=508,454,23,24
       flow tip=What is in this version onClick=true rect=553,452,75,28
         textB text="v0.1.0-beta.2" fg=muted small=true rect=553,452,75,28
   flow w=120 padL=4 padT=4 padR=4 padB=4 floatTop=100 floatRight=100 floatMode=1 bg=bg control=menu float=true modal=true shadow=true onSelect=true onDismiss=true rect=100,100,120,32

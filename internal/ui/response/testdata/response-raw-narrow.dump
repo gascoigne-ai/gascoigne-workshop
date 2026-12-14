@@ -1,20 +1,20 @@
 flow grow=1 rect=0,0,300,400
   plain h=12 grow=1 rect=0,0,300,12
   flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=0,12,300,36
-    flow h=24 padL=10 padR=10 minW=76 bg=sunken control=button shrink=true lighten=true onClick=true rect=12,18,76,24
+    flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=12,18,76,24
       textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=22,18,56,24
-    flow h=24 padL=10 padR=10 minW=76 bg=sunken control=button shrink=true lighten=true onClick=true rect=94,18,76,24
-      textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=104,18,56,24
-    flow h=24 padL=10 padR=10 minW=76 bg=accent control=primary shrink=true lighten=true onClick=true rect=176,18,76,24
-      textB text="Raw" grow=1 fg=accent-text ellipsis=true center=true rect=186,18,56,24
-    flow w=12 rect=258,30,12,0
-    flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=276,18,53,24
-      textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=286,18,33,24
+    flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=94,18,57,24
+      textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=104,18,37,24
+    flow h=24 padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=157,18,48,24
+      textB text="Raw" grow=1 fg=accent-text ellipsis=true center=true rect=167,18,28,24
+    flow w=12 rect=211,30,12,0
+    flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=229,18,53,24
+      textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=239,18,33,24
     plain grow=1
-    flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=341,18,32,24
-      iconB grow=1 icon=search rect=341,18,32,24
-    flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=379,18,32,24
-      iconB grow=1 icon=copy rect=379,18,32,24
-    flow w=32 h=24 bg=sunken control=icon-button tip=Copy the request as a cURL command lighten=true onClick=true rect=417,18,32,24
-      iconB grow=1 icon=prompt rect=417,18,32,24
+    flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=294,18,32,24
+      iconB grow=1 icon=search rect=294,18,32,24
+    flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=332,18,32,24
+      iconB grow=1 icon=copy rect=332,18,32,24
+    flow w=32 h=24 bg=sunken control=icon-button tip=Copy the request as a cURL command lighten=true onClick=true rect=370,18,32,24
+      iconB grow=1 icon=prompt rect=370,18,32,24
   codeB grow=1 bg=sunken onRightClick=true rect=0,48,300,352

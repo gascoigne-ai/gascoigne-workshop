@@ -55,8 +55,6 @@ func TestSizesAtTheDefaultFontSize(t *testing.T) {
 		{"header title, least", TitleMinWOf(at), 48},
 		{"environment chip, most", EnvMaxWOf(at), 200},
 		{"message composer bar", ComposerOf(at), 44},
-		{"form label column", LabelColumnOf(at), 120},
-		{"settings label column", SettingColumnOf(at), 160},
 		{"log dialog", LogWOf(at), 820},
 		{"MCP list", MCPListWOf(at), 256},
 		{"log dialog height in an 800 window", LogHOf(at, 800), 560},
@@ -81,8 +79,10 @@ func TestBarsHoldTheirControlsAtEveryFontSizeAndDensity(t *testing.T) {
 	}{
 		{"small text, compact", 10, 0},
 		{"small text, comfortable", 10, 2},
-		{"default text, compact", 15, 0},
-		{"default text, comfortable", 15, 2},
+		{"13, compact", 13, 0},
+		{"13, comfortable", 13, 2},
+		{"default text, compact", settings.DefaultFontSize, 0},
+		{"default text, comfortable", settings.DefaultFontSize, 2},
 		{"large text, compact", 24, 0},
 		{"large text, comfortable", 24, 2},
 	}
@@ -115,6 +115,19 @@ func TestBarsHoldTheirControlsAtEveryFontSizeAndDensity(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The label columns were fixed, so at font size 24 "Timeout (seconds)" did not
+// fit its column.
+func TestALabelColumnHoldsItsWidestLabel(t *testing.T) {
+	for _, fontSize := range []int{10, settings.DefaultFontSize, 24} {
+		ctx := ctxFor(t, fontSize, 0)
+		widest := ctx.Width(ctx.F.UI, "Timeout (seconds)")
+		got := LabelColumnW(ctx, "Name", "Timeout (seconds)", "Add to")
+		if got < widest || got > widest+2*ctx.Sizes.ButtonPadX {
+			t.Errorf("at %d the column is %d wide, its widest label %d", fontSize, got, widest)
+		}
 	}
 }
 

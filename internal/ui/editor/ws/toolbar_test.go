@@ -22,7 +22,7 @@ func TestMessagesToolbarTemplateMatchesTheGoView(t *testing.T) {
 			tab.Resources = []request.MCPResource{{URI: "file:///x"}}
 			tab.Prompts = []request.MCPPrompt{{Name: "p"}}
 		}
-		goView := widget.Toolbar(GapOf(w.TightGapOf),
+		goView := widget.Toolbar(
 			Text(StateText(tab.State()), Small(), Muted()),
 			Spacer(),
 			widget.SegmentChip("Auto-reconnect", tab.Reconnect, HOf(w.CompactOf), OnClick(func() {})),

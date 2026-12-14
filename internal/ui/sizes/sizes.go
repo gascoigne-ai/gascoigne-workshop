@@ -33,8 +33,9 @@ func SidebarOf(at core.Sizes) int { return 16 * at.Steps.Dialog }
 func ActionWOf(at core.Sizes) int { return at.DialogButtonMinW }
 
 // Widths of the slots whose content changes. A button or chip has no width
-// here: it is its label and padding, and ActionWOf or ChipW where neighbours
-// have to match.
+// here: it is its label and padding. A button in a pane or a dialog is at least
+// ActionWOf wide, one in a toolbar of compact controls is not; a chip or button
+// whose label changes in place takes ChipW of all its labels.
 
 // CountWOf is the item count beside the response chips.
 func CountWOf(at core.Sizes) int { return 4 * at.Steps.Dialog }
@@ -67,10 +68,10 @@ func EnvMaxWOf(at core.Sizes) int { return 25 * at.Steps.Loose }
 // ComposerOf is the bar over the message composer: a row with room around it.
 func ComposerOf(at core.Sizes) int { return at.Row + 2*at.LooseGap }
 
-// LabelColumnOf and SettingColumnOf are the label columns of a form row: of a
-// field's name, and of a setting's longer one.
-func LabelColumnOf(at core.Sizes) int   { return 15 * at.Steps.Loose }
-func SettingColumnOf(at core.Sizes) int { return 20 * at.Steps.Loose }
+// LabelColumnW is the label column of a form's rows: the widest of labels, so
+// no text size clips one. A form passes every label it can show, so the column
+// does not move when its rows change.
+func LabelColumnW(ctx *core.Ctx, labels ...string) int { return ChipW(ctx, labels...) }
 
 // MCPListWOf is the list of tools, resources and prompts beside the open one,
 // as wide as the sidebar.
@@ -85,9 +86,9 @@ func LogHOf(at core.Sizes, height int) int {
 	return min(at.DialogMaxH, height-2*at.DialogMargin)
 }
 
-// ChipW is the width of a chip that holds the longest of labels. The chips of
-// one segmented group, and a chip whose label changes, pass every label, so
-// they are equally wide and choosing one moves nothing.
+// ChipW is the width of a chip or button that holds the longest of labels, for
+// one whose label changes in place: it passes every label, so a change moves
+// nothing beside it.
 func ChipW(ctx *core.Ctx, labels ...string) int {
 	widest := 0
 	for _, label := range labels {

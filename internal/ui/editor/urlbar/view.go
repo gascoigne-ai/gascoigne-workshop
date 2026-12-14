@@ -68,7 +68,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 				Text(grpcMethod, Ellipsis(), Grow(1), Color(grpcMethodColor)),
 			)),
 			If(info.Connection == request.OnStream, VRuleInset(looseGap)),
-			If(info.Connection == request.OnStream, Row(W(sizes.ChipW(ctx, "Stream")), When(chipBg != "", Bg(chipBg)),
+			If(info.Connection == request.OnStream, Row(PadXOf(w.ButtonPadXOf), When(chipBg != "", Bg(chipBg)),
 				OnClick(func() { c.deps.GRPC.ToggleStream(tab) }),
 				Tooltip("Stream: keep the call open and show every message in the Messages pane"),
 				Text("Stream", TextCenter(), Grow(1), Color(streamColor(streaming))),
