@@ -25,6 +25,8 @@ flowchart LR
 
 - Feature packages are `internal/feature/<domain>/<package>`; only `adapter/` is a zone directory inside a feature. The screen is `internal/ui/<area>/<component>`. The import
   rules and their written exceptions are in `internal/CLAUDE.md`; `e2e/layers_test.go` checks them (the table is below).
+- App sizes live in `internal/ui/sizes`. `e2e/sizeliterals_test.go` parses `internal/ui` and rejects a sizing call
+  that spells out pixels; its exception table has one row, with a reason, per call still allowed.
 - `internal/ui/window` is one package: Go cannot declare a method in another package, and everything
   that reads or writes the one `Component` struct needs its methods. Adapters come in through `Options` of
   `internal/app`, which maps them to `window.Stores`; `app` holds five files and no handler.
