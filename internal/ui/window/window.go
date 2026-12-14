@@ -304,14 +304,6 @@ func (a *Component) newRegistry() request.Registry {
 	return a.protocols(request.ProtocolConfig{Jar: a.jar, Proxy: s.Proxy, CACert: s.CACert, ClientCert: s.ClientCert, ClientKey: s.ClientKey, Sampler: a.editor.MCP.Sample})
 }
 
-// Sizes of the window chrome, in logical pixels.
-const (
-	// Smallest sizes the dividers allow.
-	minSidebarW = 160
-	minMainW    = 420
-	minPaneSize = 220
-)
-
 // sidebarWidth is the current width of the sidebar in pixels.
 func (a *Component) sidebarWidth() int {
 	if a.sidebarSplit.Size > 0 {
@@ -338,14 +330,14 @@ func (a *Component) view() Node {
 	return Stack(
 		// the frame: collections tree | main column, above the status bar
 		Col(Bg(core.Frame),
-			Split(&a.sidebarSplit, float64(sizes.SidebarOf(a.ctx.Sizes)-1), Grow(1), MinFirst(minSidebarW), MinSecond(minMainW),
+			Split(&a.sidebarSplit, float64(sizes.SidebarOf(a.ctx.Sizes)-1), Grow(1), MinFirst(sizes.MinSidebarOf(a.ctx.Sizes)), MinSecond(sizes.MinMainOf(a.ctx.Sizes)),
 				sidebar,
 				// the main column: header, request tabs, URL bar, then request | response
 				Col(Grow(1),
 					header,
 					requestTabs,
 					urlBar,
-					Split(&a.paneSplit, 0.5, AsRatio(), Grow(1), MinFirst(minPaneSize), MinSecond(minPaneSize), When(a.settings.Layout == "stacked", Vertical()),
+					Split(&a.paneSplit, 0.5, AsRatio(), Grow(1), MinFirst(sizes.MinPaneOf(a.ctx.Sizes)), MinSecond(sizes.MinPaneOf(a.ctx.Sizes)), When(a.settings.Layout == "stacked", Vertical()),
 						requestPane,
 						responsePane,
 					),

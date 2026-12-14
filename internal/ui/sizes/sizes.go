@@ -86,6 +86,103 @@ func LogHOf(at core.Sizes, height int) int {
 	return min(at.DialogMaxH, height-2*at.DialogMargin)
 }
 
+// IndentOf is how far a nested message's fields move right.
+func IndentOf(at core.Sizes) int { return at.Steps.Dialog }
+
+// IconWOf is the slot of an icon beside a name or a label.
+func IconWOf(at core.Sizes) int { return at.Steps.Dialog }
+
+// ChevronWOf is the chevron of a drop-down control.
+func ChevronWOf(at core.Sizes) int { return at.Steps.Gutter }
+
+// FormMaxHOf is the tallest the fields of an MCP form grow before they
+// scroll.
+func FormMaxHOf(at core.Sizes) int { return 45 * at.Steps.Loose }
+
+// ResultHOf is the height of the view of an MCP answer.
+func ResultHOf(at core.Sizes) int { return 15 * at.Steps.Dialog }
+
+// PickerWOf is the width of the destination picker.
+func PickerWOf(at core.Sizes) int { return 55 * at.Steps.Loose }
+
+// PickerMaxHOf is the tallest the destination picker grows.
+func PickerMaxHOf(at core.Sizes) int { return 30 * at.Steps.Dialog }
+
+// PickerHOf is the height of the destination picker in a window windowH high,
+// keeping a dialog's margin off the window's edges.
+func PickerHOf(at core.Sizes, windowH int) int {
+	return min(PickerMaxHOf(at), windowH-2*at.DialogMargin)
+}
+
+// BrowserHOf is the height of the file browser in a window windowH high.
+func BrowserHOf(at core.Sizes, windowH int) int {
+	return min(BrowserMaxHOf(at), windowH-2*at.DialogMargin)
+}
+
+// StripeHOf is the collection color stripe of a picker row; StripeWOf is its
+// width.
+func StripeHOf(at core.Sizes) int { return at.Steps.Gutter + at.Steps.Hair }
+
+// BrowserWOf is the width of the file browser.
+func BrowserWOf(at core.Sizes) int { return 40 * at.Steps.Dialog }
+
+// BrowserMaxHOf is the tallest the file browser grows.
+func BrowserMaxHOf(at core.Sizes) int { return 65 * at.Steps.Loose }
+
+// FontListWOf is the width of the list of installed fonts.
+func FontListWOf(at core.Sizes) int { return 20 * at.Steps.Dialog }
+
+// FontListHOf is the height of the scrolling part of that list.
+func FontListHOf(at core.Sizes) int { return 15 * at.Steps.Dialog }
+
+// FontMinWOf is the least width the font drop-down keeps beside its size
+// stepper: it elides its name before it gives up more room (the toolkit has no
+// wrapping, and a font that shrank to nothing could not be read).
+func FontMinWOf(at core.Sizes) int { return 15 * at.Steps.Loose }
+
+// SliderValueWOf is the percent beside the interface scale slider.
+func SliderValueWOf(at core.Sizes) int { return 4 * at.Steps.Label }
+
+// StepFieldWOf is the number between the buttons of a stepped setting.
+func StepFieldWOf(at core.Sizes) int { return 7 * at.Steps.Loose }
+
+// SwatchWOf is the color swatch of a color setting.
+func SwatchWOf(at core.Sizes) int { return 2 * at.Steps.Label }
+
+// HexFieldWOf is the field of a color's hex code.
+func HexFieldWOf(at core.Sizes) int { return 7 * at.Steps.Label }
+
+// SettingsDialogWOf is the width the settings dialog starts with.
+func SettingsDialogWOf(at core.Sizes) int { return 95 * at.Steps.Loose }
+
+// SettingsMinWOf is the least width the user can make the settings dialog.
+func SettingsMinWOf(at core.Sizes) int { return 65 * at.Steps.Loose }
+
+// SettingsMinHOf is the least height the user can make the settings dialog.
+func SettingsMinHOf(at core.Sizes) int { return 45 * at.Steps.Loose }
+
+// SettingsNavWOf is the list of pages of the settings dialog.
+func SettingsNavWOf(at core.Sizes) int { return 17 * at.Steps.Label }
+
+// MinSidebarOf is the narrowest the divider leaves the sidebar.
+func MinSidebarOf(at core.Sizes) int { return 10 * at.Steps.Dialog }
+
+// MinMainOf is the narrowest the divider leaves the area beside the sidebar.
+func MinMainOf(at core.Sizes) int { return 35 * at.Steps.Gutter }
+
+// MinPaneOf is the least size of the request or the response pane.
+func MinPaneOf(at core.Sizes) int { return 22 * at.Steps.Label }
+
+// CompletionIndentOf is how far right of the sidebar the completion list of
+// the environment editor opens.
+func CompletionIndentOf(at core.Sizes) int { return 15 * at.Steps.Loose }
+
+// FileButtonW is the width of the button that asks for a file: its icon, the
+// gap and its label.
+func FileButtonW(ctx *core.Ctx, label string) int {
+	return max(ActionWOf(ctx.Sizes), ChipW(ctx, label)+IconWOf(ctx.Sizes)+ctx.Sizes.LooseGap)
+}
+
 // ChipW is the width of a chip or button that holds the longest of labels, for
 // one whose label changes in place: it passes every label, so a change moves
 // nothing beside it.

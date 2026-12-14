@@ -210,7 +210,7 @@ func (a *Component) completeVariable() {
 	}
 	chrome := a.ctx.Sizes
 	below := sizes.HeaderOf(chrome) + sizes.TabsOf(chrome) + sizes.URLBarOf(chrome)
-	a.openMenu(sizes.SidebarOf(chrome)+120, below-chrome.LooseGap, items)
+	a.openMenu(sizes.SidebarOf(chrome)+sizes.CompletionIndentOf(chrome), below-chrome.LooseGap, items)
 }
 
 // insertVariable writes {{name}} at the cursor of the URL field, replacing

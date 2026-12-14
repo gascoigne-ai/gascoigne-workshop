@@ -37,8 +37,8 @@ func dialogSize(t *testing.T, dialog *SettingsDialog, host Host) (int, int) {
 func TestTheDialogHasItsDefaultSizeUntilTheUserResizesIt(t *testing.T) {
 	var d SettingsDialog
 	host := newHost(t)
-	if w, h := dialogSize(t, &d, host); w != DialogWidth || h != DialogMaxH {
-		t.Fatalf("default size %dx%d, want %dx%d", w, h, DialogWidth, DialogMaxH)
+	if w, h := dialogSize(t, &d, host); w != 760 || h != 560 {
+		t.Fatalf("default size %dx%d, want 760x560", w, h)
 	}
 	d.Size.W, d.Size.H = 900, 480
 	if w, h := dialogSize(t, &d, host); w != 900 || h != 480 {
@@ -50,12 +50,13 @@ func TestTheDialogSizeStaysInsideTheWindowAndAboveItsMinimum(t *testing.T) {
 	var d SettingsDialog
 	host := newHost(t) // a 1280x800 window
 	d.Size.W, d.Size.H = 5000, 5000
-	if w, h := dialogSize(t, &d, host); w != 1280-2*ScreenMargin || h != 800-2*ScreenMargin {
+	margin := core.DefaultSizes().DialogMargin
+	if w, h := dialogSize(t, &d, host); w != 1280-2*margin || h != 800-2*margin {
 		t.Fatalf("too big: %dx%d, want the window less its margins", w, h)
 	}
 	d.Size.W, d.Size.H = 10, 10
-	if w, h := dialogSize(t, &d, host); w != MinWidth || h != MinHeight {
-		t.Fatalf("too small: %dx%d, want %dx%d", w, h, MinWidth, MinHeight)
+	if w, h := dialogSize(t, &d, host); w != 520 || h != 360 {
+		t.Fatalf("too small: %dx%d, want 520x360", w, h)
 	}
 }
 

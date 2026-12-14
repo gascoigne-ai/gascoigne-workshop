@@ -38,8 +38,8 @@ flow rect=0,0,318,400
           textB text="User" grow=1 fg=muted small=true ellipsis=true rect=268,96,42,28
       flow padL=8 padR=8 padB=6 gap=6 rect=0,124,318,30
         flow h=24 gap=6 rect=8,124,302,24
-          flow h=24 padL=10 padR=10 minW=64 bg=sunken control=button tip=Back to the default key shrink=true lighten=true onClick=true rect=8,124,64,24
-            textB text="Reset" grow=1 fg=chip-text ellipsis=true center=true rect=18,124,44,24
+          flow h=24 padL=10 padR=10 bg=sunken control=button tip=Back to the default key lighten=true onClick=true rect=8,124,57,24
+            textB text="Reset" grow=1 fg=chip-text ellipsis=true center=true rect=18,124,37,24
   textB text="TEXT EDITING" h=22 fg=muted small=true rect=0,154,318,22
   flow h=24 gap=6 rect=0,176,318,24
     textB text="Select all" grow=1 small=true ellipsis=true rect=0,176,278,24

@@ -141,12 +141,9 @@ func (c *Component) resultNode(ctx *w.Ctx, made *state) Node {
 	}
 	return Col(Gap(ctx.Sizes.NearGap),
 		Text(heading, Small(), Bold(), Color(color)),
-		widget.Code(&made.result, H(resultH), Bg(w.Sunken)),
+		widget.Code(&made.result, HOf(sizes.ResultHOf), Bg(w.Sunken)),
 	)
 }
-
-// resultH is the height of the answer's view.
-const resultH = 240
 
 // submit is what Enter in a field of a form does, as the form's host.
 type submit func()

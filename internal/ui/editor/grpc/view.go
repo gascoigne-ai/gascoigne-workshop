@@ -6,6 +6,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
@@ -15,7 +16,6 @@ import (
 // Proto files.
 type source struct {
 	label  string
-	width  int
 	chosen bool
 	pick   func()
 }
@@ -25,17 +25,8 @@ type protoList struct {
 	list     requestedit.ProtoList
 	caption  string
 	addLabel string
-	addWidth int
 	add      func()
 }
-
-// Widths of the pane's chips and buttons, sized to their labels.
-const (
-	reflectionChipW = 92
-	protoFilesChipW = 96
-	addFileButtonW  = 96
-	addPathButtonW  = 84
-)
 
 // View is the Proto tab of a gRPC request: where its methods come from, the
 // server's reflection or .proto files (the user's choice of a tab of its
@@ -57,17 +48,17 @@ func (c *Component) View(ctx *core.Ctx, tab *tabs.Tab, scroll *widget.ScrollStat
 		}
 	}
 	sources := []source{
-		{label: "Reflection", width: reflectionChipW, chosen: !shown, pick: chooseReflection},
-		{label: "Proto files", width: protoFilesChipW, chosen: shown, pick: func() { st.filesChosen = true }},
+		{label: "Reflection", chosen: !shown, pick: chooseReflection},
+		{label: "Proto files", chosen: shown, pick: func() { st.filesChosen = true }},
 	}
 	lists := []protoList{
-		{list: requestedit.ProtoFiles, caption: "Files", addLabel: "Add file...", addWidth: addFileButtonW,
+		{list: requestedit.ProtoFiles, caption: "Files", addLabel: "Add file...",
 			add: func() { c.addFile(st, tab) }},
-		{list: requestedit.ImportPaths, caption: "Import paths", addLabel: "Add path", addWidth: addPathButtonW,
+		{list: requestedit.ImportPaths, caption: "Import paths", addLabel: "Add path",
 			add: func() { editRequest(tab, requestedit.ProtoPathAdded{List: requestedit.ImportPaths}) }},
 	}
 	sourceChip := func(_ int, chip source) Node {
-		return widget.SegmentChip(chip.label, chip.chosen, W(chip.width), OnClick(chip.pick))
+		return widget.SegmentChip(chip.label, chip.chosen, OnClick(chip.pick))
 	}
 	listView := func(_ int, list protoList) Node { return c.listView(ctx, st, tab, list) }
 	problem := func(_ int, problem string) Node { return Text(problem, Small(), Color(core.Error)) }
@@ -105,7 +96,7 @@ func (c *Component) listView(ctx *core.Ctx, st *state, tab *tabs.Tab, list proto
 		),
 		For(protoPaths(tab.Req.Proto, list.list), pathRow),
 		Row(H(rowH),
-			widget.Button(list.addLabel, W(list.addWidth), OnClick(list.add)),
+			widget.Button(list.addLabel, MinW(sizes.ActionWOf(ctx.Sizes)), OnClick(list.add)),
 		),
 	)
 }

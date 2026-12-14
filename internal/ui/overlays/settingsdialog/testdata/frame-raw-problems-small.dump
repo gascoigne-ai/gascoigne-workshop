@@ -9,9 +9,9 @@ stack rect=0,0,600,420
         iconB grow=1 fg=hero-muted icon=cross rect=512,50,32,24
     flow padL=16 padT=16 padR=16 padB=16 gap=8 grow=1 rect=40,84,520,296
       flow gap=8 alignItems=2 rect=56,100,488,24
-        plain grow=1 rect=56,112,330,0
-        flow h=24 padL=10 padR=10 minW=150 bg=sunken control=button tip=Back to the settings form shrink=true lighten=true onClick=true rect=394,100,150,24
-          textB text="Back to the form" grow=1 fg=chip-text ellipsis=true center=true rect=404,100,130,24
+        plain grow=1 rect=56,112,337,0
+        flow h=24 padL=10 padR=10 minW=143 bg=sunken control=button tip=Back to the settings form shrink=true lighten=true onClick=true rect=401,100,143,24
+          textB text="Back to the form" grow=1 fg=chip-text ellipsis=true center=true rect=411,100,123,24
       flow gap=6 grow=1 rect=56,132,488,232
         flow h=28 gap=6 rect=56,132,488,28
           textB text="settings.json" bold=true rect=56,132,87,28

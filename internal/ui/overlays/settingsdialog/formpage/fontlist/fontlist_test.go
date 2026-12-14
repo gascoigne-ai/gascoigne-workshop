@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist/logic"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -123,8 +124,9 @@ func TestTheFontListOpensScrolledToTheSelectedFamily(t *testing.T) {
 	}
 	// the selected row sits inside the visible part of the list
 	row, rowH := logic.Selected(d.names(), "Family 200"), testCtx(t).Sizes.Row
-	if y := row*rowH - d.scroll.Y; y < 0 || y+rowH > logic.ListH {
-		t.Fatalf("row %d at y=%d is outside the %dpx viewport", row, y, logic.ListH)
+	listH := sizes.FontListHOf(testCtx(t).Sizes)
+	if y := row*rowH - d.scroll.Y; y < 0 || y+rowH > listH {
+		t.Fatalf("row %d at y=%d is outside the %dpx viewport", row, y, listH)
 	}
 }
 

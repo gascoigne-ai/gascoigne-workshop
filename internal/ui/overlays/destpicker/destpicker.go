@@ -8,21 +8,14 @@ package destpicker
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/transfer"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// The size of the dialog and what its footer is made of.
-const (
-	dialogW    = 440
-	dialogMaxH = 480
-	stripeW    = 3
-	stripeH    = 14
-)
-
 // footH is the height of the footer: its buttons and the padding around them.
-func footH(sizes w.Sizes) int { return sizes.Row + 2*sizes.Gutter }
+func footH(at w.Sizes) int { return at.Row + 2*at.Gutter }
 
 // Host is what the dialog needs from the application that shows it.
 type Host interface {
@@ -139,29 +132,29 @@ func (picker *Picker) Keys(in w.Input, host Host) {
 // View is the dialog: the folders of every open collection in a list, the
 // footer says what is not changed and holds the buttons.
 func (picker *Picker) View(ctx *w.Ctx, host Host) Node {
-	sizes := ctx.Sizes
+	at := ctx.Sizes
 	_, windowH := host.Size()
-	height := min(dialogMaxH, windowH-2*sizes.DialogMargin)
-	listH := height - sizes.DialogTitle - footH(sizes)
-	first, last := shownRows(picker.scroll.Y, listH, sizes.Row, len(picker.entries))
+	height := sizes.PickerHOf(at, windowH)
+	listH := height - at.DialogTitle - footH(at)
+	first, last := shownRows(picker.scroll.Y, listH, at.Row, len(picker.entries))
 	canPick := picker.selected >= 0
 	pick := func() { picker.choose(host) }
-	return Dialog(W(dialogW), H(height), Moved(&picker.move), OnDismiss(host.Dismiss),
+	return Dialog(W(sizes.PickerWOf(at)), H(height), Moved(&picker.move), OnDismiss(host.Dismiss),
 		DialogTitle(picker.mode.title, OnDismiss(host.Dismiss),
 			DialogSubtitle(picker.node),
 		),
 		Scroll(&picker.scroll, Grow(1), Bg(w.Sunken),
 			Col(
-				Spacer(H(first*sizes.Row)),
+				Spacer(H(first*at.Row)),
 				For(picker.entries[first:last], func(i int, _ Entry) Node { return picker.row(ctx, first+i, host) }),
-				Spacer(H((len(picker.entries)-last)*sizes.Row)),
+				Spacer(H((len(picker.entries)-last)*at.Row)),
 			),
 		),
-		Row(H(footH(sizes)), PadX(sizes.DialogPad), Gap(sizes.LooseGap), AlignItems(AlignCenter), BorderT(w.BorderSoft),
+		Row(H(footH(at)), PadX(at.DialogPad), Gap(at.LooseGap), AlignItems(AlignCenter), BorderT(w.BorderSoft),
 			Text("Variables are not changed", Small(), Muted(), Ellipsis(), Grow(1), Shrink()),
-			SegmentChip("Cancel", false, MinW(sizes.DialogButtonMinW), H(sizes.Row), OnClick(host.Dismiss)),
-			If(canPick, SegmentChip(picker.mode.primary, true, MinW(sizes.DialogButtonMinW), H(sizes.Row), OnClick(pick))),
-			If(!canPick, SegmentChip(picker.mode.primary, false, MinW(sizes.DialogButtonMinW), H(sizes.Row), Muted())),
+			SegmentChip("Cancel", false, MinW(at.DialogButtonMinW), H(at.Row), OnClick(host.Dismiss)),
+			If(canPick, SegmentChip(picker.mode.primary, true, MinW(at.DialogButtonMinW), H(at.Row), OnClick(pick))),
+			If(!canPick, SegmentChip(picker.mode.primary, false, MinW(at.DialogButtonMinW), H(at.Row), Muted())),
 		),
 	)
 }
@@ -178,7 +171,7 @@ func (picker *Picker) row(ctx *w.Ctx, index int, host Host) Node {
 	}
 	return ListRow(selected, H(ctx.Sizes.Row), PadL(ctx.Sizes.Gutter*(1+entry.Depth)), PadR(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap),
 		AlignItems(AlignCenter), When(selected, KeepInView()), OnClick(func() { picker.Select(index) }), OnDoubleClick(open),
-		If(entry.Stripe != "", Row(W(stripeW), H(stripeH), Bg(entry.Stripe))),
+		If(entry.Stripe != "", Row(W(sizes.StripeWOf(ctx.Sizes)), H(sizes.StripeHOf(ctx.Sizes)), Bg(entry.Stripe))),
 		If(entry.Reason == "", Text(entry.Name, When(root, Bold()), Ellipsis(), Grow(1))),
 		If(entry.Reason != "", Text(entry.Name, When(root, Bold()), Muted(), Ellipsis(), Grow(1))),
 		If(entry.Reason != "", Text(entry.Reason, Small(), Muted())),

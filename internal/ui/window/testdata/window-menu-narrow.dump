@@ -201,9 +201,9 @@ stack rect=0,0,640,480
       flow grow=1 borderL=border-soft rect=210,84,390,356
         flow padL=16 padT=16 padR=16 padB=8 borderB=border rect=210,84,390,48
           flow gap=8 alignItems=2 rect=226,100,358,24
-            plain grow=1 rect=226,112,200,0
-            flow h=24 padL=10 padR=10 minW=150 bg=sunken control=button tip=Edit settings.json as text shrink=true lighten=true onClick=true rect=434,100,150,24
-              textB text="Edit in settings.json" grow=1 fg=chip-text ellipsis=true center=true rect=444,100,130,24
+            plain grow=1 rect=226,112,207,0
+            flow h=24 padL=10 padR=10 minW=143 bg=sunken control=button tip=Edit settings.json as text shrink=true lighten=true onClick=true rect=441,100,143,24
+              textB text="Edit in settings.json" grow=1 fg=chip-text ellipsis=true center=true rect=451,100,123,24
         scrollB padL=16 padT=16 padR=16 padB=16 grow=1 clip=true rect=210,132,390,308
           flow rect=226,148,350,842
             flow padT=8 padB=8 gap=6 borderB=border-soft rect=226,148,350,106

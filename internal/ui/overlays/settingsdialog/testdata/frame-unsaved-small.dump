@@ -8,9 +8,9 @@ stack rect=0,0,600,420
       flow w=32 h=24 control=row tip=Close (Esc) hoverBg=shadow onClick=true rect=512,50,32,24
         iconB grow=1 fg=hero-muted icon=cross rect=512,50,32,24
     flow h=40 padL=16 padR=16 gap=8 borderB=border-soft alignItems=2 rect=40,84,520,40
-      plain grow=1 rect=56,104,420,0
-      flow h=24 padL=10 padR=10 minW=60 bg=accent control=primary tip=Write the changes to settings.json shrink=true lighten=true onClick=true rect=484,92,60,24
-        textB text="Save" grow=1 fg=accent-text ellipsis=true center=true rect=494,92,40,24
+      plain grow=1 rect=56,104,428,0
+      flow h=24 padL=10 padR=10 bg=accent control=primary tip=Write the changes to settings.json lighten=true onClick=true rect=492,92,52,24
+        textB text="Save" grow=1 fg=accent-text ellipsis=true center=true rect=502,92,32,24
     flow grow=1 rect=40,124,520,256
       flow w=170 padL=8 padT=8 padR=8 padB=8 gap=2 bg=frame roundCtl=menu roundCorners=8 rect=40,124,170,256
         fieldB h=28 bg=sunken control=field onRightClick=true onChange=true rect=48,132,154,28
@@ -31,8 +31,8 @@ stack rect=0,0,600,420
       flow grow=1 borderL=border-soft rect=210,124,350,256
         flow padL=16 padT=16 padR=16 padB=8 borderB=border rect=210,124,350,48
           flow gap=8 alignItems=2 rect=226,140,318,24
-            plain grow=1 rect=226,152,160,0
-            flow h=24 padL=10 padR=10 minW=150 bg=sunken control=button tip=Edit settings.json as text shrink=true lighten=true onClick=true rect=394,140,150,24
-              textB text="Edit in settings.json" grow=1 fg=chip-text ellipsis=true center=true rect=404,140,130,24
+            plain grow=1 rect=226,152,167,0
+            flow h=24 padL=10 padR=10 minW=143 bg=sunken control=button tip=Edit settings.json as text shrink=true lighten=true onClick=true rect=401,140,143,24
+              textB text="Edit in settings.json" grow=1 fg=chip-text ellipsis=true center=true rect=411,140,123,24
         scrollB padL=16 padT=16 padR=16 padB=16 grow=1 clip=true rect=210,172,350,208
           textB text="page colors" rect=226,188,318,16

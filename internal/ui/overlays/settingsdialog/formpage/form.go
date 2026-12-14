@@ -8,6 +8,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
@@ -169,7 +170,7 @@ func (p *Page) scaleControl(ctx *w.Ctx, host Host) Node {
 	return Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.LooseGap),
 		Slider(&p.scale, settings.ScaleSliderMin, settings.ScaleSliderMax, settings.ScaleSliderStep, percent,
 			SliderMid(settings.DefaultUIScalePct), OnSlide(slide), OnSlideEnd(slideEnd)),
-		Text(shown, W(scaleShownW), Color(w.Muted)),
+		Text(shown, W(sizes.SliderValueWOf(ctx.Sizes)), Color(w.Muted)),
 	)
 }
 
@@ -249,7 +250,7 @@ func (p *Page) stepControl(ctx *w.Ctx, host Host, field settings.Field) Node {
 	more := func() { p.Step(host, field, 1) }
 	return Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter),
 		Button("-", W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(less), Tooltip("Smaller")),
-		Field(input, W(stepFieldW), H(ctx.Sizes.Row), Bg(w.Sunken), OnChange(edited), TextMenu(input)),
+		Field(input, W(sizes.StepFieldWOf(ctx.Sizes)), H(ctx.Sizes.Row), Bg(w.Sunken), OnChange(edited), TextMenu(input)),
 		Button("+", W(ctx.Sizes.IconBtnW), H(ctx.Sizes.Compact), OnClick(more), Tooltip("Larger")),
 	)
 }
@@ -343,7 +344,7 @@ func (p *Page) openPageButton(ctx *w.Ctx, host Host, field settings.Field) Node 
 	}
 	open := func() { host.OpenPage(page) }
 	return Row(H(ctx.Sizes.Row),
-		Button("Open "+strings.ToLower(field.Category), W(openPageW), OnClick(open)),
+		Button("Open "+strings.ToLower(field.Category), MinW(sizes.ActionWOf(ctx.Sizes)), OnClick(open)),
 	)
 }
 
@@ -391,9 +392,9 @@ func (p *Page) fileControl(ctx *w.Ctx, host Host, field settings.Field) Node {
 	if strings.TrimSpace(input.Text) == "" && !input.Focused {
 		// with no file there is no field, only a button
 		return Row(H(ctx.Sizes.Row),
-			Row(W(chooseFileW), H(ctx.Sizes.Row), Bg(w.Sunken), Control("button"), Lighten(), PadX(ctx.Sizes.LabelPad), Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
+			Row(W(sizes.FileButtonW(ctx, "Choose file")), H(ctx.Sizes.Row), Bg(w.Sunken), Control("button"), Lighten(), PadX(ctx.Sizes.LabelPad), Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
 				OnClick(choose), Tooltip("Choose the file"),
-				Icon("folder", W(folderIconW)),
+				Icon("folder", W(sizes.IconWOf(ctx.Sizes))),
 				Text("Choose file", Grow(1), Color(w.ChipText)),
 			),
 			Spacer(),

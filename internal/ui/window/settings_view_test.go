@@ -3,16 +3,20 @@ package window
 import (
 	"testing"
 
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
+
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
 // Sizes the panes of the request editor are pinned at: the request pane of
 // the test window and the narrowest main area.
 const (
-	settingsWideW   = winW - sidebarW
-	settingsNarrowW = minMainW
-	settingsPaneH   = 300
+	settingsWideW = winW - sidebarW
+	settingsPaneH = 300
 )
+
+var settingsNarrowW = sizes.MinMainOf(uitest.Sizes)
 
 // Right-clicking the timeout field opens the text menu.
 func TestTheTimeoutFieldHasTheTextMenu(t *testing.T) {

@@ -6,6 +6,7 @@ package colorpage
 import (
 	"fmt"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/prefs"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	"image/color"
 
@@ -86,14 +87,15 @@ func (p *Page) resetAll(host Host) {
 	p.Forget()
 }
 
-// Widths of the controls of a color row, by role.
-const (
-	labelColW = 76  // the label column
-	swatchW   = 20  // the color swatch
-	hexFieldW = 70  // the hex field
-	resetBtnW = 44  // the Reset button of a row
-	resetAllW = 110 // the Reset colors button
-)
+// labelColumnW is the label column of the color rows, measured so that no text
+// size clips a name.
+func labelColumnW(ctx *w.Ctx) int {
+	labels := make([]string, len(theme.CustomColors))
+	for i, custom := range theme.CustomColors {
+		labels[i] = custom.Label
+	}
+	return sizes.LabelColumnW(ctx, labels...)
+}
 
 // View is the Colors section of the settings menu: one row per
 // customizable color with a swatch, its hex and a reset button.
@@ -101,7 +103,7 @@ func (p *Page) View(ctx *w.Ctx, host Host) Node {
 	return Col(
 		Caption("Colors", H(ctx.Sizes.Label)),
 		For(theme.CustomColors, func(_ int, custom theme.CustomColor) Node { return p.row(ctx, host, custom) }),
-		Row(H(ctx.Sizes.Row), Button("Reset colors", W(resetAllW), OnClick(func() { p.resetAll(host) }))),
+		Row(H(ctx.Sizes.Row), Button("Reset colors", MinW(sizes.ActionWOf(ctx.Sizes)), OnClick(func() { p.resetAll(host) }))),
 	)
 }
 
@@ -117,11 +119,11 @@ func (p *Page) row(ctx *w.Ctx, host Host, custom theme.CustomColor) Node {
 	input := p.Input(host, custom.Token)
 	return Col(
 		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
-			Text(custom.Label, Small(), W(labelColW)),
-			Row(W(swatchW), H(ctx.Sizes.Note), Bg(custom.Token), Control("swatch")),
-			Field(input, W(hexFieldW), H(ctx.Sizes.Compact), Bg(w.Sunken), Border(border),
+			Text(custom.Label, Small(), W(labelColumnW(ctx))),
+			Row(W(sizes.SwatchWOf(ctx.Sizes)), H(ctx.Sizes.Note), Bg(custom.Token), Control("swatch")),
+			Field(input, W(sizes.HexFieldWOf(ctx.Sizes)), H(ctx.Sizes.Compact), Bg(w.Sunken), Border(border),
 				OnChange(func() { p.edited(host, custom) }), TextMenu(input)),
-			Button("Reset", W(resetBtnW), H(ctx.Sizes.Compact), OnClick(func() { p.reset(host, custom.Token) })),
+			Button("Reset", H(ctx.Sizes.Compact), OnClick(func() { p.reset(host, custom.Token) })),
 		),
 		If(note != "", Note(note, w.Error)),
 	)

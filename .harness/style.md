@@ -6,7 +6,7 @@ The one document for how the UI looks: the rules a view follows, the visual lang
 
 These are hard rules (`rules.md` makes them part of the repo's rules).
 
-- **Tokens, never literals.** Colors, spacing, sizes and font sizes in a view or widget come from the color tokens and size roles of the toolkit's `core` (`Sizes`, read from `ctx.Sizes`); the app adds its own tokens (`method.*`, `json.*`, `collection.*`) in `internal/ui/theme/themes/*.json`. A view reads them from `core` and `ctx.Sizes` (`ctx.Sizes.Gutter`) and the app's size rules (`sizes.ActionWOf`). No sizing call under `internal/ui` holds an integer literal above 1 (`e2e/sizeliterals_test.go`; only `ui/sizes/sizes.go` is exempt).
+- **Tokens, never literals.** Colors, spacing, sizes and font sizes in a view or widget come from the color tokens and size roles of the toolkit's `core` (`Sizes`, read from `ctx.Sizes`); the app adds its own tokens (`method.*`, `json.*`, `collection.*`) in `internal/ui/theme/themes/*.json`. A view reads them from `core` and `ctx.Sizes` (`ctx.Sizes.Gutter`) and the app's size rules (`sizes.ActionWOf`). No sizing call under `internal/ui` takes a numeric constant above 1, spelled out or named (`e2e/sizeliterals_test.go`; only `ui/sizes/sizes.go` is exempt).
 - **Corners through the theme.** A component takes its radius from `view.Control(name)` or `Ctx.Radius(name)`, so the Corners setting reaches it. A square fill in a rounded panel is a bug. Tabs are square by choice (section 4); toasts do not follow this yet (Not done).
 - **Icon-only controls have a tooltip**, and buttons and tabs name their shortcut in it (`Component.hint`; `window_focusorder_test.go` holds it).
 - **Contrast is tested.** The palettes hold their ratios in `theming/palette_test.go`; `TestNonTextElementsAreVisible` holds the floors for borders, rules, icons and row states. A color change that breaks them is a change of these rules, not of a test.
@@ -84,6 +84,18 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | Tab and tree badge slots (`TabBadgeWOf`, `TreeBadgeWOf`) | 6, 5 loose steps | 48, 40 |
 | Collection stripe (`StripeWOf`) | a hair and a half | 3 |
 | New-request slot, least title width (`NewTabWOf`, `TitleMinWOf`) | 5, 6 loose steps | 40, 48 |
+| Least sidebar, main area, pane (`MinSidebarOf`, `MinMainOf`, `MinPaneOf`) | 10 dialog, 35 gutter, 22 label steps | 160, 420, 220 |
+| Completion list, right of the sidebar (`CompletionIndentOf`) | 15 loose steps | 120 |
+| Settings dialog (`SettingsDialogWOf`, `SettingsMinWOf`, `SettingsMinHOf`, `SettingsNavWOf`) | 95, 65, 45 loose, 17 label steps | 760, 520, 360, 170 |
+| Destination picker (`PickerWOf`, `PickerMaxHOf`) | 55 loose, 30 dialog steps | 440, 480 |
+| File browser (`BrowserWOf`, `BrowserMaxHOf`) | 40 dialog, 65 loose steps | 640, 520 |
+| Font list (`FontListWOf`, `FontListHOf`, `FontMinWOf`) | 20, 15 dialog, 15 loose steps | 320, 240, 120 |
+| MCP form and answer (`FormMaxHOf`, `ResultHOf`) | 45 loose, 15 dialog steps | 360, 240 |
+| Color row (`SwatchWOf`, `HexFieldWOf`) | 2, 7 label steps | 20, 70 |
+| Setting row (`SliderValueWOf`, `StepFieldWOf`) | 4 label, 7 loose steps | 40, 56 |
+| Nested field indent, icon slot, chevron (`IndentOf`, `IconWOf`, `ChevronWOf`) | a dialog, a dialog, a gutter step | 16, 16, 12 |
+| Picker stripe height (`StripeHOf`) | a gutter and a hair step | 14 |
+| Choose file button (`FileButtonW`) | icon, gap and label, at least `ActionWOf` | by label |
 
 The seven body type chips fit the request pane at the default size; with Format and Wrap beside them (a JSON body) the last ones still scroll.
 

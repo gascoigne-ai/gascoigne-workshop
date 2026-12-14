@@ -174,7 +174,7 @@ func TestShortcutTableHasUniqueBindingsAndLabels(t *testing.T) {
 const (
 	colorRow0Y   = 256
 	colorFieldX  = 589
-	colorResetX  = 652
+	colorResetX  = 684
 	resetColorsX = 496
 	resetColorsY = 368
 )

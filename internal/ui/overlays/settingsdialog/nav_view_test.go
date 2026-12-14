@@ -1,6 +1,7 @@
 package settingsdialog
 
 import (
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
@@ -13,10 +14,9 @@ import (
 
 // Widths the list of pages is pinned at: the dialog's own and one too
 // narrow for the longest label.
-const (
-	navWideW   = DialogNavW
-	navNarrowW = 60
-)
+var navWideW = sizes.SettingsNavWOf(core.DefaultSizes())
+
+const navNarrowW = 60
 
 // navList is the list of pages as the dialog shows it with page open
 // open.
@@ -27,14 +27,14 @@ func navList(t *testing.T, dialog *SettingsDialog, open string) *El {
 // The list of pages, one open and the rest closed, is pinned at both
 // widths.
 func TestTheSettingsNavLaysOutAsPinned(t *testing.T) {
-	sizes := []struct {
+	widths := []struct {
 		name  string
 		width int
 	}{
 		{"wide", navWideW},
 		{"narrow", navNarrowW},
 	}
-	for _, size := range sizes {
+	for _, size := range widths {
 		name := "nav-colors-open-" + size.name
 		t.Run(name, func(t *testing.T) {
 			var dialog SettingsDialog

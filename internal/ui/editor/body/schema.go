@@ -6,16 +6,11 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 
 	w "github.com/gascoigne-ai/uitoolkit/core"
-)
-
-const (
-	schemaIndent  = 16 // pixels a nested message is moved right
-	fillBodyW     = 92
-	reloadButtonW = 76
 )
 
 // messageSchema is what a tab keeps for its Schema pane between frames:
@@ -98,16 +93,16 @@ func (c *Component) SchemaView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollS
 		rows = schemaRows(*state.schema)
 	}
 	loaded := state.schema != nil
-	rowH := ctx.Sizes.Row
+	rowH, indent := ctx.Sizes.Row, sizes.IndentOf(ctx.Sizes)
 	fieldRow := func(_ int, row schemaRow) Node {
-		return Row(PadL(row.Depth*schemaIndent), H(rowH), AlignItems(AlignCenter),
+		return Row(PadL(row.Depth*indent), H(rowH), AlignItems(AlignCenter),
 			Text(row.Text, Mono()),
 		)
 	}
 	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
 		Row(H(rowH), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter),
-			If(loaded, widget.Button("Fill body", W(fillBodyW), OnClick(func() { c.fill(tab, state.schema) }))),
-			widget.Button("Reload", W(reloadButtonW), OnClick(func() { c.reload(tab) })),
+			If(loaded, widget.Button("Fill body", MinW(sizes.ActionWOf(ctx.Sizes)), OnClick(func() { c.fill(tab, state.schema) }))),
+			widget.Button("Reload", MinW(sizes.ActionWOf(ctx.Sizes)), OnClick(func() { c.reload(tab) })),
 		),
 		If(state.running && state.schema == nil, Text("Loading...", Muted())),
 		If(state.err != "", Text(state.err, Small(), Color(w.Error))),

@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
@@ -17,10 +19,11 @@ import (
 // Sizes the Messages pane is pinned at: the full main area of the test
 // window and the narrowest one.
 const (
-	messagesWideW   = winW - sidebarW
-	messagesNarrowW = minMainW
-	messagesPaneH   = 300
+	messagesWideW = winW - sidebarW
+	messagesPaneH = 300
 )
+
+var messagesNarrowW = sizes.MinMainOf(uitest.Sizes)
 
 // messagesPaneStates are the looks of the Messages pane: a WebSocket before
 // and after connecting (with a message in the log), an event stream, which

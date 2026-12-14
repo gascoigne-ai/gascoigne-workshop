@@ -7,14 +7,12 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist/logic"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
-
-// chevronW is the width of the chevron of the font control.
-const chevronW = 12
 
 // choice is what is shown of one family: a row of the list, or the family in
 // use in the font control.
@@ -49,7 +47,7 @@ func (l *List) Control(ctx *w.Ctx, host Host, role form.FontRole) Node {
 	return Row(H(ctx.Sizes.Row), Bg(w.Sunken), Control("field"), PadX(ctx.Sizes.LooseGap), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter),
 		OnClick(open), Tooltip("Pick an installed font"),
 		current.label(),
-		widget.Icon("chevron-down", W(chevronW)),
+		widget.Icon("chevron-down", W(sizes.ChevronWOf(ctx.Sizes))),
 	)
 }
 
@@ -68,7 +66,8 @@ func (l *List) View(ctx *w.Ctx, host Host) Node {
 	if showBuiltIn {
 		count++
 	}
-	first, last := logic.Visible(l.scroll.Y, rowH, count, logic.ListH)
+	listH := sizes.FontListHOf(ctx.Sizes)
+	first, last := logic.Visible(l.scroll.Y, rowH, count, listH)
 	// the rows in view are first to last; with Built-in shown it is row 0 and
 	// the families start at row 1
 	var shownFamilies []fonts.Family
@@ -84,13 +83,13 @@ func (l *List) View(ctx *w.Ctx, host Host) Node {
 	}
 	note := logic.Note(len(l.Families), count)
 	searchChanged := func() { l.scroll.Y = 0 }
-	return Col(W(logic.ListW), Pad(ctx.Sizes.TightGap), Gap(ctx.Sizes.TightGap), Bg(w.Bg), Border(w.Border), Control("menu"), Shadow(),
+	return Col(W(sizes.FontListWOf(ctx.Sizes)), Pad(ctx.Sizes.TightGap), Gap(ctx.Sizes.TightGap), Bg(w.Bg), Border(w.Border), Control("menu"), Shadow(),
 		FloatAt(l.open.X, l.open.Y), Modal(), FocusScope(), OnDismiss(l.Close),
 		widget.Field(&l.Search, H(rowH), Bg(w.Sunken), widget.Placeholder("Search fonts"), OnChange(searchChanged), widget.TextMenu(&l.Search)),
 		If(note != "", Row(H(rowH), PadX(ctx.Sizes.LooseGap),
 			Text(note, Small(), Muted()),
 		)),
-		widget.Scroll(&l.scroll, H(logic.ListH),
+		widget.Scroll(&l.scroll, H(listH),
 			Col(
 				Spacer(H(first*rowH)),
 				If(showBuiltIn && first == 0 && last > 0, builtInRow()),
