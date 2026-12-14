@@ -167,6 +167,7 @@ func TestLightMethodColorRatios(t *testing.T) {
 		{"POST", 5.48, 5.89, 4.75},
 		{"PUT", 5.44, 5.84, 4.71},
 		{"DELETE", 5.43, 5.83, 4.70},
+		{"PATCH", 9.35, 10.04, 8.10},
 	}
 	for _, tc := range cases {
 		ink := light.Color(MethodToken(tc.method))
