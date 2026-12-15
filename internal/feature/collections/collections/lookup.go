@@ -1,6 +1,8 @@
 package collections
 
 import (
+	"slices"
+
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/collections/tree"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 )
@@ -80,4 +82,24 @@ func (set Set) LegacyHistoryKey(req *request.Request) string {
 		return ""
 	}
 	return path
+}
+
+// FolderNames are the names of the collection and then of each folder down to
+// the one that holds req; nil when req is in no open collection.
+func (set Set) FolderNames(req *request.Request) []string {
+	entry, ok := set.Owner(request.Node{Req: req})
+	if !ok {
+		return nil
+	}
+	var names []string
+	for node := (request.Node{Req: req}); ; {
+		folder, ok := entry.Collection.Folder.Parent(node)
+		if !ok {
+			break
+		}
+		names = append(names, folder.Name)
+		node = request.Node{Dir: folder}
+	}
+	slices.Reverse(names)
+	return names
 }

@@ -31,9 +31,10 @@ func (c *Component) SettingsView(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.Scrol
 	timeoutHint := fmt.Sprintf("blank = default (%d s)", c.deps.Defaults.DefaultTimeout()/time.Second)
 	toggleRedirects := func() { c.edit(tab, requestedit.NoRedirectsToggled{}) }
 	toggleVerify := func() { c.edit(tab, requestedit.InsecureTLSToggled{}) }
+	const timeoutLabel = "Timeout (seconds)"
 	return widget.Scroll(scroll, Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
-		widget.FormRow("Timeout (seconds)", 160,
-			widget.Field(timeout, W(sizes.TimeoutW), Bg(w.Sunken), OnChange(func() { c.timeoutEdited(tab) }), widget.TextMenu(timeout)),
+		widget.FormRow(timeoutLabel, sizes.LabelColumnW(ctx, timeoutLabel),
+			widget.Field(timeout, WOf(sizes.ActionWOf), Bg(w.Sunken), OnChange(func() { c.timeoutEdited(tab) }), widget.TextMenu(timeout)),
 			Text(timeoutHint, Small(), Muted()),
 		),
 		widget.CheckRow(!tab.Req.NoRedirects, OnClick(toggleRedirects),

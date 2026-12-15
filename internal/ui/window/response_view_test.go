@@ -29,7 +29,7 @@ const responseBody = `{"id":1,"ids":[1]}`
 // the Wrap chip, the History button left of Find, the Save button of a
 // picture and a point inside the picture.
 const (
-	wrapX    = 1018
+	wrapX    = 1023
 	historyX = 1121
 	saveX    = 1240
 	pictureX = 1000

@@ -2,6 +2,7 @@ package window
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -33,7 +34,7 @@ func TestTheStatusBarLaysOutAsPinned(t *testing.T) {
 			t.Cleanup(a.WaitWrites)
 			a.notices.SetStatus("Sent 200 OK in 120ms to https://api.github.com/repos/golang/go/issues")
 			root := a.statusBar()
-			Layout(a.ctx, root, size.width, sizes.StatusH)
+			Layout(a.ctx, root, size.width, sizes.StatusBarOf(uitest.Sizes))
 			want, err := os.ReadFile(filepath.Join("testdata", name+".dump"))
 			if err != nil {
 				t.Fatal(err)

@@ -143,3 +143,22 @@ func TestLegacyHistoryKeyOnlyForTheFirstSavedCollection(t *testing.T) {
 		})
 	}
 }
+
+func TestFolderNamesAreTheCollectionAndTheFoldersDownToARequest(t *testing.T) {
+	col, top, _, leaf, _, _ := sample("a/b")
+	set := Update(Set{}, Open{Collection: col, Dir: "/w/a"})
+	tests := []struct {
+		name string
+		req  *request.Request
+		want []string
+	}{
+		{"at the root", top, []string{"a/b"}},
+		{"nested", leaf, []string{"a/b", "Docs", "Deep"}},
+		{"not open", &request.Request{Name: "Top"}, nil},
+	}
+	for _, test := range tests {
+		if got := set.FolderNames(test.req); !slices.Equal(got, test.want) {
+			t.Errorf("%s: %q, want %q", test.name, got, test.want)
+		}
+	}
+}

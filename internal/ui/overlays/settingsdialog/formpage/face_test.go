@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	core "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 )
@@ -107,8 +108,8 @@ func TestAFontAndItsSizeShareOneLine(t *testing.T) {
 				if font.X+font.W > minus.X || minus.X+minus.W > field.X || field.X+field.W > plus.X {
 					t.Errorf("font %v, minus %v, field %v, plus %v overlap or are out of order", font, minus, field, plus)
 				}
-				if font.W < fontMinW {
-					t.Errorf("font is %d wide, minimum is %d", font.W, fontMinW)
+				if least := sizes.FontMinWOf(core.DefaultSizes()); font.W < least {
+					t.Errorf("font is %d wide, minimum is %d", font.W, least)
 				}
 				for _, part := range []core.Rect{font, minus, field, plus} {
 					if !within(part, row.Rect()) {

@@ -73,7 +73,7 @@ func (c *Component) fileBody(ctx *w.Ctx, tab *tabs.Tab) Node {
 		Row(H(ctx.Sizes.Row), Gap(ctx.Sizes.TightGap),
 			widget.Field(&state.file, Grow(1), widget.Placeholder("Path of the file to send"), OnChange(func() { c.pathTyped(tab) }),
 				widget.TextMenu(&state.file)),
-			widget.Button("Choose...", W(sizes.ChooseBtnW), OnClick(func() { c.choose(tab) })),
+			widget.Button("Choose...", MinWOf(sizes.ActionWOf), OnClick(func() { c.choose(tab) })),
 		),
 		// always built, even empty, so the hint keeps its place
 		Text(look.text, Small(), Muted(), When(look.color != "", Color(look.color))),

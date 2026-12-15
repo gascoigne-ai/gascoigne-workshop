@@ -19,6 +19,33 @@ func MethodLabel(req *request.Request) (string, w.Token) {
 	return req.Method, w.Accent
 }
 
+// protocolW is the width of the protocol control: the widest label it can
+// show, so changing the protocol moves nothing.
+func (c *Component) protocolW(ctx *w.Ctx, labels []string) int {
+	return sizes.SelectW(ctx, labels...)
+}
+
+// methodW is the width of the method control: the widest method it lists, the
+// current one included, which an import may make longer.
+func methodW(ctx *w.Ctx, methods []string) int { return sizes.SelectW(ctx, methods...) }
+
+// dropdownControl is the control name of the bar's drop-downs. No theme lists
+// it, so they draw no outline, and the options of flat set their fill to none:
+// the field row around them already has both, and a Select's own would look
+// like a field inside a field.
+const dropdownControl = "dropdown"
+
+// flat makes a widget.Select sit in the URL field without an outline or a fill
+// (later options win over the toolkit's Sunken and field control). An open one
+// is not lit either: the list under it is the signal, and a filled square
+// beside the list looked wrong.
+func flat() Option {
+	return func(element *El) {
+		Control(dropdownControl)(element)
+		Bg("")(element)
+	}
+}
+
 // View is the bar of the current tab.
 func (c *Component) View(ctx *w.Ctx) Node {
 	tab := c.deps.Tabs.Current()
@@ -36,22 +63,22 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	send := func() { c.deps.Sends.Send(tab) }
 	url := c.Field(tab)
 	chipBg := streamBg(streaming)
-	return Row(H(sizes.URLBarH), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
+	protocolLabels, _, protocolSelected := c.protocolMenuItems(tab)
+	methods, methodSelected := methodItems(tab.Req.Method)
+	return Row(HOf(sizes.URLBarOf), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
 		Row(Grow(1), Bg(w.Sunken), Control("field"), Tooltip(c.deps.Styles.Tip(tab)),
-			Row(W(sizes.ProtocolChipW), OnClick(func() { c.CycleProtocol(tab) }), Tooltip("Protocol: click to change"),
-				Text(info.Label, TextCenter(), Grow(1), Color(w.Muted)),
-			),
-			// a divider between the chips, none after the last one
-			If(httpMethod || rpcMethod, VRuleInset(8)),
-			If(httpMethod, Row(W(sizes.MethodChipW), OnClick(func() { c.CycleMethod(tab) }), Tooltip("Method: click to change"),
-				Text(tab.Req.Method, TextCenter(), Grow(1), Color(theme.MethodToken(tab.Req.Method))),
-			)),
-			If(rpcMethod, Row(W(sizes.GRPCMethodW), PadX(ctx.Sizes.LabelPad), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
+			widget.Select(&c.protocolMenu, protocolLabels, protocolSelected, W(c.protocolW(ctx, protocolLabels)), flat(),
+				Tooltip("Protocol: click to choose")),
+			// a divider between the controls, none after the last one
+			If(httpMethod || rpcMethod, VRuleInset(looseGap)),
+			If(httpMethod, widget.Select(&c.methodMenu, methods, methodSelected, W(methodW(ctx, methods)), flat(), Color(theme.MethodToken(tab.Req.Method)),
+				Tooltip("Method: click to choose"))),
+			If(rpcMethod, Row(WOf(sizes.GRPCMethodWOf), PadXOf(w.LabelPadOf), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
 				Tooltip("Method: click to list the server's methods"),
 				Text(grpcMethod, Ellipsis(), Grow(1), Color(grpcMethodColor)),
 			)),
-			If(info.Connection == request.OnStream, VRuleInset(8)),
-			If(info.Connection == request.OnStream, Row(W(sizes.StreamChipW), When(chipBg != "", Bg(chipBg)),
+			If(info.Connection == request.OnStream, VRuleInset(looseGap)),
+			If(info.Connection == request.OnStream, Row(PadXOf(w.ButtonPadXOf), When(chipBg != "", Bg(chipBg)),
 				OnClick(func() { c.deps.GRPC.ToggleStream(tab) }),
 				Tooltip("Stream: keep the call open and show every message in the Messages pane"),
 				Text("Stream", TextCenter(), Grow(1), Color(streamColor(streaming))),
@@ -61,11 +88,11 @@ func (c *Component) View(ctx *w.Ctx) Node {
 			widget.Field(url, Grow(1), widget.Placeholder("Enter URL"), widget.Styled(segments), OnChange(func() { c.Edited(tab) }),
 				widget.OnEnter(send), widget.TextMenu(url)),
 		),
-		If(!socket && !sending, widget.PrimaryButton("Send", MinW(sizes.SendBtnMinW), OnClick(send),
+		If(!socket && !sending, widget.PrimaryButton("Send", MinWOf(sizes.ActionWOf), OnClick(send),
 			Tooltip(c.deps.Hints.Hint("Send the request", "send")))),
-		If(socket, widget.PrimaryButton(connectionLabel, MinW(sizes.ConnectMinW), OnClick(func() { c.deps.Connections.ToggleConnection(tab) }),
+		If(socket, widget.PrimaryButton(connectionLabel, MinW(sizes.ChipW(ctx, "Connect", "Disconnect")), OnClick(func() { c.deps.Connections.ToggleConnection(tab) }),
 			Tooltip(c.deps.Hints.Hint(connectionHint, "send")))),
-		If(sending, widget.PrimaryButton("Cancel", W(sizes.CancelBtnW), OnClick(func() { c.deps.Sends.Cancel(tab) }),
+		If(sending, widget.PrimaryButton("Cancel", WOf(sizes.ActionWOf), OnClick(func() { c.deps.Sends.Cancel(tab) }),
 			Tooltip("Cancel the running request"))),
 	)
 }

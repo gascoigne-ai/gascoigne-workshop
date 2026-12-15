@@ -1,197 +1,200 @@
 stack rect=0,0,1280,800
   flow bg=frame rect=0,0,1280,800
     splitB grow=1 rect=0,0,1280,772
-      flow rect=0,0,259,772
-        flow h=44 padL=12 padR=12 gap=6 bg=bg borderB=border rect=0,0,259,44
-          flow w=36 h=28 bg=accent control=primary tip=Collections. Right-click: new, open, rename, save, close, delete a collection lighten=true onClick=true onRightClick=true rect=12,8,36,28
-            iconB grow=1 fg=accent-text icon=folder rect=12,8,36,28
-          flow w=36 h=28 bg=sunken control=button tip=History: the requests sent so far lighten=true onClick=true rect=54,8,36,28
-            iconB grow=1 fg=chip-text icon=history rect=54,8,36,28
-          fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=96,8,151,28
-        scrollB grow=1 bg=sunken clip=true rect=0,44,259,728
-          flow h=28 padL=12 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,44,259,28
+      flow rect=0,0,255,772
+        flow h=44 padL=12 padR=12 gap=6 bg=bg borderB=border rect=0,0,255,44
+          flow w=32 h=28 bg=accent-soft border=accent-line control=button tip=Collections. Right-click: new, open, rename, save, close, delete a collection lighten=true onClick=true onRightClick=true rect=12,8,32,28
+            iconB grow=1 fg=chip-text icon=folder rect=12,8,32,28
+          flow w=32 h=28 bg=sunken control=button tip=History: the requests sent so far lighten=true onClick=true rect=50,8,32,28
+            iconB grow=1 fg=chip-text icon=history rect=50,8,32,28
+          fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=88,8,155,28
+        scrollB grow=1 bg=sunken clip=true rect=0,44,255,728
+          flow h=28 padL=12 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,44,255,28
             flow w=3 h=14 bg=collection.0 rect=12,51,3,14
             iconB w=12 icon=triangle-down rect=21,44,12,28
-            textB text="GitHub REST API" grow=1 bold=true ellipsis=true rect=39,44,220,28
-          flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,72,259,28
+            textB text="GitHub REST API" grow=1 bold=true ellipsis=true rect=39,44,216,28
+          flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,72,255,28
             iconB w=12 icon=triangle-right rect=28,72,12,28
-            textB text="User" grow=1 ellipsis=true rect=46,72,213,28
-          flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,100,259,28
+            textB text="User" grow=1 ellipsis=true rect=46,72,209,28
+          flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,100,255,28
             iconB w=12 icon=triangle-down rect=28,100,12,28
-            textB text="Repository" grow=1 ellipsis=true rect=46,100,213,28
-          flow h=28 padL=50 padR=12 bg=selected control=row alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,128,259,28
+            textB text="Repository" grow=1 ellipsis=true rect=46,100,209,28
+          selectedRowB h=28 padL=50 padR=12 bg=accent-soft control=row alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,128,255,28
             textB text="GET" w=40 fg=method.GET small=true rect=50,136,40,14
-            textB text="Search Repos" grow=1 ellipsis=true rect=90,134,157,16
-          flow h=28 padL=50 padR=12 control=row hoverBg=hover alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,156,259,28
+            textB text="Search Repos" grow=1 ellipsis=true rect=90,134,153,16
+          flow h=28 padL=50 padR=12 control=row hoverBg=hover alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,156,255,28
             textB text="GET" w=40 fg=method.GET small=true rect=50,164,40,14
-            textB text="Repository Info" grow=1 ellipsis=true rect=90,162,157,16
-          flow h=28 padL=50 padR=12 control=row hoverBg=hover alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,184,259,28
+            textB text="Repository Info" grow=1 ellipsis=true rect=90,162,153,16
+          flow h=28 padL=50 padR=12 control=row hoverBg=hover alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,184,255,28
             textB text="GET" w=40 fg=method.GET small=true rect=50,192,40,14
-            textB text="Repository Tags" grow=1 ellipsis=true rect=90,190,157,16
-          flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,212,259,28
+            textB text="Repository Tags" grow=1 ellipsis=true rect=90,190,153,16
+          flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,212,255,28
             iconB w=12 icon=triangle-right rect=28,212,12,28
-            textB text="Realtime" grow=1 ellipsis=true rect=46,212,213,28
-      flow grow=1 rect=260,0,1020,772
-        flow h=44 padL=12 padR=12 bg=hero control=hero rect=260,0,1020,44
-          textB text="GitHub REST API" minW=48 fg=hero-text bold=true ellipsis=true shrink=true rect=272,0,118,44
-          plain grow=1 rect=390,0,711,44
+            textB text="Realtime" grow=1 ellipsis=true rect=46,212,209,28
+      flow grow=1 rect=256,0,1024,772
+        flow h=44 padL=12 padR=12 bg=hero control=hero rect=256,0,1024,44
+          textB text="GitHub REST API" minW=48 fg=hero-text bold=true ellipsis=true shrink=true rect=268,0,118,44
+          plain grow=1 rect=386,0,715,44
           flow h=24 padL=10 padR=10 minW=24 maxW=200 bg=hero-text control=pill tip=Environment: variables that override the collection's alignItems=2 shrink=true onClick=true rect=1101,10,111,24
             textB text="No environment" grow=1 fg=hero small=true bold=true ellipsis=true rect=1111,15,91,14
           plain w=12 grow=1 rect=1212,0,12,44
           flow w=44 tip=Settings (Ctrl+,) onClick=true rect=1224,0,44,44
             iconB grow=1 fg=hero-muted hoverColor=hero-text icon=gear rect=1224,0,44,44
-        flow h=42 padT=6 bg=frame borderB=border control=tabstrip rect=260,44,1020,42
-          hscrollB grow=1 clip=true rect=260,50,980,36
-            flow bg=bg edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=260,50,203,36
-              flow w=3 bg=collection.0 alignSelf=4 rect=260,50,3,36
-              flow padL=11 gap=8 alignItems=5 onClick=true onDragOver=true rect=263,50,176,36
-                textB text="GET" w=48 fg=method.GET small=true rect=274,62,48,14
-                textB text="Search Repos" rect=330,60,89,16
-                flow w=12 alignSelf=4 rect=427,50,12,36
-              flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=439,50,24,36
-                iconB grow=1 icon=cross rect=439,50,24,36
-          flow w=40 tip=New request (Ctrl+T) onClick=true rect=1240,50,40,36
-            iconB grow=1 icon=plus rect=1240,50,40,36
-        flow h=56 padL=12 padT=8 padR=12 padB=8 gap=8 bg=bg rect=260,86,1020,56
-          flow grow=1 bg=sunken control=field tip=Resolves to https://api.github.com/search/repositories?q=gioui&order=desc&sort=stars rect=272,94,908,40
-            flow w=64 tip=Protocol: click to change onClick=true rect=272,94,64,40
-              textB text="REST" grow=1 fg=muted center=true rect=272,94,64,40
-            flow w=1 padT=8 padB=8 rect=336,94,1,40
-              plain w=1 bg=border rect=336,102,1,24
-            flow w=84 tip=Method: click to change onClick=true rect=337,94,84,40
-              textB text="GET" grow=1 fg=method.GET center=true rect=337,94,84,40
-            plain w=8 grow=1 rect=421,94,8,40
-            fieldB grow=1 control=field onRightClick=true onChange=true rect=429,94,751,40
-          flow padL=10 padR=10 minW=80 bg=accent control=primary tip=Send the request (Ctrl+Enter) lighten=true onClick=true rect=1188,94,80,40
-            textB text="Send" grow=1 fg=accent-text ellipsis=true center=true rect=1198,94,60,40
-        splitB grow=1 rect=260,142,1020,630
-          flow grow=1 bg=bg rect=260,142,1020,314
-            flow h=40 padT=6 borderB=border rect=260,142,1020,40
-              hscrollB padL=2 grow=1 onSelect=true clip=true rect=260,148,1020,34
-                flow padL=10 padR=10 gap=4 bg=bg edge=accent-line alignItems=5 edgeTop=true edgeLeft=true edgeRight=true onClick=true reveal=true rect=262,148,79,34
-                  textB text="Params" fg=text rect=272,157,48,16
-                  textB text="3" fg=muted small=true rect=324,159,7,14
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=341,148,52,34
-                  textB text="Body" fg=muted rect=351,157,32,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=393,148,73,34
-                  textB text="Headers" fg=muted rect=403,157,53,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=466,148,49,34
-                  textB text="Auth" fg=muted rect=476,157,29,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=515,148,60,34
-                  textB text="Vars" fg=muted rect=525,157,29,16
-                  textB text="1" fg=muted small=true rect=558,159,7,14
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=575,148,54,34
-                  textB text="Tests" fg=muted rect=585,157,34,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=629,148,71,34
-                  textB text="Settings" fg=muted rect=639,157,51,16
-            scrollB padL=12 padT=12 padR=12 padB=12 gap=6 grow=1 clip=true rect=260,182,1020,274
-              flow h=28 rect=272,194,996,28
-                textB text="QUERY" fg=muted small=true rect=272,194,43,28
-                plain grow=1 rect=315,194,882,28
-                flow padL=8 padR=8 tip=Edit all rows as text, one per line hoverBg=hover onClick=true rect=1197,194,71,28
-                  textB text="Bulk edit" fg=accent-line center=true rect=1205,194,55,28
-              flow bg=sunken control=table rect=272,228,996,140
-                stack h=28 rect=272,228,996,28
-                  flow h=28 bg=panel borderB=border roundCtl=table roundCorners=3 rect=272,228,996,28
-                    flow w=20 rect=272,228,20,28
-                    flow w=36 tip=Enable or disable every row justify=1 onClick=true rect=292,228,36,28
-                      checkB rect=303,228,14,28
-                    flow padL=8 padR=8 grow=28 rect=328,228,253,28
-                      textB text="NAME" grow=1 fg=muted small=true bold=true rect=336,228,237,28
-                    flow padL=8 padR=8 borderInset=7 grow=40 borderL=border-soft rect=581,228,361,28
-                      textB text="VALUE" grow=1 fg=muted small=true bold=true rect=589,228,345,28
-                    flow padL=8 padR=8 borderInset=7 grow=32 borderL=border-soft rect=942,228,290,28
-                      textB text="DESCRIPTION" grow=1 fg=muted small=true bold=true rect=950,228,274,28
-                    flow w=36 rect=1232,228,36,28
-                  colHandlesB rect=272,228,996,28
-                flow h=28 borderB=border-soft hoverBg=hover onRightClick=true onDragOver=true rect=272,256,996,28
-                  flow w=20 tip=Drag to move the row justify=1 onClick=true rect=272,256,20,28
-                    iconB fg=muted icon=grip rect=277,256,10,28
-                  flow w=36 tip=Enable or disable this row justify=1 onClick=true rect=292,256,36,28
-                    checkB rect=303,256,14,28
-                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=328,256,253,28
-                    textB text="q" grow=1 fg=text ellipsis=true rect=336,256,237,28
-                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=581,256,361,28
-                    textB text="gioui" grow=1 fg=text ellipsis=true rect=589,256,345,28
-                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=942,256,290,28
-                    textB text="repo name" grow=1 fg=text ellipsis=true rect=950,256,274,28
-                  flow w=36 tip=Delete row justify=1 onClick=true rect=1232,256,36,28
-                    iconB icon=trash rect=1243,256,14,28
-                flow h=28 borderB=border-soft hoverBg=hover onRightClick=true onDragOver=true rect=272,284,996,28
-                  flow w=20 tip=Drag to move the row justify=1 onClick=true rect=272,284,20,28
-                    iconB fg=muted icon=grip rect=277,284,10,28
-                  flow w=36 tip=Enable or disable this row justify=1 onClick=true rect=292,284,36,28
-                    checkB rect=303,284,14,28
-                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=328,284,253,28
-                    textB text="order" grow=1 fg=text ellipsis=true rect=336,284,237,28
-                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=581,284,361,28
-                    textB text="desc" grow=1 fg=text ellipsis=true rect=589,284,345,28
-                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=942,284,290,28
-                    textB grow=1 fg=text ellipsis=true rect=950,284,274,28
-                  flow w=36 tip=Delete row justify=1 onClick=true rect=1232,284,36,28
-                    iconB icon=trash rect=1243,284,14,28
-                flow h=28 borderB=border-soft hoverBg=hover onRightClick=true onDragOver=true rect=272,312,996,28
-                  flow w=20 tip=Drag to move the row justify=1 onClick=true rect=272,312,20,28
-                    iconB fg=muted icon=grip rect=277,312,10,28
-                  flow w=36 tip=Enable or disable this row justify=1 onClick=true rect=292,312,36,28
-                    checkB rect=303,312,14,28
-                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=328,312,253,28
-                    textB text="sort" grow=1 fg=text ellipsis=true rect=336,312,237,28
-                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=581,312,361,28
-                    textB text="stars" grow=1 fg=text ellipsis=true rect=589,312,345,28
-                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=942,312,290,28
-                    textB text="metric" grow=1 fg=text ellipsis=true rect=950,312,274,28
-                  flow w=36 tip=Delete row justify=1 onClick=true rect=1232,312,36,28
-                    iconB icon=trash rect=1243,312,14,28
-                flow h=28 roundCtl=table roundCorners=12 rect=272,340,996,28
-                  flow w=20 rect=272,340,20,28
-                  flow w=36 rect=292,340,36,28
-                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=328,340,253,28
-                    textB text="Name" grow=1 fg=muted ellipsis=true rect=336,340,237,28
-                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=581,340,361,28
-                    textB text="Value" grow=1 fg=muted ellipsis=true rect=589,340,345,28
-                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=942,340,290,28
-                    textB text="Description" grow=1 fg=muted ellipsis=true rect=950,340,274,28
-                  flow w=36 rect=1232,340,36,28
-          flow grow=1 bg=bg rect=260,457,1020,315
-            flow h=40 padT=6 borderB=border rect=260,457,1020,40
-              hscrollB padL=2 grow=1 onSelect=true clip=true rect=260,463,838,34
-                flow padL=10 padR=10 gap=4 bg=bg edge=accent-line alignItems=5 edgeTop=true edgeLeft=true edgeRight=true onClick=true reveal=true rect=262,463,83,34
-                  textB text="Response" fg=text rect=272,472,63,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=345,463,73,34
-                  textB text="Headers" fg=muted rect=355,472,53,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=418,463,74,34
-                  textB text="Timeline" fg=muted rect=428,472,54,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=492,463,54,34
-                  textB text="Tests" fg=muted rect=502,472,34,16
-              flow padR=12 gap=12 alignItems=2 optional=true rect=1098,463,182,34
-                flow h=20 padL=10 padR=10 bg=ok-soft control=pill alignItems=2 rect=1098,470,61,20
-                  textB text="200 OK" fg=ok small=true bold=true rect=1108,473,41,14
-                textB text="1.4s  156.67KB" rect=1171,472,97,16
-            flow grow=1 rect=260,497,1020,275
-              plain h=12 grow=1 rect=260,497,1020,12
-              flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=260,509,1020,36
-                flow h=24 padL=10 padR=10 minW=72 bg=sunken control=button shrink=true lighten=true onClick=true rect=272,515,76,24
-                  textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=282,515,56,24
-                flow h=24 padL=10 padR=10 minW=56 bg=accent control=primary shrink=true lighten=true onClick=true rect=354,515,57,24
-                  textB text="Pretty" grow=1 fg=accent-text ellipsis=true center=true rect=364,515,37,24
-                flow h=24 padL=10 padR=10 minW=44 bg=sunken control=button shrink=true lighten=true onClick=true rect=417,515,48,24
-                  textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=427,515,28,24
-                flow w=12 rect=471,527,12,0
-                flow h=24 padL=10 padR=10 minW=56 bg=sunken control=button shrink=true lighten=true onClick=true rect=489,515,56,24
-                  textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=499,515,36,24
-                plain grow=1 rect=551,527,603,0
-                flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=1160,515,32,24
-                  iconB grow=1 icon=search rect=1160,515,32,24
-                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=1198,515,32,24
-                  iconB grow=1 icon=copy rect=1198,515,32,24
-                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the request as a cURL command lighten=true onClick=true rect=1236,515,32,24
-                  iconB grow=1 icon=prompt rect=1236,515,32,24
-              codeB grow=1 bg=sunken onRightClick=true rect=260,545,1020,227
+        flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=256,44,1024,40
+          hscrollB grow=1 clip=true rect=256,50,984,34
+            flow bg=bg edge=accent-line edgeW=3 edgeTop=true onRightClick=true onMiddleClick=true reveal=true rect=256,50,241,34
+              flow w=3 bg=collection.0 alignSelf=4 rect=256,50,3,34
+              flow padL=10 gap=8 tip=GitHub REST API / Repository / Search Repos · GET · {{baseUrl}}/search/repositories?q=gioui&order=desc&sort=stars alignItems=5 onClick=true onDragOver=true rect=259,50,214,34
+                textB text="GR" w=31 bg=collection.0 fg=collection.0.text control=pill small=true center=true rect=269,61,31,14
+                textB text="GET" w=48 fg=method.GET small=true rect=308,61,48,14
+                textB text="Search Repos" rect=364,59,89,16
+                flow w=12 alignSelf=4 rect=461,50,12,34
+              flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=473,50,24,34
+                iconB grow=1 icon=cross rect=473,50,24,34
+          flow w=40 tip=New request (Ctrl+T) onClick=true rect=1240,50,40,34
+            iconB grow=1 icon=plus rect=1240,50,40,34
+        flow h=52 padL=12 padT=8 padR=12 padB=8 gap=8 bg=bg rect=256,84,1024,52
+          flow grow=1 bg=sunken control=field tip=Resolves to https://api.github.com/search/repositories?q=gioui&order=desc&sort=stars rect=268,92,912,36
+            selectB w=77 h=28 padL=10 padR=10 gap=6 control=dropdown tip=Protocol: click to choose alignItems=2 rect=268,96,77,28
+              textB text="REST" grow=1 ellipsis=true rect=278,102,37,16
+              iconB w=14 icon=chevron-down rect=321,106,14,8
+            flow w=1 padT=8 padB=8 rect=345,92,1,36
+              plain w=1 bg=border rect=345,100,1,20
+            selectB w=94 h=28 padL=10 padR=10 gap=6 fg=method.GET control=dropdown tip=Method: click to choose alignItems=2 rect=346,96,94,28
+              textB text="GET" grow=1 fg=method.GET ellipsis=true rect=356,102,54,16
+              iconB w=14 icon=chevron-down rect=416,106,14,8
+            plain w=8 grow=1 rect=440,92,8,36
+            fieldB grow=1 control=field onRightClick=true onChange=true rect=448,92,732,36
+          flow padL=10 padR=10 minW=80 bg=accent control=primary tip=Send the request (Ctrl+Enter) lighten=true onClick=true rect=1188,92,80,36
+            textB text="Send" grow=1 fg=accent-text ellipsis=true center=true rect=1198,92,60,36
+        splitB grow=1 rect=256,136,1024,636
+          flow grow=1 bg=bg rect=256,136,1024,317
+            flow h=40 padT=6 borderB=border rect=256,136,1024,40
+              hscrollB padL=2 grow=1 onSelect=true clip=true rect=256,142,1024,34
+                flow padL=10 padR=10 gap=4 edge=accent-line edgeW=3 alignItems=5 edgeBottom=true onClick=true reveal=true rect=258,142,79,34
+                  textB text="Params" fg=text rect=268,151,48,16
+                  textB text="3" fg=muted small=true rect=320,153,7,14
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=337,142,52,34
+                  textB text="Body" fg=muted rect=347,151,32,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=389,142,73,34
+                  textB text="Headers" fg=muted rect=399,151,53,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=462,142,49,34
+                  textB text="Auth" fg=muted rect=472,151,29,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=511,142,60,34
+                  textB text="Vars" fg=muted rect=521,151,29,16
+                  textB text="1" fg=muted small=true rect=554,153,7,14
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=571,142,54,34
+                  textB text="Tests" fg=muted rect=581,151,34,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=625,142,71,34
+                  textB text="Settings" fg=muted rect=635,151,51,16
+            scrollB padL=12 padT=12 padR=12 padB=12 gap=6 grow=1 clip=true rect=256,176,1024,277
+              flow h=28 rect=268,188,1000,28
+                textB text="QUERY" fg=muted small=true rect=268,188,43,28
+                plain grow=1 rect=311,188,886,28
+                flow padL=8 padR=8 tip=Edit all rows as text, one per line hoverBg=hover onClick=true rect=1197,188,71,28
+                  textB text="Bulk edit" fg=accent-line center=true rect=1205,188,55,28
+              flow bg=sunken control=table rect=268,222,1000,140
+                stack h=28 rect=268,222,1000,28
+                  flow h=28 bg=panel borderB=border roundCtl=table roundCorners=3 rect=268,222,1000,28
+                    flow w=20 rect=268,222,20,28
+                    flow w=36 tip=Enable or disable every row justify=1 onClick=true rect=288,222,36,28
+                      checkB rect=299,222,14,28
+                    flow padL=8 padR=8 grow=28 rect=324,222,254,28
+                      textB text="NAME" grow=1 fg=muted small=true bold=true rect=332,222,238,28
+                    flow padL=8 padR=8 borderInset=7 grow=40 borderL=border-soft rect=578,222,363,28
+                      textB text="VALUE" grow=1 fg=muted small=true bold=true rect=586,222,347,28
+                    flow padL=8 padR=8 borderInset=7 grow=32 borderL=border-soft rect=941,222,291,28
+                      textB text="DESCRIPTION" grow=1 fg=muted small=true bold=true rect=949,222,275,28
+                    flow w=36 rect=1232,222,36,28
+                  colHandlesB rect=268,222,1000,28
+                flow h=28 borderB=border-soft hoverBg=hover onRightClick=true onDragOver=true rect=268,250,1000,28
+                  flow w=20 tip=Drag to move the row justify=1 onClick=true rect=268,250,20,28
+                    iconB fg=muted icon=grip rect=273,250,10,28
+                  flow w=36 tip=Enable or disable this row justify=1 onClick=true rect=288,250,36,28
+                    checkB rect=299,250,14,28
+                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=324,250,254,28
+                    textB text="q" grow=1 fg=text ellipsis=true rect=332,250,238,28
+                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=578,250,363,28
+                    textB text="gioui" grow=1 fg=text ellipsis=true rect=586,250,347,28
+                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=941,250,291,28
+                    textB text="repo name" grow=1 fg=text ellipsis=true rect=949,250,275,28
+                  flow w=36 tip=Delete row justify=1 onClick=true rect=1232,250,36,28
+                    iconB icon=trash rect=1243,250,14,28
+                flow h=28 borderB=border-soft hoverBg=hover onRightClick=true onDragOver=true rect=268,278,1000,28
+                  flow w=20 tip=Drag to move the row justify=1 onClick=true rect=268,278,20,28
+                    iconB fg=muted icon=grip rect=273,278,10,28
+                  flow w=36 tip=Enable or disable this row justify=1 onClick=true rect=288,278,36,28
+                    checkB rect=299,278,14,28
+                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=324,278,254,28
+                    textB text="order" grow=1 fg=text ellipsis=true rect=332,278,238,28
+                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=578,278,363,28
+                    textB text="desc" grow=1 fg=text ellipsis=true rect=586,278,347,28
+                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=941,278,291,28
+                    textB grow=1 fg=text ellipsis=true rect=949,278,275,28
+                  flow w=36 tip=Delete row justify=1 onClick=true rect=1232,278,36,28
+                    iconB icon=trash rect=1243,278,14,28
+                flow h=28 borderB=border-soft hoverBg=hover onRightClick=true onDragOver=true rect=268,306,1000,28
+                  flow w=20 tip=Drag to move the row justify=1 onClick=true rect=268,306,20,28
+                    iconB fg=muted icon=grip rect=273,306,10,28
+                  flow w=36 tip=Enable or disable this row justify=1 onClick=true rect=288,306,36,28
+                    checkB rect=299,306,14,28
+                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=324,306,254,28
+                    textB text="sort" grow=1 fg=text ellipsis=true rect=332,306,238,28
+                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=578,306,363,28
+                    textB text="stars" grow=1 fg=text ellipsis=true rect=586,306,347,28
+                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=941,306,291,28
+                    textB text="metric" grow=1 fg=text ellipsis=true rect=949,306,275,28
+                  flow w=36 tip=Delete row justify=1 onClick=true rect=1232,306,36,28
+                    iconB icon=trash rect=1243,306,14,28
+                flow h=28 roundCtl=table roundCorners=12 rect=268,334,1000,28
+                  flow w=20 rect=268,334,20,28
+                  flow w=36 rect=288,334,36,28
+                  flow padL=8 padR=8 grow=28 onClick=true clip=true rect=324,334,254,28
+                    textB text="Name" grow=1 fg=muted ellipsis=true rect=332,334,238,28
+                  flow padL=8 padR=8 grow=40 borderL=border-soft onClick=true clip=true rect=578,334,363,28
+                    textB text="Value" grow=1 fg=muted ellipsis=true rect=586,334,347,28
+                  flow padL=8 padR=8 grow=32 borderL=border-soft onClick=true clip=true rect=941,334,291,28
+                    textB text="Description" grow=1 fg=muted ellipsis=true rect=949,334,275,28
+                  flow w=36 rect=1232,334,36,28
+          flow grow=1 bg=bg rect=256,454,1024,318
+            flow h=40 padT=6 borderB=border rect=256,454,1024,40
+              hscrollB padL=2 grow=1 onSelect=true clip=true rect=256,460,842,34
+                flow padL=10 padR=10 gap=4 edge=accent-line edgeW=3 alignItems=5 edgeBottom=true onClick=true reveal=true rect=258,460,83,34
+                  textB text="Response" fg=text rect=268,469,63,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=341,460,73,34
+                  textB text="Headers" fg=muted rect=351,469,53,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=414,460,74,34
+                  textB text="Timeline" fg=muted rect=424,469,54,16
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=488,460,54,34
+                  textB text="Tests" fg=muted rect=498,469,34,16
+              flow padR=12 gap=12 alignItems=2 optional=true rect=1098,460,182,34
+                flow h=20 padL=10 padR=10 bg=ok-soft control=pill alignItems=2 rect=1098,467,61,20
+                  textB text="200 OK" fg=ok small=true bold=true rect=1108,470,41,14
+                textB text="1.4s  156.67KB" rect=1171,469,97,16
+            flow grow=1 rect=256,494,1024,278
+              plain h=12 grow=1 rect=256,494,1024,12
+              flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=256,506,1024,36
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=268,512,76,24
+                  textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=278,512,56,24
+                flow h=24 padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=350,512,57,24
+                  textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=360,512,37,24
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=413,512,48,24
+                  textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=423,512,28,24
+                flow w=12 rect=467,524,12,0
+                flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=485,512,53,24
+                  textB text="Wrap" grow=1 fg=chip-text ellipsis=true center=true rect=495,512,33,24
+                plain grow=1 rect=544,524,610,0
+                flow w=32 h=24 bg=sunken control=icon-button tip=Find in response (Ctrl+F) lighten=true onClick=true rect=1160,512,32,24
+                  iconB grow=1 icon=search rect=1160,512,32,24
+                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the response body lighten=true onClick=true rect=1198,512,32,24
+                  iconB grow=1 icon=copy rect=1198,512,32,24
+                flow w=32 h=24 bg=sunken control=icon-button tip=Copy the request as a cURL command lighten=true onClick=true rect=1236,512,32,24
+                  iconB grow=1 icon=prompt rect=1236,512,32,24
+              codeB grow=1 bg=sunken onRightClick=true rect=256,542,1024,230
     flow h=28 padL=12 padR=12 gap=12 bg=frame borderT=border control=statusbar rect=0,772,1280,28
-      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,772,1113,28
-      flow h=20 padL=10 padR=10 minW=44 bg=sunken control=button tip=Show the log of calls shrink=true lighten=true onClick=true rect=1137,776,44,20
-        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=1147,776,24,20
+      textB text="Ready" grow=1 fg=muted small=true ellipsis=true rect=12,772,1114,28
+      flow h=24 padL=10 padR=10 bg=sunken control=button tip=Show the log of calls lighten=true onClick=true rect=1138,774,43,24
+        textB text="Log" grow=1 fg=chip-text ellipsis=true center=true rect=1148,774,23,24
       flow tip=What is in this version onClick=true rect=1193,772,75,28
         textB text="v0.1.0-beta.2" fg=muted small=true rect=1193,772,75,28
   tooltipB rect=0,0,1280,800

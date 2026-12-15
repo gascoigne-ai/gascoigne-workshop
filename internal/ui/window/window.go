@@ -171,7 +171,7 @@ func New(stores Stores) (*Component, error) {
 	host := editorHost{a}
 	a.editor = editor.New(editor.Deps{
 		Ctx: ctx, Tabs: host, Connections: host, Settings: host, VarsPane: host, Window: bodyHost{a},
-		URLBar:     urlbar.Deps{Tabs: urlbarHost{a}, Sends: urlbarHost{a}, Connections: urlbarHost{a}, GRPC: urlbarHost{a}, Styles: urlbarHost{a}, Hints: urlbarHost{a}},
+		URLBar:     urlbar.Deps{Tabs: urlbarHost{a}, Sends: urlbarHost{a}, Connections: urlbarHost{a}, GRPC: urlbarHost{a}, Dialogs: urlbarHost{a}, Styles: urlbarHost{a}, Hints: urlbarHost{a}},
 		Body:       body.Deps{Tabs: bodyHost{a}, Vars: bodyHost{a}, Files: bodyHost{a}, Schemas: bodyHost{a}},
 		GraphQL:    graphql.Deps{Tabs: graphqlHost{a}, Sends: graphqlHost{a}, Window: graphqlHost{a}},
 		Auth:       auth.Deps{Tabs: authHost{a}, Vars: authHost{a}, Trust: authHost{a}, Cookies: authHost{a}, Window: authHost{a}},
@@ -304,25 +304,12 @@ func (a *Component) newRegistry() request.Registry {
 	return a.protocols(request.ProtocolConfig{Jar: a.jar, Proxy: s.Proxy, CACert: s.CACert, ClientCert: s.ClientCert, ClientKey: s.ClientKey, Sampler: a.editor.MCP.Sample})
 }
 
-// Sizes of the window chrome, in logical pixels.
-const (
-	sidebarW = 260           // the collections tree's default width
-	headerH  = sizes.HeaderH // the banner: title, environment chip, settings
-	tabsH    = sizes.TabsH   // the request tab row: a tab's height plus the room above it
-	urlH     = sizes.URLBarH // the URL bar: its controls plus padding above and below
-
-	// Smallest sizes the dividers allow.
-	minSidebarW = 160
-	minMainW    = 420
-	minPaneSize = 220
-)
-
 // sidebarWidth is the current width of the sidebar in pixels.
 func (a *Component) sidebarWidth() int {
 	if a.sidebarSplit.Size > 0 {
 		return int(a.sidebarSplit.Size)
 	}
-	return sidebarW - 1
+	return sizes.SidebarOf(a.ctx.Sizes) - 1
 }
 
 // view is the whole window as a function of the app state: the
@@ -340,17 +327,18 @@ func (a *Component) view() Node {
 	// The overlays are built after the panes, as before; the tooltip layer
 	// is last so it is on top.
 	over := a.over.Views(a.ctx)
+	urlLists := a.editor.URLBar.Lists(a.ctx)
 	return Stack(
 		// the frame: collections tree | main column, above the status bar
 		Col(Bg(core.Frame),
-			Split(&a.sidebarSplit, sidebarW-1, Grow(1), MinFirst(minSidebarW), MinSecond(minMainW),
+			Split(&a.sidebarSplit, float64(sizes.SidebarOf(a.ctx.Sizes)-1), Grow(1), MinFirst(sizes.MinSidebarOf(a.ctx.Sizes)), MinSecond(sizes.MinMainOf(a.ctx.Sizes)),
 				sidebar,
 				// the main column: header, request tabs, URL bar, then request | response
 				Col(Grow(1),
 					header,
 					requestTabs,
 					urlBar,
-					Split(&a.paneSplit, 0.5, AsRatio(), Grow(1), MinFirst(minPaneSize), MinSecond(minPaneSize), When(a.settings.Layout == "stacked", Vertical()),
+					Split(&a.paneSplit, 0.5, AsRatio(), Grow(1), MinFirst(sizes.MinPaneOf(a.ctx.Sizes)), MinSecond(sizes.MinPaneOf(a.ctx.Sizes)), When(a.settings.Layout == "stacked", Vertical()),
 						requestPane,
 						responsePane,
 					),
@@ -359,6 +347,7 @@ func (a *Component) view() Node {
 			statusBar,
 		),
 		// the overlays, each only while open, in z-order: the tooltip last so it is on top
+		If(urlLists != nil, urlLists), // the protocol or method list, over the panes under the bar
 		If(over.Settings != nil, over.Settings),
 		If(over.Picker != nil, over.Picker),
 		If(over.Browser != nil, over.Browser),
@@ -382,7 +371,7 @@ func (a *Component) responsePane(tab *reqTab, panes []pane) Node {
 	extra := a.resp.StatusView(a.ctx, tab.Tab)
 	return Col(Grow(1), Bg(core.Bg),
 		TabBar(
-			ScrollTabs(&tab.respTabsX, items, tab.respTab, OnSelect(selectTab)),
+			ScrollTabs(&tab.respTabsX, items, tab.respTab, OnSelect(selectTab), Underlined()),
 			If(extra != nil, extra),
 		),
 		a.paneBody(panes[tab.respTab], tab, &tab.respScroll),

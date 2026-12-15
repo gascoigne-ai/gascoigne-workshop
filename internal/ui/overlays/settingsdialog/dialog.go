@@ -14,27 +14,17 @@ import (
 	"strings"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// The size of the dialog: a title bar, a list of pages on the left and the
-// page on the right.
+// The labels of the button that switches between the form and the text of the
+// settings file; it changes in place, so it is as wide as either.
 const (
-	DialogWidth  = 760
-	DialogMaxH   = 560 // the tallest the dialog grows by itself
-	ScreenMargin = 40  // kept free around the dialog in a small window
-	MinWidth     = 520 // the smallest the user can make it
-	MinHeight    = 360
-	DialogNavW   = 170
-)
-
-// toolbarBtnW is the width of Save in the dialog's toolbar; editBtnW is that
-// of the button in the page title row that opens the text of the file.
-const (
-	toolbarBtnW = 60
-	editBtnW    = 150
+	editLabel = "Edit in settings.json"
+	backLabel = "Back to the form"
 )
 
 // Host is what the dialog needs from the application: reads, and Send for
@@ -126,15 +116,17 @@ func (d *SettingsDialog) ResetScroll() { d.scroll.Y = 0 }
 // window.
 func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 	width, height := host.Size()
-	maxW, maxH := max(width-2*ScreenMargin, 1), max(height-2*ScreenMargin, 1)
+	// The dialog keeps a margin free around it in a small window.
+	maxW, maxH := sizes.DialogRoomOf(ctx.Sizes, width), sizes.DialogRoomOf(ctx.Sizes, height)
 	dw, dh := d.Size.W, d.Size.H
 	if dw == 0 {
-		dw = DialogWidth
+		dw = sizes.SettingsDialogWOf(ctx.Sizes)
 	}
 	if dh == 0 {
-		dh = DialogMaxH
+		dh = ctx.Sizes.DialogMaxH
 	}
-	dw, dh = min(max(dw, min(MinWidth, maxW)), maxW), min(max(dh, min(MinHeight, maxH)), maxH)
+	minW, minH := min(sizes.SettingsMinWOf(ctx.Sizes), maxW), min(sizes.SettingsMinHOf(ctx.Sizes), maxH)
+	dw, dh = min(max(dw, minW), maxW), min(max(dh, minH), maxH)
 	cur := d.pageID()
 	var raw Node
 	if d.Raw {
@@ -145,7 +137,7 @@ func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 	titleRow := d.pageTitleRow(ctx, host)
 	content := d.pageContent(ctx, host, cur)
 	navGap := ctx.Sizes.Steps.Hair // the gap between two pages in the list beside the form
-	return ResizableDialog(&d.Size, min(MinWidth, maxW), min(MinHeight, maxH), maxW, maxH,
+	return ResizableDialog(&d.Size, minW, minH, maxW, maxH,
 		W(dw), H(dh), Moved(&d.Move),
 		titleBar,
 		If(toolbar != nil, toolbar),
@@ -154,7 +146,7 @@ func (d *SettingsDialog) View(ctx *w.Ctx, host Host) Node {
 			raw,
 		)),
 		If(!d.Raw, Row(Grow(1),
-			Col(W(DialogNavW), Pad(ctx.Sizes.LooseGap), Gap(navGap), Bg(w.Frame), RoundBL("menu"),
+			Col(W(sizes.SettingsNavWOf(ctx.Sizes)), Pad(ctx.Sizes.LooseGap), Gap(navGap), Bg(w.Frame), RoundBL("menu"),
 				Field(&d.Search, H(ctx.Sizes.Row), Bg(w.Sunken), Placeholder("Search settings"), OnChange(d.ResetScroll), TextMenu(&d.Search)),
 				For(pages, func(_ int, entry page) Node { return d.navItem(ctx, entry, entry.id == cur) }),
 			),
@@ -223,8 +215,8 @@ func (d *SettingsDialog) pageTitleRow(ctx *w.Ctx, host Host) Node {
 	openRaw := func() { d.OpenRaw(host) }
 	return Row(Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
 		Spacer(),
-		If(!d.Raw, Button("Edit in settings.json", W(editBtnW), H(ctx.Sizes.Compact), OnClick(openRaw), Tooltip("Edit settings.json as text"))),
-		If(d.Raw, Button("Back to the form", W(editBtnW), H(ctx.Sizes.Compact), OnClick(d.CloseRaw), Tooltip("Back to the settings form"))),
+		If(!d.Raw, Button(editLabel, W(sizes.ChipW(ctx, editLabel, backLabel)), H(ctx.Sizes.Compact), OnClick(openRaw), Tooltip("Edit settings.json as text"))),
+		If(d.Raw, Button(backLabel, W(sizes.ChipW(ctx, editLabel, backLabel)), H(ctx.Sizes.Compact), OnClick(d.CloseRaw), Tooltip("Back to the settings form"))),
 	)
 }
 
@@ -258,11 +250,11 @@ func (d *SettingsDialog) saveButton(ctx *w.Ctx, host Host) Node {
 	save := func() { d.Save(host) }
 	switch {
 	case host.Unsaved():
-		return PrimaryButton("Save", W(toolbarBtnW), H(ctx.Sizes.Compact), OnClick(save), Tooltip("Write the changes to settings.json"))
+		return PrimaryButton("Save", H(ctx.Sizes.Compact), OnClick(save), Tooltip("Write the changes to settings.json"))
 	case host.Settings().AutoSave:
 		return nil
 	}
-	return Button("Save", W(toolbarBtnW), H(ctx.Sizes.Compact), OnClick(save), Tooltip("Nothing to save yet; changes are written when you click Save"))
+	return Button("Save", H(ctx.Sizes.Compact), OnClick(save), Tooltip("Nothing to save yet; changes are written when you click Save"))
 }
 
 // Save writes what is applied but not stored: the raw text as typed when

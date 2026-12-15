@@ -3,17 +3,10 @@ package filebrowser
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace"
 	browsing "github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/filebrowser"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
-)
-
-// The size of the browser.
-const (
-	browserW      = 640
-	browserMaxH   = 520
-	browserMargin = 40
-	browserIconW  = 16
 )
 
 // browserFootH is the footer's buttons and its padding.
@@ -32,8 +25,8 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	}
 	model := open.model
 	_, windowH := c.deps.Window.Size()
-	height := min(browserMaxH, windowH-2*browserMargin)
 	faces := ctx.Sizes
+	height := sizes.BrowserHOf(faces, windowH)
 	listH := height - faces.DialogTitle - faces.DialogToolbar - browserFootH(faces)
 	visible := model.Visible()
 	first, last := shownRows(open.scroll.Y, listH, faces.Row, len(visible))
@@ -45,7 +38,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	toggle := func() { c.update(browsing.HiddenToggled{}) }
 	enter := func() { c.update(browsing.Entered{}) }
 	problem := model.Problem
-	return Dialog(W(browserW), H(height), Moved(&open.move), OnDismiss(c.Close),
+	return Dialog(W(sizes.BrowserWOf(faces)), H(height), Moved(&open.move), OnDismiss(c.Close),
 		DialogTitle(open.title, OnDismiss(c.Close),
 			DialogSubtitle(model.Count()),
 		),
@@ -113,8 +106,8 @@ func shownRows(scrollY, listH, rowH, count int) (first, last int) {
 func (c *Component) row(ctx *w.Ctx, index int, entry workspace.FolderEntry, selected bool) Node {
 	return ListRow(selected, H(ctx.Sizes.Row), PadX(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
 		When(selected, KeepInView()), OnClick(func() { c.update(browsing.Picked{Index: index}) }), OnDoubleClick(func() { c.openRow(index) }),
-		If(entry.Dir, Icon("folder", W(browserIconW), Muted())),
-		If(!entry.Dir, Spacer(W(browserIconW))),
+		If(entry.Dir, Icon("folder", W(sizes.IconWOf(ctx.Sizes)), Muted())),
+		If(!entry.Dir, Spacer(W(sizes.IconWOf(ctx.Sizes)))),
 		Text(entry.Name, Ellipsis(), Grow(1)),
 	)
 }

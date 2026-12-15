@@ -457,14 +457,19 @@ func (session *fakeSession) log() []string {
 
 // These tests drive the whole window without a GPU: step() builds the
 // view, lays it out and delivers synthetic input exactly as Update does.
-// Coordinates follow the layout of a 1280x800 window: sidebar 260 wide,
-// header 44, request tabs 42, URL bar 56 (centre y 112), tree rows 28.
-const (
-	winW, winH = 1280, 800
-	urlBarY    = headerH + tabsH + urlH/2
-	sendX      = winW - 12 - 40
-	menuBtnX   = winW - 12 - headerH/2
-	menuBtnY   = headerH / 2
+// Coordinates follow the layout of a 1280x800 window, its chrome sized by the
+// default theme.
+// sidebarW is a constant, as the pinned pane widths are built on it.
+const winW, winH, sidebarW = 1280, 800, 256
+
+var (
+	headerH  = sizes.HeaderOf(uitest.Sizes)
+	tabsH    = sizes.TabsOf(uitest.Sizes)
+	urlH     = sizes.URLBarOf(uitest.Sizes)
+	urlBarY  = headerH + tabsH + urlH/2
+	sendX    = winW - 12 - 40
+	menuBtnX = winW - 12 - headerH/2
+	menuBtnY = headerH / 2
 )
 
 func treeRowY(index int) int { return headerH + index*uitest.Sizes.Row + uitest.Sizes.Row/2 }
@@ -507,8 +512,8 @@ func (a *Component) pointTabAt(tab *reqTab, url string) {
 	*a.editor.URLBar.Field(tab.Tab) = widget.NewTextField(url)
 }
 
-// Cells of the Params table at 1280x800: request pane starts at x=260,
-// the table at x=272, columns: grip 20, actions 36, name 110, value 157, description 126.
+// Cells of the Params table at 1280x800: request pane starts at x=256,
+// the table at x=268, columns: grip 20, actions 36, name 110, value 157, description 126.
 const (
 	paramsRow0Y   = 264
 	paramsRow3Y   = 348 // the placeholder row below the three params
@@ -522,17 +527,17 @@ const (
 
 func (a *Component) typeText(text string) { a.Step(core.Input{Typed: []rune(text)}) }
 
-// Body pane at 1280x800: type chips at y=206 (None, JSON, Text, Form,
+// Body pane at 1280x800: type chips at y=200 (None, JSON, Text, Form,
 // Multipart from x=272), the Format button at the right end of that
 // row, the editor below y=228, a form table's placeholder row at y=270.
 const (
 	bodyTabIdx = 1
-	chipsY     = 208
+	chipsY     = 202
 	noneChipX  = 300
 	jsonChipX  = 374
-	textChipX  = 444
-	formChipX  = 514
-	multiChipX = 600
+	textChipX  = 425
+	formChipX  = 480
+	multiChipX = 550
 	formatX    = 722
 	editorX    = 500
 	editorY    = 320
@@ -547,13 +552,18 @@ func openBodyPane(t *testing.T) *Component {
 }
 
 // tabX is the left edge and width of tab i in the request-tab strip,
-// from the layout the view uses: 14px padding, a fixed badge slot, 8px
+// from the layout the view uses: 13px padding, a fixed badge slot, 8px
 // gaps, the name, a fixed slot for the unsaved dot and a 24px close
-// button. Nothing but the name changes a tab's width.
+// button; a request in a collection starts with the collection's tag, one
+// slot wide for any two Latin capitals ("AB" stands for them), and a gap.
+// Only the name, and the folder of a name another tab has, change a tab's width.
 func (a *Component) tabX(index int) (left, width int) {
-	x := 260
+	x := sidebarW
 	for j, t := range a.openTabs() {
-		wd := 14 + sizes.TabBadgeW + 8 + a.ctx.Width(a.ctx.F.UI, t.Req.Name) + 8 + sizes.TabDirtyW + 24
+		wd := 13 + sizes.TabBadgeWOf(a.ctx.Sizes) + 8 + a.ctx.Width(a.ctx.F.UI, t.Req.Name) + 8 + a.ctx.Sizes.Gutter + 24
+		if len(a.cols.Set().FolderNames(t.Req)) > 0 {
+			wd += sizes.CollectionTagW(a.ctx, "AB") + a.ctx.Sizes.LooseGap
+		}
 		if j == index {
 			return x, wd
 		}
@@ -562,7 +572,7 @@ func (a *Component) tabX(index int) (left, width int) {
 	return x, 0
 }
 
-const tabStripY = headerH + tabsH/2
+var tabStripY = headerH + tabsH/2
 
 func twoTabs(t *testing.T) *Component {
 	a := testApp(t)
@@ -614,14 +624,14 @@ func openSettingsPane(t *testing.T) *Component {
 	return a
 }
 
-// Auth pane (the fourth request tab): type chips at y=206 (None, Bearer,
+// Auth pane (the fourth request tab): type chips at y=200 (None, Bearer,
 // Basic, API key), field rows at y=242, 278, 314, then the show-secrets row.
 const (
 	authTabIdx  = 3
-	authNoneX   = 304
-	authBearerX = 378
-	authBasicX  = 452
-	authKeyX    = 530
+	authNoneX   = 295
+	authBearerX = 358
+	authBasicX  = 422
+	authKeyX    = 491
 	authFieldX  = 700
 	authRow1Y   = 242
 	authRow2Y   = 278
@@ -649,8 +659,8 @@ func sendAndWait(t *testing.T, app *Component, url string) {
 const (
 	toolbarY   = chipsY // the response toolbar shares a band with the request pane's first row
 	compactX   = 818    // the response toolbar's chips: Compact, Pretty, Raw
-	prettyX    = 888
-	rawX       = 944
+	prettyX    = 890
+	rawX       = 949
 	findBtnX   = 1176
 	copyBtnX   = 1214
 	curlBtnX   = 1252

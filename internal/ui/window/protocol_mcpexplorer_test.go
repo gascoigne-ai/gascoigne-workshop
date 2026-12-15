@@ -48,7 +48,7 @@ func TestLeavingMCPShowsTheFirstResponsePane(t *testing.T) {
 	tab := a.cur()
 	tab.Req.Protocol = "mcp"
 	tab.respTab = 1
-	a.editor.URLBar.CycleProtocol(tab.Tab) // mcp -> sse
+	a.editor.URLBar.ChooseProtocol(tab.Tab, request.ProtocolSSE)
 	if tab.respTab != 0 {
 		t.Fatalf("respTab %d", tab.respTab)
 	}

@@ -38,8 +38,8 @@ flow rect=0,0,600,500
           textB text="Default" grow=1 fg=muted small=true ellipsis=true rect=494,96,98,28
       flow padL=8 padR=8 padB=6 gap=6 rect=0,124,600,54
         flow h=24 gap=6 rect=8,124,584,24
-          flow h=24 padL=10 padR=10 minW=72 bg=sunken control=button tip=Leave the action without a key shrink=true lighten=true onClick=true rect=8,124,72,24
-            textB text="Unbind" grow=1 fg=chip-text ellipsis=true center=true rect=18,124,52,24
+          flow h=24 padL=10 padR=10 bg=sunken control=button tip=Leave the action without a key lighten=true onClick=true rect=8,124,65,24
+            textB text="Unbind" grow=1 fg=chip-text ellipsis=true center=true rect=18,124,45,24
         flow h=18 rect=8,154,584,18
           textB text="Ctrl+C belongs to text editing" grow=1 fg=error small=true ellipsis=true rect=8,154,584,18
   textB text="TEXT EDITING" h=22 fg=muted small=true rect=0,178,600,22

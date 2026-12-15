@@ -17,19 +17,18 @@ import (
 type bodyChoice struct {
 	id    request.BodyType
 	label string
-	width int
 }
 
 // bodyTypes are the choices of the body type row, in the order they are
 // shown. A table, not a map: the order is the row's.
 var bodyTypes = []bodyChoice{
-	{request.BodyNone, "None", 64},
-	{request.BodyJSON, "JSON", 64},
-	{request.BodyText, "Text", 64},
-	{request.BodyForm, "Form", 64},
-	{request.BodyMultipart, "Multipart", 84},
-	{request.BodyGraphQL, "GraphQL", 80},
-	{request.BodyFile, "File", 64},
+	{request.BodyNone, "None"},
+	{request.BodyJSON, "JSON"},
+	{request.BodyText, "Text"},
+	{request.BodyForm, "Form"},
+	{request.BodyMultipart, "Multipart"},
+	{request.BodyGraphQL, "GraphQL"},
+	{request.BodyFile, "File"},
 }
 
 // View is the body pane of tab: a type chooser, then an editor that fits
@@ -45,10 +44,13 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) 
 		statusColor = w.OK
 	}
 	tightGap := ctx.Sizes.TightGap
+	// The type chips keep their own widths, so that the seven fit the request
+	// pane at the default size. At the widest label's width they do not. With
+	// Format and Wrap beside them (a JSON body) the last ones still scroll.
 	chip := func(_ int, bodyType bodyChoice) Node {
 		id := bodyType.id
 		selected := id == kind
-		return widget.SegmentChip(bodyType.label, selected, W(bodyType.width), When(selected, KeepInView()),
+		return widget.SegmentChip(bodyType.label, selected, When(selected, KeepInView()),
 			OnClick(func() { c.ChooseType(tab, id) }))
 	}
 	return Col(Grow(1), Pad(ctx.Sizes.Gutter), Gap(ctx.Sizes.LooseGap),
@@ -58,8 +60,8 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab, scroll *widget.ScrollState) 
 				For(bodyTypes, chip),
 			),
 			If(isJSON && status != "", Text(status, Small(), Color(statusColor), Ellipsis(), Optional())),
-			If(canWrap, widget.SegmentChip("Wrap", state.area.Wrap, W(sizes.WrapChipW), OnClick(func() { c.ToggleWrap(tab) }))),
-			If(isJSON, widget.Button("Format", W(sizes.FormatBtnW), OnClick(func() { c.format(tab) }))),
+			If(canWrap, widget.SegmentChip("Wrap", state.area.Wrap, OnClick(func() { c.ToggleWrap(tab) }))),
+			If(isJSON, widget.Button("Format", MinWOf(sizes.ActionWOf), OnClick(func() { c.format(tab) }))),
 		),
 		c.editor(ctx, tab, scroll),
 	)

@@ -2,6 +2,7 @@ package window
 
 import (
 	kvlogic "github.com/gascoigne-ai/gascoigne-workshop/internal/ui/editor/kvtable/logic"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"os"
 	"path/filepath"
@@ -15,10 +16,11 @@ import (
 // Sizes the key/value table is pinned at: the request pane of the test
 // window, a narrow one, and a height that leaves room under the rows.
 const (
-	tableWideW   = winW - sidebarW
-	tableNarrowW = minMainW
-	tableH       = 400
+	tableWideW = winW - sidebarW
+	tableH     = 400
 )
+
+var tableNarrowW = sizes.MinMainOf(uitest.Sizes)
 
 // tableViewState is a named look of a key/value table, how to give the
 // open tab that look, and which pane and padding show it.

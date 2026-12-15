@@ -297,7 +297,7 @@ func (c *Component) RequestPane(ctx *w.Ctx, tab *tabs.Tab) Node {
 	state.pane = min(state.pane, len(panes)-1)
 	return Col(Grow(1), Bg(w.Bg),
 		widget.TabBar(
-			widget.ScrollTabs(&state.tabsX, c.PaneTabs(tab), state.pane, OnSelect(selectTab)),
+			widget.ScrollTabs(&state.tabsX, c.PaneTabs(tab), state.pane, OnSelect(selectTab), widget.Underlined()),
 		),
 		c.PaneBody(ctx, tab, &state.scroll),
 	)
@@ -358,7 +358,7 @@ func (c *Component) Loading(tab *tabs.Tab) bool {
 	return false
 }
 
-// Offered are the protocols the chip cycles through for a request on
+// Offered are the protocols the URL bar's protocol list shows for a request on
 // current: the experimental ones only when the settings switch them on,
 // except the one the request already uses.
 func (c *Component) Offered(current request.Protocol) []request.Protocol {
@@ -374,7 +374,8 @@ func (c *Component) Offered(current request.Protocol) []request.Protocol {
 // Choose gives tab the protocol. A connection belongs to the protocol that
 // opened it, so it is closed first; the pane indexes point into the panes of
 // the protocol, so they start over: this one here, the response side
-// through the host.
+// through the host. The URL bar asks the user first when a connection is open
+// and moves the URL's scheme after this (urlbar.ChooseProtocol).
 func (c *Component) Choose(tab *tabs.Tab, protocol request.Protocol) {
 	c.deps.Connections.Disconnect(tab)
 	*tab.Req = requestedit.Update(*tab.Req, requestedit.ProtocolChosen{Protocol: protocol})

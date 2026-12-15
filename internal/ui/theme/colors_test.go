@@ -2,6 +2,7 @@ package theme
 
 import (
 	"image/color"
+	"math"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
@@ -136,5 +137,71 @@ func TestCustomColorLookup(t *testing.T) {
 	}
 	if _, ok := CustomColorOf(core.Text); ok {
 		t.Fatal("text is not customizable")
+	}
+}
+
+// A method name is small text on a tree row, so it is readable on the light
+// theme's surfaces and on a row under the pointer.
+func TestLightMethodColorsAreReadable(t *testing.T) {
+	light := ThemeFor("light", FontSizes{})
+	surfaces := []core.Token{core.Bg, core.Sunken, core.Frame, core.Panel, core.Hover}
+	for _, method := range []string{"GET", "POST", "PUT", "PATCH", "DELETE"} {
+		ink := light.Color(MethodToken(method))
+		for _, surface := range surfaces {
+			if ratio := core.ContrastRatio(ink, light.Color(surface)); ratio < NormalRatio {
+				t.Errorf("%s on %s has contrast %.2f, want at least %.1f", method, surface, ratio, NormalRatio)
+			}
+		}
+	}
+}
+
+// The ratios the light method colors were chosen by, so a change of a color or
+// of a surface shows.
+func TestLightMethodColorRatios(t *testing.T) {
+	light := ThemeFor("light", FontSizes{})
+	cases := []struct {
+		method                string
+		onBg, onSunken, hover float64
+	}{
+		{"GET", 5.36, 5.76, 4.64},
+		{"POST", 5.48, 5.89, 4.75},
+		{"PUT", 5.44, 5.84, 4.71},
+		{"DELETE", 5.43, 5.83, 4.70},
+		{"PATCH", 9.35, 10.04, 8.10},
+	}
+	for _, tc := range cases {
+		ink := light.Color(MethodToken(tc.method))
+		for surface, want := range map[core.Token]float64{core.Bg: tc.onBg, core.Sunken: tc.onSunken, core.Hover: tc.hover} {
+			if got := core.ContrastRatio(ink, light.Color(surface)); math.Abs(float64(got)-want) > 0.005 {
+				t.Errorf("%s on %s has contrast %.2f, want %.2f", tc.method, surface, got, want)
+			}
+		}
+	}
+}
+
+// The initials on a tab's collection tag are small text on the collection's
+// color, so every pair holds the normal ratio in both themes, also under high
+// contrast, which leaves the surfaces and these colors as they are.
+func TestCollectionTagTextIsReadableOnItsColor(t *testing.T) {
+	for _, tc := range ThemeChoices {
+		for _, contrast := range []string{"normal", "high"} {
+			s := settings.Default()
+			s.Theme, s.Contrast = tc.ID, contrast
+			th := ThemeWith(s)
+			for index := range CollectionColors {
+				fill, ink := th.Color(CollectionToken(index)), th.Color(CollectionTextToken(index))
+				if ratio := core.ContrastRatio(ink, fill); ratio < NormalRatio {
+					t.Errorf("%s, %s contrast: %s on %s has contrast %.2f, want at least %.1f", tc.ID, contrast, CollectionTextToken(index), CollectionToken(index), ratio, NormalRatio)
+				}
+			}
+		}
+	}
+}
+
+func TestCollectionTextTokenFollowsItsColor(t *testing.T) {
+	for index := range 2 * CollectionColors {
+		if got, want := CollectionTextToken(index), core.Token(string(CollectionToken(index))+".text"); got != want {
+			t.Errorf("CollectionTextToken(%d) = %q, want %q", index, got, want)
+		}
 	}
 }

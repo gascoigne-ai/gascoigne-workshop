@@ -7,6 +7,7 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
@@ -175,8 +176,12 @@ func (d *SettingsDialog) complete(host Host, quiet bool) {
 		host.Send(prefs.OpenMenu{X: x, Y: y, Items: items}) // just below the caret
 		return
 	}
+	// Only a text no frame has laid out has no caret position, and then there
+	// is no context to take the sizes from.
 	width, height := host.Size()
-	host.Send(prefs.OpenMenu{X: width/2 - DialogWidth/2 + DialogNavW + 40, Y: height/2 - DialogMaxH/4, Items: items})
+	at := w.DefaultSizes()
+	besideNav := sizes.SettingsNavWOf(at) + at.DialogMargin
+	host.Send(prefs.OpenMenu{X: width/2 - sizes.SettingsDialogWOf(at)/2 + besideNav, Y: height/2 - at.DialogMaxH/4, Items: items})
 }
 
 // RawFocused reports whether the raw text has the keyboard focus.

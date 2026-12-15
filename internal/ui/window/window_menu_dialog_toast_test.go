@@ -5,6 +5,7 @@ import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request/severity"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"github.com/gascoigne-ai/uitoolkit/core"
 	"github.com/gascoigne-ai/uitoolkit/render"
 	"github.com/gascoigne-ai/uitoolkit/widget"
@@ -230,7 +231,7 @@ func TestDialogTrapsFocusAndBlocksShortcuts(t *testing.T) {
 // with 6px between them; the newest is lowest.
 func toastRect(count, index int) (x, y, w, h int) {
 	total := count*36 + (count-1)*6
-	return 1280 - 12 - 320, 800 - sizes.StatusH - 8 - total + index*42, 320, 36
+	return 1280 - 12 - 320, 800 - sizes.StatusBarOf(uitest.Sizes) - 8 - total + index*42, 320, 36
 }
 
 func TestInfoToastsExpireAndErrorsStayUntilClicked(t *testing.T) {

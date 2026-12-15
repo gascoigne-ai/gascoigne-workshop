@@ -102,7 +102,7 @@ func (a *Component) sentCandidates(folder string) []collections.Entry {
 
 // Badge is the method label shown before a request's name.
 func (a *Component) Badge(protocol request.Protocol, method string) Node {
-	return Text(theme.RequestBadge(protocol, method), Small(), Color(theme.MethodToken(method)), W(sizes.BadgeSlot(a.ctx, sizes.BadgeW)))
+	return Text(theme.RequestBadge(protocol, method), Small(), Color(theme.MethodToken(method)), W(sizes.BadgeSlot(a.ctx, sizes.TreeBadgeWOf(a.ctx.Sizes))))
 }
 
 // sidebarHost is what the sidebar asks of the App (sidebar.Deps). The store
@@ -377,6 +377,11 @@ func (host tabstripHost) Stripe(req *request.Request) w.Token {
 	return host.collectionToken(request.Node{Req: req})
 }
 
+// Folders are where req is in its collection.
+func (host tabstripHost) Folders(req *request.Request) []string {
+	return host.cols.Set().FolderNames(req)
+}
+
 // OpenTabMenu opens the menu of tab index at the pointer.
 func (host tabstripHost) OpenTabMenu(posX, posY, index int) {
 	host.openMenu(posX, posY, host.tabMenuItems(index))
@@ -478,6 +483,11 @@ func (host urlbarHost) Tip(tab *tabs.Tab) string { return host.urlTip(host.widge
 
 // Hint is label with the shortcut of action.
 func (host urlbarHost) Hint(label, action string) string { return host.hint(label, action) }
+
+// Confirm asks a yes/no question.
+func (host urlbarHost) Confirm(title, body, okLabel string, onOK func()) {
+	host.confirm(title, body, okLabel, onOK)
+}
 
 // editorHost is what the editor asks of the App beyond what each of its
 // components asks: the tab shown, the connection of a tab whose protocol

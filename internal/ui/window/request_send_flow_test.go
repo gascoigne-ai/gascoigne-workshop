@@ -15,25 +15,60 @@ import (
 	"time"
 )
 
-func TestProtocolAndMethodChipsCycle(t *testing.T) {
-	a := testApp(t)
-	a.settings.GRPC, a.settings.SSE = true, true // the full cycle takes both experimental protocols
-	req := a.cur().Req
+// pickFromList moves the highlight of the open list down by steps rows and
+// picks it with Enter.
+func pickFromList(a *Component, steps int) {
+	for range steps {
+		a.Step(core.Input{Edits: []core.Edit{core.EditDown}})
+	}
+	a.Step(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
+}
 
-	click(a, 380, urlBarY) // method chip
-	if req.Method != "POST" {
-		t.Fatalf("method = %q, want POST", req.Method)
+func TestProtocolAndMethodChipsOpenListsToPickFrom(t *testing.T) {
+	a := testApp(t)
+	req := a.cur().Req
+	req.URL = "https://api.test/x"
+	a.editor.URLBar.Reload(a.cur().Tab)
+
+	click(a, 400, urlBarY) // method control: opens its list, picks nothing
+	if req.Method != "GET" || !a.editor.URLBar.MenuOpen() {
+		t.Fatalf("method = %q, open %v: a click opens the list and changes nothing", req.Method, a.editor.URLBar.MenuOpen())
 	}
-	click(a, 300, urlBarY) // protocol chip
-	if req.Protocol != "websocket" {
-		t.Fatalf("protocol = %q, want websocket", req.Protocol)
+	pickFromList(a, 1)
+	if req.Method != "POST" || a.editor.URLBar.MenuOpen() {
+		t.Fatalf("method = %q, open %v, want POST and closed", req.Method, a.editor.URLBar.MenuOpen())
 	}
-	click(a, 300, urlBarY)
-	click(a, 300, urlBarY)
-	click(a, 300, urlBarY)
-	click(a, 300, urlBarY)
-	if req.Protocol != "rest" || req.Method != "POST" {
-		t.Fatalf("after a full cycle: %q %q", req.Protocol, req.Method)
+	click(a, 300, urlBarY) // protocol control
+	if req.Protocol != "rest" || !a.editor.URLBar.MenuOpen() {
+		t.Fatalf("protocol = %q: a click opens the list and changes nothing", req.Protocol)
+	}
+	pickFromList(a, 1)
+	if req.Protocol != "websocket" || req.URL != "wss://api.test/x" {
+		t.Fatalf("protocol = %q, URL = %q, want websocket and wss://api.test/x", req.Protocol, req.URL)
+	}
+}
+
+// While a list is open the keys are its own: Enter picks and does not send,
+// the arrows move its highlight and not the tree, and Escape closes it and
+// does not cancel the request that is running.
+func TestAnOpenListTakesEnterTheArrowsAndEscape(t *testing.T) {
+	a := testApp(t)
+	tab := a.cur()
+	tab.Req.URL = "https://api.test/x"
+	opened := a.cur()
+	click(a, 400, urlBarY)
+	a.Step(core.Input{Edits: []core.Edit{core.EditDown}, Keys: []render.Key{render.KeyArrowDown}})
+	if a.cur() != opened || !a.editor.URLBar.MenuOpen() {
+		t.Fatal("an arrow in the open list left it or changed the tab")
+	}
+	a.Step(core.Input{Escape: true, Keys: []render.Key{render.KeyEscape}})
+	if a.editor.URLBar.MenuOpen() {
+		t.Fatal("Escape leaves the list open")
+	}
+	click(a, 400, urlBarY)
+	pickFromList(a, 1)
+	if tab.Req.Method != "POST" || a.sends.Sending(tab.Req) {
+		t.Fatalf("method %q, sending %v: Enter picks and does not send", tab.Req.Method, a.sends.Sending(tab.Req))
 	}
 }
 
@@ -41,7 +76,7 @@ func TestSwitchingToRESTRestoresAMethod(t *testing.T) {
 	a := testApp(t)
 	req := a.cur().Req
 	req.Protocol, req.Method = "grpc", ""
-	a.editor.URLBar.CycleProtocol(a.cur().Tab)
+	a.editor.URLBar.ChooseProtocol(a.cur().Tab, request.ProtocolREST)
 	if req.Protocol != "rest" || req.Method != "GET" {
 		t.Fatalf("got %q %q, want rest GET", req.Protocol, req.Method)
 	}
@@ -137,15 +172,16 @@ func TestFailedSendShowsTheError(t *testing.T) {
 func TestOtherProtocolsAnswerThroughTheSameUI(t *testing.T) {
 	a := testApp(t)
 	tab := a.cur()
-	click(a, 300, urlBarY)   // rest -> websocket
-	click(a, sendX, urlBarY) // connect: an https URL is no WebSocket address
+	a.editor.URLBar.ChooseProtocol(tab.Tab, request.ProtocolWebSocket)
+	tab.Req.URL = "https://nowhere.test" // no network in tests
+	click(a, sendX, urlBarY)             // connect: an https URL is no WebSocket address
 	until(t, a, "failed connect", func() bool {
 		return tab.State() != tabs.ConnConnecting && strings.Contains(logText(a, tab), "not ws or wss")
 	})
 	if tab.Session() != nil {
 		t.Fatal("connected to an https URL")
 	}
-	click(a, 300, urlBarY) // websocket -> mcp
+	a.editor.URLBar.ChooseProtocol(tab.Tab, request.ProtocolMCP)
 	if tab.Req.Protocol != "mcp" {
 		t.Fatalf("protocol %q", tab.Req.Protocol)
 	}
@@ -173,7 +209,7 @@ func TestSendAddsHTTPSToABareRESTURL(t *testing.T) {
 func TestConnectAddsWSSToABareWebSocketURL(t *testing.T) {
 	a := testApp(t)
 	tab := a.cur()
-	click(a, 300, urlBarY) // rest -> websocket
+	a.editor.URLBar.ChooseProtocol(tab.Tab, request.ProtocolWebSocket)
 	a.pointTabAt(tab, "127.0.0.1:1/ws")
 
 	click(a, sendX, urlBarY)

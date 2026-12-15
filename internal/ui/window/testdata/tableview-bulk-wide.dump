@@ -1,8 +1,8 @@
-stack rect=0,0,1020,400
-  flow padL=12 padT=12 padR=12 padB=12 gap=6 grow=1 rect=0,0,1020,400
-    flow h=28 rect=12,12,996,28
+stack rect=0,0,1024,400
+  flow padL=12 padT=12 padR=12 padB=12 gap=6 grow=1 rect=0,0,1024,400
+    flow h=28 rect=12,12,1000,28
       textB text="QUERY" fg=muted small=true rect=12,12,43,28
-      plain grow=1 rect=55,12,901,28
-      flow padL=8 padR=8 tip=Edit all rows as text, one per line hoverBg=hover onClick=true rect=956,12,52,28
-        textB text="Table" fg=accent-line center=true rect=964,12,36,28
-    areaB grow=1 bg=sunken onRightClick=true rect=12,46,996,342
+      plain grow=1 rect=55,12,905,28
+      flow padL=8 padR=8 tip=Edit all rows as text, one per line hoverBg=hover onClick=true rect=960,12,52,28
+        textB text="Table" fg=accent-line center=true rect=968,12,36,28
+    areaB grow=1 bg=sunken onRightClick=true rect=12,46,1000,342

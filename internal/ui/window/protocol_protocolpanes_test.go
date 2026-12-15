@@ -49,7 +49,7 @@ func TestChoosingAProtocolShowsItsFirstRequestPane(t *testing.T) {
 	tab := a.cur()
 	tab.Req.Protocol = "rest"
 	a.editor.ShowPane(tab.Tab, len(a.editor.PaneTabs(tab.Tab))-1)
-	a.editor.URLBar.CycleProtocol(tab.Tab) // rest -> websocket
+	a.editor.URLBar.ChooseProtocol(tab.Tab, request.ProtocolWebSocket)
 	if tab.Req.Protocol != "websocket" || a.editor.PaneOf(tab.Tab) != 0 {
 		t.Fatalf("protocol %q pane %d", tab.Req.Protocol, a.editor.PaneOf(tab.Tab))
 	}

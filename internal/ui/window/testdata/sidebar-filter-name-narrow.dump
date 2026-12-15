@@ -1,10 +1,10 @@
 flow rect=0,0,160,480
   flow h=44 padL=12 padR=12 gap=6 bg=bg borderB=border rect=0,0,160,44
-    flow w=36 h=28 bg=accent control=primary tip=Collections. Right-click: new, open, rename, save, close, delete a collection lighten=true onClick=true onRightClick=true rect=12,8,36,28
-      iconB grow=1 fg=accent-text icon=folder rect=12,8,36,28
-    flow w=36 h=28 bg=sunken control=button tip=History: the requests sent so far lighten=true onClick=true rect=54,8,36,28
-      iconB grow=1 fg=chip-text icon=history rect=54,8,36,28
-    fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=96,8,52,28
+    flow w=32 h=28 bg=accent-soft border=accent-line control=button tip=Collections. Right-click: new, open, rename, save, close, delete a collection lighten=true onClick=true onRightClick=true rect=12,8,32,28
+      iconB grow=1 fg=chip-text icon=folder rect=12,8,32,28
+    flow w=32 h=28 bg=sunken control=button tip=History: the requests sent so far lighten=true onClick=true rect=50,8,32,28
+      iconB grow=1 fg=chip-text icon=history rect=50,8,32,28
+    fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=88,8,60,28
   scrollB grow=1 bg=sunken clip=true rect=0,44,160,436
     flow h=28 padL=12 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,44,160,28
       flow w=3 h=14 bg=collection.0 rect=12,51,3,14

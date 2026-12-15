@@ -25,7 +25,7 @@ func (c *Component) Views(ctx *w.Ctx) Views {
 		Popup:    menus.View(ctx),
 		Dialog:   c.dialogView(ctx),
 		CallLog:  c.calls.View(ctx, windowSize{c}),
-		Toasts:   c.Toasts.View(),
+		Toasts:   c.Toasts.View(ctx.Sizes),
 	}
 }
 

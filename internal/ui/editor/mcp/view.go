@@ -72,7 +72,7 @@ func (c *Component) list(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 			),
 		)
 	}
-	return Col(W(listW), BorderR(w.Border),
+	return Col(WOf(sizes.MCPListWOf), BorderR(w.Border),
 		widget.TabBar(
 			widget.Tabs(items, int(shown.Kind), OnSelect(func(index int) { c.Choose(tab, mcpexplorer.Kind(index)) })),
 		),
@@ -84,9 +84,6 @@ func (c *Component) list(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 		),
 	)
 }
-
-// listW is the width of the list next to the open entry.
-const listW = 260
 
 // detail is the open entry: its form, the button that sends it and the
 // answer.
@@ -105,7 +102,7 @@ func (c *Component) detail(ctx *w.Ctx, tab *tabs.Tab, made *state) Node {
 	if shown.Result != "" {
 		result = c.resultNode(ctx, made)
 	}
-	return widget.Scroll(&made.detail, Grow(1), Pad(gutter), Gap(sizes.DetailGap),
+	return widget.Scroll(&made.detail, Grow(1), Pad(gutter), GapOf(w.LabelPadOf),
 		Text(title, Bold()),
 		If(form != nil, form),
 		// a resource has no form; the empty column keeps the gap a form takes
@@ -144,12 +141,9 @@ func (c *Component) resultNode(ctx *w.Ctx, made *state) Node {
 	}
 	return Col(Gap(ctx.Sizes.NearGap),
 		Text(heading, Small(), Bold(), Color(color)),
-		widget.Code(&made.result, H(resultH), Bg(w.Sunken)),
+		widget.Code(&made.result, HOf(sizes.ResultHOf), Bg(w.Sunken)),
 	)
 }
-
-// resultH is the height of the answer's view.
-const resultH = 240
 
 // submit is what Enter in a field of a form does, as the form's host.
 type submit func()

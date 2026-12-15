@@ -4,14 +4,12 @@ package mcpform
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 	"maps"
 )
-
-// maxH is the tallest the form's fields grow before they scroll.
-const maxH = 360
 
 // Form is the dialog content of a tool call: one input per property.
 type Form struct {
@@ -94,7 +92,7 @@ func (form *Form) View(ctx *w.Ctx, host Host) Node {
 	fieldView := func(_ int, field request.ToolField) Node { return form.fieldView(ctx, field, host) }
 	return Col(Gap(looseGap),
 		If(form.Tool.Description != "", Lines(form.Tool.Description, w.Muted)),
-		Scroll(&form.scroll, MaxH(maxH), Gap(looseGap),
+		Scroll(&form.scroll, MaxH(sizes.FormMaxHOf(ctx.Sizes)), Gap(looseGap),
 			For(form.fields, fieldView),
 		),
 		If(form.Problem != "", Text(form.Problem, Small(), Color(w.Error))),

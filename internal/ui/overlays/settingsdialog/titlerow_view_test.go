@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
@@ -81,7 +83,7 @@ func TestTheSearchFieldSitsAboveThePageList(t *testing.T) {
 	if search.Y+search.H > page.Y {
 		t.Errorf("search field %v is not above the first page %v", search, page)
 	}
-	if search.X+search.W > page.X+DialogNavW {
+	if search.X+search.W > page.X+sizes.SettingsNavWOf(core.DefaultSizes()) {
 		t.Errorf("search field %v is not in the navigation column of the first page %v", search, page)
 	}
 }

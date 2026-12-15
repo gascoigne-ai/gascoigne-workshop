@@ -349,13 +349,6 @@ func textKeyRows(goos string) []textKeyRow {
 	return rows
 }
 
-// Widths of the buttons in the detail of a row, by role.
-const (
-	unbindBtnW  = 72 // Unbind
-	resetBtnW   = 64 // Reset
-	replaceBtnW = 64 // Replace of a conflict
-)
-
 // The columns of the table: Action takes the room, the keys and the source
 // the least that shows the longest key text (Ctrl+Shift+Tab) and "Default"
 // at the narrowest the settings dialog gives the page.
@@ -464,12 +457,12 @@ func (p *Page) detailNode(ctx *w.Ctx, host Host, keys keymap.Keymap, command key
 	compactH := ctx.Sizes.Compact
 	return Col(PadX(ctx.Sizes.CellPad), PadB(ctx.Sizes.TightGap), Gap(ctx.Sizes.TightGap),
 		If(bound || overridden, Row(H(compactH), Gap(ctx.Sizes.TightGap),
-			If(bound, Button("Unbind", W(unbindBtnW), H(compactH), OnClick(unbind), Tooltip("Leave the action without a key"))),
-			If(overridden, Button("Reset", W(resetBtnW), H(compactH), OnClick(reset), Tooltip("Back to the default key"))),
+			If(bound, Button("Unbind", H(compactH), OnClick(unbind), Tooltip("Leave the action without a key"))),
+			If(overridden, Button("Reset", H(compactH), OnClick(reset), Tooltip("Back to the default key"))),
 		)),
 		If(conflict != "", Row(H(compactH), Gap(ctx.Sizes.TightGap),
 			Text(conflict, Small(), Color(w.Error), Ellipsis(), Grow(1)),
-			Button("Replace", W(replaceBtnW), H(compactH), OnClick(replace), Tooltip(replaceTip)),
+			Button("Replace", H(compactH), OnClick(replace), Tooltip(replaceTip)),
 		)),
 		If(refusal != "", Note(refusal, w.Error)),
 		If(warning != "", Note(warning, w.Muted)),

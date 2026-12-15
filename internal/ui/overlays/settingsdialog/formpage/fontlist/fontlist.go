@@ -22,6 +22,7 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/overlays/settingsdialog/formpage/fontlist/logic"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	"github.com/gascoigne-ai/uitoolkit/desktop/fonts"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
@@ -55,13 +56,14 @@ func (l *List) Open(ctx *w.Ctx, host Host, role form.FontRole) {
 	rowH := ctx.Sizes.Row
 	pointerX, pointerY := host.Pointer()
 	width, height := host.Size()
-	x, y := logic.Place(pointerX, pointerY, width, height, rowH)
+	listH := sizes.FontListHOf(ctx.Sizes)
+	x, y := logic.Place(pointerX, pointerY, width, height, rowH, sizes.FontListWOf(ctx.Sizes), listH)
 	l.open = &logic.Opened{Role: role, X: x, Y: y}
 	l.Search = NewTextField("")
 	l.Search.Focused = true
 	selected := logic.Selected(l.names(), form.SavedFont(host.Settings(), role))
 	rows := len(l.Families) + 1 // Built-in comes first
-	l.scroll.Y = logic.OpenScroll(selected, rows, rowH, logic.ListH)
+	l.scroll.Y = logic.OpenScroll(selected, rows, rowH, listH)
 }
 
 // Close closes the list.

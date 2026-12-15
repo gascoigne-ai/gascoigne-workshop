@@ -57,3 +57,54 @@ func isSchemeName(name string) bool {
 	}
 	return true
 }
+
+// SwitchScheme is raw with its scheme moved to the one of another protocol,
+// keeping the TLS variant: https becomes wss for a WebSocket and back, http
+// becomes ws. Host, port, path, query and leading spaces stay, and the new
+// scheme is written in lower case. raw comes back unchanged when it has no
+// scheme (the default one is added on send), starts with a variable (it owns
+// the scheme, as in WithDefaultScheme), has a scheme no protocol uses (stdio:,
+// ftp:), has none of "//" after it, or when to names no scheme.
+//
+// A scheme is looked up in every row of Protocols, not only the old
+// protocol's, because the URL may carry the scheme of a protocol it was
+// switched away from by hand. Revisit when two protocols use one scheme with
+// different meaning (http is REST, SSE and MCP today, and all three are read
+// the same way).
+func SwitchScheme(raw string, to SchemePair) string {
+	trimmed := strings.TrimLeft(raw, " \t")
+	if strings.HasPrefix(trimmed, "{{") || !hasScheme(trimmed) {
+		return raw
+	}
+	colon := strings.IndexByte(trimmed, ':')
+	rest := trimmed[colon+1:]
+	if !strings.HasPrefix(rest, "//") {
+		return raw
+	}
+	secure, known := schemeVariant(strings.ToLower(trimmed[:colon]))
+	if !known {
+		return raw
+	}
+	scheme := to.Plain
+	if secure {
+		scheme = to.Secure
+	}
+	if scheme == "" {
+		return raw
+	}
+	return raw[:len(raw)-len(trimmed)] + scheme + ":" + rest
+}
+
+// schemeVariant says whether name is the TLS scheme of a protocol, and whether
+// any protocol has it at all.
+func schemeVariant(name string) (secure, known bool) {
+	for _, info := range Protocols {
+		if name == info.Schemes.Plain && name != "" {
+			return false, true
+		}
+		if name == info.Schemes.Secure && name != "" {
+			return true, true
+		}
+	}
+	return false, false
+}

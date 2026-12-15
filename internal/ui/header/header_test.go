@@ -61,12 +61,13 @@ func banner(t *testing.T) (*Component, *fake, *core.Ctx) {
 func TestGearTogglesSettings(t *testing.T) {
 	component, fake, ctx := banner(t)
 	const width = 900
-	click := core.Input{X: width - sizes.HeaderH/2, Y: sizes.HeaderH / 2, Click: true, Held: true}
+	height := sizes.HeaderOf(ctx.Sizes)
+	click := core.Input{X: width - height/2, Y: height / 2, Click: true, Held: true}
 	for _, in := range []core.Input{click, {X: click.X, Y: click.Y}} {
 		ctx.Tick++
 		ctx.In = in
 		root := component.View(ctx)
-		Layout(ctx, root, width, sizes.HeaderH)
+		Layout(ctx, root, width, height)
 		Update(ctx, root)
 	}
 	if fake.toggles != 1 {
@@ -108,7 +109,7 @@ func TestTheBannerLaysOutAsPinned(t *testing.T) {
 					fake.Add(env)
 				}
 				root := component.View(ctx)
-				Layout(ctx, root, size.width, sizes.HeaderH)
+				Layout(ctx, root, size.width, sizes.HeaderOf(ctx.Sizes))
 				want, err := os.ReadFile(filepath.Join("testdata", name+".dump"))
 				if err != nil {
 					t.Fatal(err)

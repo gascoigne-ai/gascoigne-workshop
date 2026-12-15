@@ -5,11 +5,32 @@ import (
 	"github.com/gascoigne-ai/uitoolkit/engine"
 )
 
-// Typing reports whether the URL field of the current tab has the keyboard.
-// A hidden tab's field may keep a stale Focused, so only the current one counts.
+// Typing reports whether the URL field of the current tab has the keyboard,
+// or an open list does (its search box is a text field). A hidden tab's field
+// may keep a stale Focused, so only the current one counts.
 func (c *Component) Typing() bool {
 	current := c.deps.Tabs.Current()
-	return current != nil && c.Field(current).Focused
+	return c.MenuOpen() || (current != nil && c.Field(current).Focused)
+}
+
+// HoldsKeyboard reports whether a drop-down has the keyboard: its list is
+// open, or the closed control was focused with Tab and takes Enter and Space.
+// The window asks it together with core.Ctx.KeyboardHeld, which also says
+// yes for text fields the window's shortcuts have always run beside.
+func (c *Component) HoldsKeyboard() bool {
+	return c.MenuOpen() || c.protocolMenu.Focused || c.methodMenu.Focused
+}
+
+// FocusedControl names the closed drop-down Tab has focused, "protocol" or
+// "method", and is empty when neither is.
+func (c *Component) FocusedControl() string {
+	switch {
+	case c.protocolMenu.Focused:
+		return "protocol"
+	case c.methodMenu.Focused:
+		return "method"
+	}
+	return ""
 }
 
 // Keys reports whether the frame's keys are the URL field's, which it
@@ -20,6 +41,11 @@ func (c *Component) Typing() bool {
 // still cancels a running request. Ctrl+Enter, Ctrl+L and Ctrl+Space are the
 // application's. The application offers the keys when no overlay is open.
 func (c *Component) Keys(in core.Input) bool {
+	if c.MenuOpen() {
+		// an open list takes the whole frame (Enter picks, the arrows move its
+		// highlight); Escape stays the window's, which closes it
+		return !in.Escape
+	}
 	if !c.Typing() {
 		return false
 	}

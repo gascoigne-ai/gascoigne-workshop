@@ -12,6 +12,7 @@ import (
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/format"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
@@ -19,14 +20,6 @@ import (
 
 // Limit is how many entries the log keeps.
 const Limit = 500
-
-// The size of the dialog, like the other dialogs.
-const (
-	dialogW = 820
-)
-
-// clearBtnW is the width of the Clear button.
-const clearBtnW = 64
 
 // Host is what the dialog needs from the application that shows it.
 type Host interface {
@@ -163,7 +156,7 @@ func (l *Log) View(ctx *w.Ctx, host Host) Node {
 	}
 	l.refresh()
 	_, height := host.Size()
-	return Dialog(W(dialogW), H(min(ctx.Sizes.DialogMaxH, height-2*ctx.Sizes.DialogMargin)), Moved(&l.move), OnDismiss(l.Close),
+	return Dialog(W(sizes.LogWOf(ctx.Sizes)), H(sizes.LogHOf(ctx.Sizes, height)), Moved(&l.move), OnDismiss(l.Close),
 		l.titleBar(),
 		l.toolbar(ctx),
 		Code(&l.code, Grow(1), Bg(w.Sunken), RoundB("menu")),
@@ -187,6 +180,6 @@ func (l *Log) titleBar() Node {
 func (l *Log) toolbar(ctx *w.Ctx) Node {
 	return DialogToolbar(
 		Field(&l.filter, H(ctx.Sizes.Row), Grow(1), Bg(w.Sunken), Placeholder("Filter"), TextMenu(&l.filter)),
-		Button("Clear", W(clearBtnW), H(ctx.Sizes.Compact), OnClick(l.Clear), Tooltip("Forget the entries")),
+		Button("Clear", H(ctx.Sizes.Compact), OnClick(l.Clear), Tooltip("Forget the entries")),
 	)
 }

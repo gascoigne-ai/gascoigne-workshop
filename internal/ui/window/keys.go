@@ -15,14 +15,21 @@ import (
 // shortcuts share keys today (Ctrl+Enter, Alt+Down), and this chain keeps
 // those gates exactly as they were. Revisit when the shared keys get their
 // own owner.
+//
+// A drop-down of the URL bar (protocol, method) has the keyboard while its list
+// is open and while the closed control is focused with Tab: Enter and the
+// arrows are its own then, so neither the tree nor a plain-key binding acts on
+// them as well. The toolkit says so before the tree is updated
+// (core.Ctx.KeyboardHeld); chords (Ctrl or Alt) stay the application's.
 func (a *Component) Keys(in core.Input) {
 	held, recording := a.over.HoldsKeyboard(), a.over.Settings.Recording()
+	control := a.ctx.KeyboardHeld() && a.editor.URLBar.HoldsKeyboard() && !in.Ctrl && !in.Alt
 	a.over.Keys(a.ctx, in)
-	if !held && !a.over.HoldsKeyboard() && !recording {
+	if !held && !a.over.HoldsKeyboard() && !recording && !control {
 		a.side.Keys(in, a.typing(), a.sidebarWidth())
 	}
 	text := !a.over.HoldsKeyboard() && (a.editor.Keys(in) || a.resp.Keys(in))
-	if !a.over.Settings.Keys(in) && !a.over.HoldsKeyboard() && !typedInText(text, in) {
+	if !a.over.Settings.Keys(in) && !a.over.HoldsKeyboard() && !typedInText(text, in) && !control {
 		a.runKeymap(in)
 	}
 	if in.Escape && !recording { // one step per press: overlays, the settings menu, a cell edit, find, a running request
@@ -43,6 +50,7 @@ func (a *Component) typing() bool {
 // and the window's.
 func (a *Component) openLayers() overlay.Open {
 	open := a.over.Layers()
+	open[overlay.Dropdown] = a.editor.URLBar.MenuOpen()
 	open[overlay.CellEdit] = a.editor.Tables.Editing()
 	open[overlay.FindBar] = a.resp.Look(a.cur().Tab).FindOpen
 	open[overlay.Request] = true // the last resort: cancel what is being sent
@@ -58,6 +66,7 @@ func (a *Component) escape() {
 		return
 	}
 	closers := map[overlay.Layer]func(){
+		overlay.Dropdown: a.editor.URLBar.CloseMenus,
 		overlay.CellEdit: a.editor.Tables.CancelEdit,
 		overlay.FindBar:  func() { a.resp.CloseFind(a.cur().Tab) },
 		overlay.Request:  func() { a.cancelSend(a.cur()) },

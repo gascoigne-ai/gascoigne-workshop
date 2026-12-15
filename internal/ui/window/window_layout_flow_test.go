@@ -10,7 +10,7 @@ const dividerY = 400 // anywhere along the tall dividers
 
 func TestDraggingTheSidebarDividerResizesTheSidebar(t *testing.T) {
 	a := testApp(t)
-	drag(a, 259, 400, dividerY)
+	drag(a, 255, 400, dividerY)
 	if a.sidebarSplit.Size < 390 {
 		t.Fatalf("sidebar size = %v", a.sidebarSplit.Size)
 	}
@@ -22,7 +22,7 @@ func TestDraggingTheSidebarDividerResizesTheSidebar(t *testing.T) {
 
 func TestSidebarKeepsAMinimumWidthAndDoubleClickResets(t *testing.T) {
 	a := testApp(t)
-	drag(a, 259, 5, dividerY)
+	drag(a, 255, 5, dividerY)
 	click(a, 150, treeRowY(4)) // the minimum is 160px wide
 	if a.cur().Req.Name != "Repository Info" {
 		t.Fatal("the sidebar must not shrink below its minimum")
@@ -58,7 +58,7 @@ func TestResizeCursorOverTheDividers(t *testing.T) {
 		x, y int
 		want core.Cursor
 	}{
-		{"sidebar divider", 259, dividerY, core.CursorResizeH},
+		{"sidebar divider", 255, dividerY, core.CursorResizeH},
 		{"pane divider", 769, dividerY, core.CursorResizeH},
 		{"elsewhere", 500, dividerY, core.CursorDefault},
 	} {

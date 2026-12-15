@@ -13,12 +13,12 @@ import (
 // settings button.
 func (c *Component) View(ctx *w.Ctx) Node {
 	gutter := ctx.Sizes.Gutter
-	return Row(H(sizes.HeaderH), PadX(gutter), Bg(w.Hero), Control("hero"),
-		Text(c.deps.Title.Title(), Bold(), Ellipsis(), Shrink(), MinW(sizes.TitleMinW), Color(w.HeroText)),
+	return Row(HOf(sizes.HeaderOf), PadX(gutter), Bg(w.Hero), Control("hero"),
+		Text(c.deps.Title.Title(), Bold(), Ellipsis(), Shrink(), MinWOf(sizes.TitleMinWOf), Color(w.HeroText)),
 		Spacer(),
 		c.chip.View(ctx),
 		Spacer(W(gutter)),
-		Row(W(sizes.HeaderH), OnClick(c.deps.Settings.Toggle), Tooltip(c.deps.Hints.Hint("Settings", "settings")),
+		Row(WOf(sizes.HeaderOf), OnClick(c.deps.Settings.Toggle), Tooltip(c.deps.Hints.Hint("Settings", "settings")),
 			widget.Icon("gear", Grow(1), Color(w.HeroMuted), HoverColor(w.HeroText)),
 		),
 	)

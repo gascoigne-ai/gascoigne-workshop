@@ -173,8 +173,8 @@ func TestShortcutTableHasUniqueBindingsAndLabels(t *testing.T) {
 // x=1234; the "Reset colors" button under the last row.
 const (
 	colorRow0Y   = 256
-	colorFieldX  = 589
-	colorResetX  = 652
+	colorFieldX  = 615
+	colorResetX  = 684
 	resetColorsX = 496
 	resetColorsY = 368
 )

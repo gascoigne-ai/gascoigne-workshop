@@ -37,10 +37,10 @@ func (c *Component) View(ctx *w.Ctx, viewH int) Node {
 	gutter, rowH := ctx.Sizes.Gutter, ctx.Sizes.Row
 	collectionMenu := func(posX, posY int) { c.deps.Menus.Open(posX, posY, c.CollectionMenu()) }
 	return Col(
-		Row(H(sizes.HeaderH), PadX(gutter), Gap(ctx.Sizes.TightGap), Bg(w.Bg), BorderB(w.Border),
-			widget.SegmentIconChip("folder", !c.showSent, W(sizes.ModeChipW), H(rowH), OnClick(func() { c.showSent = false }), OnRightClick(collectionMenu),
+		Row(HOf(sizes.HeaderOf), PadX(gutter), Gap(ctx.Sizes.TightGap), Bg(w.Bg), BorderB(w.Border),
+			widget.SegmentIconChip("folder", !c.showSent, WOf(w.IconBtnOf), H(rowH), OnClick(func() { c.showSent = false }), OnRightClick(collectionMenu),
 				Tooltip("Collections. Right-click: new, open, rename, save, close, delete a collection")),
-			widget.SegmentIconChip("history", c.showSent, W(sizes.ModeChipW), H(rowH), OnClick(func() { c.showSent = true }), Tooltip("History: the requests sent so far")),
+			widget.SegmentIconChip("history", c.showSent, WOf(w.IconBtnOf), H(rowH), OnClick(func() { c.showSent = true }), Tooltip("History: the requests sent so far")),
 			widget.Field(&c.filter, H(rowH), Grow(1), Bg(w.Sunken), widget.Placeholder("Filter"), widget.TextMenu(&c.filter)),
 		),
 		If(sentList != nil, sentList),
@@ -114,8 +114,8 @@ func (c *Component) treeRow(ctx *w.Ctx, row collection.Row) Node {
 func treeFolder(ctx *w.Ctx, row treeItem) Node {
 	return widget.ListRow(row.Selected, When(row.DropBorder != "", Border(row.DropBorder)), H(ctx.Sizes.Row), PadL(row.Indent), Gap(ctx.Sizes.TightGap),
 		OnClick(row.Press), OnRightClick(row.Menu), OnDragOver(row.DragOver),
-		If(row.Stripe != "", Row(W(sizes.TreeStripeW), H(sizes.TreeStripeH), When(row.Stripe != "", Bg(row.Stripe)))),
-		widget.Icon(row.Triangle, W(sizes.TreeTriangleW)),
+		If(row.Stripe != "", Row(WOf(sizes.StripeWOf), HOf(w.CheckboxOf), When(row.Stripe != "", Bg(row.Stripe)))),
+		widget.Icon(row.Triangle, WOf(w.GutterOf)),
 		// the name, with the part the sidebar filter matched in the accent color; treeRequest has the same
 		If(row.Match == "", Text(row.Name, When(row.Root, Bold()), Ellipsis(), Grow(1))),
 		If(row.Match != "", Row(Grow(1),
@@ -130,7 +130,7 @@ func treeFolder(ctx *w.Ctx, row treeItem) Node {
 func treeRequest(ctx *w.Ctx, row treeItem) Node {
 	return widget.ListRow(row.Selected, When(row.DropBorder != "", Border(row.DropBorder)), H(ctx.Sizes.Row), PadL(row.Indent), PadR(ctx.Sizes.Gutter), AlignItems(AlignBaseline),
 		OnClick(row.Press), OnRightClick(row.Menu), OnDragOver(row.DragOver),
-		Text(row.Badge, Small(), When(row.Color != "", Color(row.Color)), W(sizes.BadgeSlot(ctx, sizes.BadgeW))),
+		Text(row.Badge, Small(), When(row.Color != "", Color(row.Color)), W(sizes.BadgeSlot(ctx, sizes.TreeBadgeWOf(ctx.Sizes)))),
 		// the name, with the part the sidebar filter matched in the accent color; treeFolder has the same
 		If(row.Match == "", Text(row.Name, Ellipsis(), Grow(1))),
 		If(row.Match != "", Row(Grow(1),
@@ -146,7 +146,7 @@ func (c *Component) treeItemOf(ctx *w.Ctx, row collection.Row) treeItem {
 	node := row.Node()
 	item := treeItem{
 		Name:     row.Name,
-		Indent:   ctx.Sizes.Gutter + row.Depth*sizes.TreeIndent,
+		Indent:   ctx.Sizes.Gutter + row.Depth*ctx.Sizes.Steps.Dialog,
 		Press:    func() { c.press(row) },
 		Menu:     func(pointerX, pointerY int) { c.deps.Menus.Open(pointerX, pointerY, c.RowMenu(row)) },
 		DragOver: func() { c.tree.Over(node) },
@@ -162,7 +162,7 @@ func (c *Component) treeItemOf(ctx *w.Ctx, row collection.Row) treeItem {
 			item.Triangle = "triangle-down"
 		}
 	} else {
-		item.Indent += 6
+		item.Indent += ctx.Sizes.TightGap
 		item.Badge = theme.RequestBadge(row.Req.Protocol, row.Req.Method)
 		item.Color = theme.MethodToken(row.Req.Method)
 	}

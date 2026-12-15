@@ -10,7 +10,7 @@ import (
 // View is the chip; clicking it opens the menu where the pointer is.
 func (c *Component) View(ctx *w.Ctx) Node {
 	openMenu := func(posX, posY int) { c.deps.Menus.Open(posX, posY, c.menu()) }
-	return Row(PadX(ctx.Sizes.LabelPad), H(ctx.Sizes.Compact), MaxW(sizes.EnvMaxW), MinW(sizes.EnvMinW), Shrink(), Bg(w.HeroText), Control("pill"), AlignItems(AlignCenter),
+	return Row(PadX(ctx.Sizes.LabelPad), H(ctx.Sizes.Compact), MaxW(sizes.EnvMaxWOf(ctx.Sizes)), MinWOf(w.CompactOf), Shrink(), Bg(w.HeroText), Control("pill"), AlignItems(AlignCenter),
 		OnClickAt(openMenu), Tooltip("Environment: variables that override the collection's"),
 		Text(c.label(), Small(), Bold(), Ellipsis(), Grow(1), Color(w.Hero)),
 	)

@@ -3,15 +3,11 @@ package formpage
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/settings/form"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	w "github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	. "github.com/gascoigne-ai/uitoolkit/widget"
 )
-
-// fontMinW is the least width the font drop-down keeps beside the stepper:
-// it elides its name before it gives up more room (the toolkit has no
-// wrapping, and a font that shrank to nothing could not be read).
-const fontMinW = 120
 
 // faceRow is one row for a font and its size: the title block of the font
 // (its Reset icon, the description with the size's range), then the font
@@ -35,7 +31,7 @@ func (p *Page) faceRow(ctx *w.Ctx, host Host, face form.Face) Node {
 		Reset:       func() { p.Reset(host, font.Key) },
 		Description: Paragraph(form.FaceDescription(font, size)),
 		Below: Row(Gap(ctx.Sizes.LooseGap), AlignItems(AlignCenter),
-			Col(Grow(1), MinW(fontMinW),
+			Col(Grow(1), MinW(sizes.FontMinWOf(ctx.Sizes)),
 				fontControl,
 			),
 			sizeControl,

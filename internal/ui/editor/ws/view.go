@@ -36,12 +36,12 @@ func (c *Component) View(ctx *w.Ctx, tab *tabs.Tab) Node {
 		c.toolbar(ctx, tab),
 		widget.Code(&state.log, Grow(1), Bg(w.Sunken)),
 		// an event stream only receives, so it has no composer
-		If(composer.Shown, Row(H(ctx.Sizes.Row+2*looseGap), PadX(gutter), PadY(looseGap), Gap(tightGap), BorderT(w.Border),
+		If(composer.Shown, Row(HOf(sizes.ComposerOf), PadX(gutter), PadY(looseGap), Gap(tightGap), BorderT(w.Border),
 			widget.Field(&state.composer, Grow(1), widget.Placeholder(composer.HintFor(tab.Session() != nil)), widget.OnEnter(send),
 				widget.TextMenu(&state.composer)),
-			If(composer.FormatsJSON, widget.Button("{ }", MinW(sizes.FormatMsgMinW), OnClick(func() { c.formatMessage(tab) }),
+			If(composer.FormatsJSON, widget.Button("{ }", OnClick(func() { c.formatMessage(tab) }),
 				Tooltip("Make the message one line of JSON, or say where it is not JSON"))),
-			widget.PrimaryButton("Send", MinW(sizes.SendMsgMinW), OnClick(send), Tooltip("Send the message (Enter)")),
+			widget.PrimaryButton("Send", MinWOf(sizes.ActionWOf), OnClick(send), Tooltip("Send the message (Enter)")),
 		)),
 	)
 }
@@ -53,17 +53,17 @@ func (c *Component) toolbar(ctx *w.Ctx, tab *tabs.Tab) Node {
 		return func() { c.deps.Window.Open(ctx.In.X, ctx.In.Y, menu(tab)) }
 	}
 	compactH := ctx.Sizes.Compact
-	return Row(H(ctx.Sizes.Row+ctx.Sizes.LooseGap), PadX(ctx.Sizes.Gutter), Gap(ctx.Sizes.TightGap), AlignItems(AlignCenter), BorderB(w.Border),
+	return widget.Toolbar(
 		Text(StateText(tab.State()), Small(), Muted()),
 		Spacer(),
-		widget.SegmentChip("Auto-reconnect", tab.Reconnect, W(sizes.ReconnectChipW), H(compactH), OnClick(func() { tab.Reconnect = !tab.Reconnect })),
-		If(len(tab.Tools) > 0, widget.Button(fmt.Sprintf("Tools (%d)", len(tab.Tools)), MinW(sizes.ToolsBtnMinW), H(compactH), OnClick(pick(c.toolMenu)),
+		widget.SegmentChip("Auto-reconnect", tab.Reconnect, H(compactH), OnClick(func() { tab.Reconnect = !tab.Reconnect })),
+		If(len(tab.Tools) > 0, widget.Button(fmt.Sprintf("Tools (%d)", len(tab.Tools)), H(compactH), OnClick(pick(c.toolMenu)),
 			Tooltip("Pick a tool: the composer gets a call with its arguments filled in"))),
-		If(len(tab.Resources) > 0, widget.Button(fmt.Sprintf("Resources (%d)", len(tab.Resources)), MinW(sizes.ResourcesMinW), H(compactH), OnClick(pick(c.resourceMenu)),
+		If(len(tab.Resources) > 0, widget.Button(fmt.Sprintf("Resources (%d)", len(tab.Resources)), H(compactH), OnClick(pick(c.resourceMenu)),
 			Tooltip("Pick a resource: the composer gets a read of it"))),
-		If(len(tab.Prompts) > 0, widget.Button(fmt.Sprintf("Prompts (%d)", len(tab.Prompts)), MinW(sizes.PromptsBtnMinW), H(compactH), OnClick(pick(c.promptMenu)),
+		If(len(tab.Prompts) > 0, widget.Button(fmt.Sprintf("Prompts (%d)", len(tab.Prompts)), H(compactH), OnClick(pick(c.promptMenu)),
 			Tooltip("Pick a prompt: the composer gets a request for it"))),
-		widget.Button("Ping", MinW(sizes.SmallBtnMinW), H(compactH), OnClick(func() { c.Ping(tab) }), Tooltip("Send a ping frame")),
-		widget.Button("Clear", MinW(sizes.SmallBtnMinW), H(compactH), OnClick(func() { c.Clear(tab) }), Tooltip("Empty the message log")),
+		widget.Button("Ping", H(compactH), OnClick(func() { c.Ping(tab) }), Tooltip("Send a ping frame")),
+		widget.Button("Clear", H(compactH), OnClick(func() { c.Clear(tab) }), Tooltip("Empty the message log")),
 	)
 }

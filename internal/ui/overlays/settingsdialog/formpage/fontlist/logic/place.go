@@ -11,10 +11,8 @@ import (
 )
 
 const (
-	ListW = 320 // the width of the font list
-	ListH = 240 // the height of its scrolling part
-	Gap   = 8   // kept free between the list and the window edge
-	Drop  = 16  // how far below the pointer the list opens
+	Gap  = 8  // kept free between the list and the window edge
+	Drop = 16 // how far below the pointer the list opens
 )
 
 // Opened is the open list: the setting it picks a family for and where it
@@ -25,10 +23,11 @@ type Opened struct {
 }
 
 // Place is where the list opens: below the pointer, centered on it, and kept
-// inside the window with Gap to spare. rowH is the height of the search row.
-func Place(pointerX, pointerY, windowW, windowH, rowH int) (x, y int) {
-	x = min(max(pointerX-ListW/2, Gap), windowW-ListW-Gap)
-	y = min(pointerY+Drop, windowH-ListH-rowH-Gap)
+// inside the window with Gap to spare. rowH is the height of the search row,
+// listW the width of the list and listH the height of its scrolling part.
+func Place(pointerX, pointerY, windowW, windowH, rowH, listW, listH int) (x, y int) {
+	x = min(max(pointerX-listW/2, Gap), windowW-listW-Gap)
+	y = min(pointerY+Drop, windowH-listH-rowH-Gap)
 	return x, y
 }
 

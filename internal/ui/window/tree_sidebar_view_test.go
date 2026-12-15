@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/uitest"
 	"github.com/gascoigne-ai/uitoolkit/core"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 )
@@ -48,15 +50,15 @@ func TestTheSidebarLaysOutAsPinned(t *testing.T) {
 		{"sent", func(app *Component) { app.side.SetShowSent(true) }},
 		{"empty", func(app *Component) { app.closeCollection(app.col()) }},
 	}
-	sizes := []struct {
+	widths := []struct {
 		name  string
 		width int
 	}{
 		{"wide", sidebarW - 1},
-		{"narrow", minSidebarW},
+		{"narrow", sizes.MinSidebarOf(uitest.Sizes)},
 	}
 	for _, tc := range cases {
-		for _, size := range sizes {
+		for _, size := range widths {
 			name := "sidebar-" + tc.name + "-" + size.name
 			t.Run(name, func(t *testing.T) {
 				a := testApp(t)

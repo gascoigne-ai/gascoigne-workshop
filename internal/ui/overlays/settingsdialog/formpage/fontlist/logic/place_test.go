@@ -3,6 +3,8 @@ package logic
 import "testing"
 
 func TestPlaceCentersTheListOnThePointerAndKeepsItInTheWindow(t *testing.T) {
+	// The view passes the list's size in: its rules need the toolkit.
+	const ListW, ListH = 320, 240
 	cases := []struct {
 		name               string
 		pointerX, pointerY int
@@ -16,7 +18,7 @@ func TestPlaceCentersTheListOnThePointerAndKeepsItInTheWindow(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			x, y := Place(tc.pointerX, tc.pointerY, tc.windowW, tc.windowH, 24)
+			x, y := Place(tc.pointerX, tc.pointerY, tc.windowW, tc.windowH, 24, ListW, ListH)
 			if x != tc.wantX || y != tc.wantY {
 				t.Fatalf("got (%d, %d), want (%d, %d)", x, y, tc.wantX, tc.wantY)
 			}
