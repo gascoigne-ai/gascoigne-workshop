@@ -1,11 +1,11 @@
 flow h=52 padL=12 padT=8 padR=12 padB=8 gap=8 bg=bg rect=0,0,1020,52
   flow grow=1 bg=sunken control=field rect=12,8,908,36
-    selectB w=77 h=28 padL=10 padR=10 gap=6 bg=sunken control=field tip=Protocol: click to choose alignItems=2 rect=12,12,77,28
+    selectB w=77 h=28 padL=10 padR=10 gap=6 control=dropdown tip=Protocol: click to choose alignItems=2 rect=12,12,77,28
       textB text="REST" grow=1 ellipsis=true rect=22,18,37,16
       iconB w=14 icon=chevron-down rect=65,22,14,8
     flow w=1 padT=8 padB=8 rect=89,8,1,36
       plain w=1 bg=border rect=89,16,1,20
-    selectB w=94 h=28 padL=10 padR=10 gap=6 bg=sunken control=field tip=Method: click to choose alignItems=2 rect=90,12,94,28
+    selectB w=94 h=28 padL=10 padR=10 gap=6 control=dropdown tip=Method: click to choose alignItems=2 rect=90,12,94,28
       textB text="GET" grow=1 ellipsis=true rect=100,18,54,16
       iconB w=14 icon=chevron-down rect=160,22,14,8
     plain w=8 grow=1 rect=184,8,8,36

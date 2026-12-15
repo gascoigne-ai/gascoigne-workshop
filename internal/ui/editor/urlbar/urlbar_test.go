@@ -447,3 +447,25 @@ func TestSendAndFocusURLActOnTheCurrentTab(t *testing.T) {
 		t.Fatal("FocusURL puts the keyboard in the field with its text selected")
 	}
 }
+
+// The drop-downs sit flat in the URL field: the field row already has the
+// fill and the outline, so a Select of its own would look like a field inside
+// a field.
+func TestTheDropdownsHaveNoOutlineAndNoFillOfTheirOwn(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "https://h"})
+	root := world.bar.View(world.ctx)
+	Layout(world.ctx, root, wideW, sizes.URLBarOf(world.ctx.Sizes))
+	selects := 0
+	for _, line := range strings.Split(Dump(root), "\n") {
+		if !strings.Contains(line, "selectB") {
+			continue
+		}
+		selects++
+		if strings.Contains(line, "bg=") || strings.Contains(line, "control=field") || strings.Contains(line, "border=") {
+			t.Errorf("a drop-down draws its own fill or outline: %s", strings.TrimSpace(line))
+		}
+	}
+	if selects != 2 {
+		t.Fatalf("%d drop-downs, want protocol and method", selects)
+	}
+}
