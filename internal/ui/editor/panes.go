@@ -297,7 +297,7 @@ func (c *Component) RequestPane(ctx *w.Ctx, tab *tabs.Tab) Node {
 	state.pane = min(state.pane, len(panes)-1)
 	return Col(Grow(1), Bg(w.Bg),
 		widget.TabBar(
-			widget.ScrollTabs(&state.tabsX, c.PaneTabs(tab), state.pane, OnSelect(selectTab)),
+			widget.ScrollTabs(&state.tabsX, c.PaneTabs(tab), state.pane, OnSelect(selectTab), widget.Underlined()),
 		),
 		c.PaneBody(ctx, tab, &state.scroll),
 	)

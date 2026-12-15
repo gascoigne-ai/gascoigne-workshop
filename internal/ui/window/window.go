@@ -371,7 +371,7 @@ func (a *Component) responsePane(tab *reqTab, panes []pane) Node {
 	extra := a.resp.StatusView(a.ctx, tab.Tab)
 	return Col(Grow(1), Bg(core.Bg),
 		TabBar(
-			ScrollTabs(&tab.respTabsX, items, tab.respTab, OnSelect(selectTab)),
+			ScrollTabs(&tab.respTabsX, items, tab.respTab, OnSelect(selectTab), Underlined()),
 			If(extra != nil, extra),
 		),
 		a.paneBody(panes[tab.respTab], tab, &tab.respScroll),

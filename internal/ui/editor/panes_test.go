@@ -304,3 +304,22 @@ func TestThePaneTabStripsSelectFromTheTopWithTheirOwnState(t *testing.T) {
 		t.Errorf("pane scrolled to %d, want the top", y)
 	}
 }
+
+// The strip of the request pane is the quiet underline look: no line between
+// the tabs and no filled box (toolkit widget.Underlined).
+func TestTheRequestPaneStripIsUnderlined(t *testing.T) {
+	editor, fake := newEditor(t)
+	tab := fake.set.Current()
+	root := editor.RequestPane(editor.deps.Ctx, tab)
+	Layout(editor.deps.Ctx, root, 1020, 300)
+	dump := Dump(root)
+	if !strings.Contains(dump, "underlinedTabB") || !strings.Contains(dump, "edge=accent-line edgeW=3 alignItems=5 edgeBottom=true") {
+		t.Errorf("the strip is not underlined:\n%.1500s", dump)
+	}
+	lines := strings.Split(dump, "\n")
+	for _, line := range lines[:min(12, len(lines))] {
+		if strings.Contains(line, "borderL=border-soft") {
+			t.Errorf("a tab of the strip has a separator: %s", line)
+		}
+	}
+}
