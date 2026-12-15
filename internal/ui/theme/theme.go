@@ -40,6 +40,14 @@ func CollectionToken(index int) core.Token {
 	return core.Token("collection." + strconv.Itoa(index%CollectionColors))
 }
 
+// CollectionTextToken is the text color on CollectionToken(index): its
+// own token per color, since no one text color holds 4.5:1 on all six in the
+// light theme (the olive and the ochre need near black, the rest white).
+func CollectionTextToken(index int) core.Token { return TextOnCollection(CollectionToken(index)) }
+
+// TextOnCollection is the text color on fill, one of the CollectionToken colors.
+func TextOnCollection(fill core.Token) core.Token { return fill + ".text" }
+
 //go:embed themes/*.json
 var themeFiles embed.FS
 

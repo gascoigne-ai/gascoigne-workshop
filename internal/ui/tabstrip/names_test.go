@@ -1,11 +1,13 @@
 package tabstrip
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"github.com/gascoigne-ai/uitoolkit/core"
@@ -134,5 +136,93 @@ func TestHoveringATabShowsItsTooltipAndTheCrossKeepsItsOwn(t *testing.T) {
 	}
 	if got := hover(left + width - 12); got != "Close tab (Ctrl+W)" {
 		t.Errorf("over the cross: %q", got)
+	}
+}
+
+func TestInitialsAreOfTheFirstTwoWordsOrTheFirstTwoLetters(t *testing.T) {
+	for _, tc := range []struct{ name, want string }{
+		{"GitHub API", "GA"},
+		{"github", "GI"},
+		{"x", "X"},
+		{"", ""},
+		{"  -- ", ""},
+		{"my-api_v2", "MA"},
+		{"🚀 Launch", "LA"},
+		{"ölçek test", "ÖT"},
+		{"éclair", "EC"},
+		{"日本語", "日本"},
+		{"2024 plan", "2P"},
+		{"straße", "ST"},
+		{"a b c", "AB"},
+		{"\xff\xfe", ""}, // not text: no word
+	} {
+		if got := initials(tc.name); got != tc.want {
+			t.Errorf("initials(%q) = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// rectOf is the x, y of the rect= a dump line ends in.
+func rectOf(t *testing.T, line string) (posX, posY int) {
+	t.Helper()
+	_, rect, _ := strings.Cut(line, "rect=")
+	if _, err := fmt.Sscanf(rect, "%d,%d", &posX, &posY); err != nil {
+		t.Fatalf("no rect in %q: %v", line, err)
+	}
+	return posX, posY
+}
+
+func TestATabInACollectionHasATagBeforeItsBadge(t *testing.T) {
+	req := rest("Login", "GET")
+	world := newWorld(t, wideW, 0, req)
+	world.fake.paths = map[*request.Request][]string{req: {"GitHub API", "users"}}
+	tag := dumpLine(t, world, "GA")
+	for _, want := range []string{"bg=collection.0", "fg=collection.0.text", "small=true", "center=true"} {
+		if !strings.Contains(tag, want) {
+			t.Errorf("the tag lacks %s: %s", want, tag)
+		}
+	}
+	tagX, tagY := rectOf(t, tag)
+	badgeX, badgeY := rectOf(t, dumpLine(t, world, "GET"))
+	if tagX >= badgeX {
+		t.Errorf("the tag is at x=%d, the badge at x=%d: it comes first", tagX, badgeX)
+	}
+	if tagY != badgeY {
+		t.Errorf("the tag is at y=%d, the badge at y=%d: they share a baseline", tagY, badgeY)
+	}
+}
+
+func TestATabOutsideACollectionHasNoTag(t *testing.T) {
+	world := newWorld(t, wideW, 0, rest("Login", "GET"))
+	root := world.strip.View(world.ctx)
+	Layout(world.ctx, root, world.width, 40)
+	if strings.Contains(Dump(root), "collection.0.text") {
+		t.Fatalf("a tag on a request in no collection:\n%s", Dump(root))
+	}
+}
+
+// Every tag has one width, so a tab's width does not depend on its initials.
+func TestTagsOfDifferentInitialsTakeTheSameWidth(t *testing.T) {
+	first, second := rest("Login", "GET"), rest("Login", "GET")
+	world := newWorld(t, wideW, 0, first, second)
+	world.fake.paths = map[*request.Request][]string{first: {"WW"}, second: {"II"}}
+	items := world.strip.items()
+	if items[0].Tag != "WW" || items[1].Tag != "II" {
+		t.Fatalf("tags %q %q", items[0].Tag, items[1].Tag)
+	}
+	if a, b := sizes.CollectionTagW(world.ctx, "WW"), sizes.CollectionTagW(world.ctx, "II"); a != b {
+		t.Fatalf("WW is %dpx, II is %dpx", a, b)
+	}
+}
+
+// With a tag the cross is still at the tab's end, where tabX puts it.
+func TestTheCrossOfATaggedTabClosesIt(t *testing.T) {
+	first, second := rest("Login", "GET"), rest("Echo", "GET")
+	world := newWorld(t, wideW, 1, first, second)
+	world.fake.paths = map[*request.Request][]string{first: {"GitHub API"}}
+	left, width := world.tabX(0)
+	world.click(left+width-12, stripY)
+	if got := world.names(); len(got) != 1 || got[0] != "Echo" {
+		t.Fatalf("tabs %q", got)
 	}
 }

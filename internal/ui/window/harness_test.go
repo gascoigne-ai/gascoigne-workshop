@@ -554,11 +554,16 @@ func openBodyPane(t *testing.T) *Component {
 // tabX is the left edge and width of tab i in the request-tab strip,
 // from the layout the view uses: 13px padding, a fixed badge slot, 8px
 // gaps, the name, a fixed slot for the unsaved dot and a 24px close
-// button. Nothing but the name changes a tab's width.
+// button; a request in a collection starts with the collection's tag, one
+// slot wide for any two Latin capitals ("AB" stands for them), and a gap.
+// Only the name, and the folder of a name another tab has, change a tab's width.
 func (a *Component) tabX(index int) (left, width int) {
 	x := sidebarW
 	for j, t := range a.openTabs() {
 		wd := 13 + sizes.TabBadgeWOf(a.ctx.Sizes) + 8 + a.ctx.Width(a.ctx.F.UI, t.Req.Name) + 8 + a.ctx.Sizes.Gutter + 24
+		if len(a.cols.Set().FolderNames(t.Req)) > 0 {
+			wd += sizes.CollectionTagW(a.ctx, "AB") + a.ctx.Sizes.LooseGap
+		}
 		if j == index {
 			return x, wd
 		}

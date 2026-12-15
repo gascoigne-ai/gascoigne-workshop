@@ -60,3 +60,32 @@ func oneLine(text string, limit int) string {
 	}
 	return line.String()
 }
+
+// initials are the letters the collection tag of a tab shows: the first of
+// each of the first two words of name, or the first two of a single word, in
+// capitals. Words are runs of letters, digits and marks; a combining mark
+// goes with its letter. Capitals are made per rune, so "ß" stays one rune.
+// "" when name has no word.
+func initials(name string) string {
+	words := strings.FieldsFunc(name, func(char rune) bool {
+		return !unicode.IsLetter(char) && !unicode.IsDigit(char) && !unicode.IsMark(char)
+	})
+	var letters []rune
+	for _, word := range words {
+		for _, char := range word {
+			if !unicode.IsMark(char) {
+				letters = append(letters, unicode.ToUpper(char))
+				if len(words) > 1 {
+					break
+				}
+				if len(letters) == 2 {
+					break
+				}
+			}
+		}
+		if len(letters) >= 2 {
+			break
+		}
+	}
+	return string(letters)
+}

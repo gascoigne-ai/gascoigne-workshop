@@ -117,12 +117,15 @@ func (world *world) click(posX, posY int) {
 // tabX is the left edge and width of tab index, from the layout of the
 // view: 14px before the badge slot, 8px gaps, the name, a fixed slot for
 // the unsaved dot and a 24px close button. Only the name, and the folder
-// shown when another tab has that name, change a tab's width; no test that
-// uses this clashes.
+// shown when another tab has that name, and the collection's tag, change a
+// tab's width; no test that uses this clashes.
 func (world *world) tabX(index int) (left, width int) {
 	x := 0
 	for i, tab := range world.fake.Tabs() {
 		wd := 13 + sizes.TabBadgeWOf(world.ctx.Sizes) + 8 + world.ctx.Width(world.ctx.F.UI, tab.Req.Name) + 8 + world.ctx.Sizes.Gutter + 24
+		if path := world.fake.paths[tab.Req]; len(path) > 0 { // the collection tag and its gap
+			wd += sizes.CollectionTagW(world.ctx, initials(path[0])) + world.ctx.Sizes.LooseGap
+		}
 		if i == index {
 			return x, wd
 		}
@@ -162,6 +165,12 @@ var stripStates = []struct {
 		admin, root := rest("Login", "GET"), rest("Login", "POST")
 		world := newWorld(t, wideW, 0, admin, root)
 		world.fake.paths = map[*request.Request][]string{admin: {"Shop", "admin"}, root: {"Shop"}}
+		return world
+	}},
+	{"collections", func(t *testing.T) *world {
+		first, second, third := rest("Login", "GET"), rest("Echo", "POST"), rest("Scratch", "GET")
+		world := newWorld(t, wideW, 1, first, second, third)
+		world.fake.paths = map[*request.Request][]string{first: {"GitHub API", "users"}, second: {"Mock server"}}
 		return world
 	}},
 	{"overflow", func(t *testing.T) *world {

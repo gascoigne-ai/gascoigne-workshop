@@ -170,3 +170,26 @@ func TestAChipIsItsLabelAndPaddingAndAGroupTakesTheWidest(t *testing.T) {
 		t.Errorf("a group: %d, want %d", got, want)
 	}
 }
+
+// The collection tag's slot is one width for every pair of Latin capitals at
+// every text size, so renaming a collection moves no tab.
+func TestCollectionTagSlotFitsEveryPairOfCapitalsAtEveryTextSize(t *testing.T) {
+	for size := settings.MinFontSize; size <= settings.MaxFontSize; size++ {
+		ctx, err := core.NewCtx(theme.ThemeFor("dark", theme.FontSizes{UI: size, Small: max(size-2, 9), Code: size - 1}), ebitenrender.NewDevice())
+		if err != nil {
+			t.Fatal(err)
+		}
+		slot := CollectionTagW(ctx, "AB")
+		for first := 'A'; first <= 'Z'; first++ {
+			for second := 'A'; second <= 'Z'; second++ {
+				pair := string(first) + string(second)
+				if got := CollectionTagW(ctx, pair); got != slot {
+					t.Fatalf("%d: slot of %q is %d, of AB %d", size, pair, got, slot)
+				}
+				if got := ctx.Width(ctx.F.Small, pair) + 2*ctx.Sizes.NearGap; got > slot {
+					t.Fatalf("%d: %q needs %d, the slot is %d", size, pair, got, slot)
+				}
+			}
+		}
+	}
+}

@@ -83,6 +83,7 @@ Logical pixels; the interface scale multiplies them at draw time. Every size is 
 | Response item count (`CountWOf`) | 4 dialog steps | 64 |
 | Tab and tree badge slots (`TabBadgeWOf`, `TreeBadgeWOf`) | 6, 5 loose steps | 48, 40 |
 | Collection stripe (`StripeWOf`) | a hair and a half | 3 |
+| Collection tag on a tab (`CollectionTagW`) | two of the widest small capital + 2 `NearGap`, or the tag where a script is wider | 31 |
 | New-request slot, least title width (`NewTabWOf`, `TitleMinWOf`) | 5, 6 loose steps | 40, 48 |
 | Least sidebar, main area, pane (`MinSidebarOf`, `MinMainOf`, `MinPaneOf`) | 10 dialog, 35 gutter, 22 label steps | 160, 420, 220 |
 | Completion list, right of the sidebar (`CompletionIndentOf`) | 15 loose steps | 120 |
@@ -138,7 +139,7 @@ The look follows the gascoigne CLI dashboard (`theming.Dark`/`Light` doc, `TestP
 | Header | `Hero` (flat fallback of the `hero` gradient), `HeroText`, `HeroMuted` |
 | Find and selection | `Selection`, `FindMatch`, `FindActive` |
 | Other | `Shadow` (scrim and drop shadows, with alpha), `Chip`, `Track` (empty part of a bar) |
-| App | `method.GET`... (HTTP method), `json.*` (JSON view), `collection.0`-`.5` (collection stripes, reused in turn) |
+| App | `method.GET`... (HTTP method), `json.*` (JSON view), `collection.0`-`.5` (collection stripes, reused in turn), `collection.0.text`-`.5.text` (the text on each, for the tab's tag) |
 
 An unknown token draws in `Text`, so a typo stays visible.
 
@@ -188,7 +189,7 @@ The light theme's method colors are `GET` `#14753f`, `POST` `#9c500a`, `PUT` `#1
 
 **Window.** The header (44) is the app's identity: `Hero` with the `hero` gradient, the title bold in `HeroText`, icons in `HeroMuted` lit to `HeroText` on hover, the environment as a `HeroText` pill. Every pane starts its first row one `Gutter` below its tabs, so rows line up across the divider (`TestRequestAndResponsePanesShareTheirFirstRowBand`). The status bar (28) is `Frame` with a `Border` line on top, small muted text; the response status is a small bold pill, `OK`/`Warn`/`Error` on its `*Soft` color, then the timing.
 
-**Tabs.** The request tab row is `sizes.TabsOf` (40), a pane tab row `TabBarH` (40), each with `TabGap` above. The strip draws one bottom `Border` line under transparent inactive tabs (label `Muted`); the open tab has the pane color `Bg`, its label in `Text` and a square 2 px `AccentLine` outline on top, left and right, open at the bottom so it runs into the pane. No tab name is bold. A strip that does not fit scrolls sideways with an arrow only at an end that can still scroll. A request tab keeps its method badge in the method's color; its name is `Text` when open and `Muted` otherwise, and `Muted` holds 4.5:1 on `Frame` and `Bg` (`TestMutedTabTextIsReadableInEveryTheme`). Tabs whose requests share a name add the parent folder in `Muted` (`Login · admin`), the collection's name for a request at its root. A tab's tooltip is one line, `Collection / Folder / Name · METHOD or protocol · URL`, the URL as written so no variable's value shows, cut at 200 runes with `…`; the close button keeps its own.
+**Tabs.** The request tab row is `sizes.TabsOf` (40), a pane tab row `TabBarH` (40), each with `TabGap` above. The strip draws one bottom `Border` line under transparent inactive tabs (label `Muted`); the open tab has the pane color `Bg`, its label in `Text` and a square 2 px `AccentLine` outline on top, left and right, open at the bottom so it runs into the pane. No tab name is bold. A strip that does not fit scrolls sideways with an arrow only at an end that can still scroll. A request in a collection starts with a tag before its badge: the collection's initials (the first letters of the first two words of its name, else the first two letters of a one-word name, in capitals) in small text on a `pill` of the collection's `collection.N` color, `sizes.CollectionTagW` wide and one small line high; the 3 px stripe stays, a request in no collection has no tag, and the text is `collection.N.text` (white or near black on the light colors, the dark ink of the dark theme), which holds 4.5:1 on its color in both themes and under high contrast (`TestCollectionTagTextIsReadableOnItsColor`). A request tab keeps its method badge in the method's color; its name is `Text` when open and `Muted` otherwise, and `Muted` holds 4.5:1 on `Frame` and `Bg` (`TestMutedTabTextIsReadableInEveryTheme`). Tabs whose requests share a name add the parent folder in `Muted` (`Login · admin`), the collection's name for a request at its root. A tab's tooltip is one line, `Collection / Folder / Name · METHOD or protocol · URL`, the URL as written so no variable's value shows, cut at 200 runes with `…`; the close button keeps its own.
 
 **Buttons.** `Button`: `Sunken` fill, `ChipText` label, outlined, brightens on hover, label padded 10, ellipsized only when the row has no room. `PrimaryButton`: `Accent` fill, `AccentText` label, `AccentLine` outline. `SegmentChip`: a primary button when chosen, a button otherwise. `LinkButton`: `AccentLine` text on no fill, `Hover` under the pointer. Dialog buttons are `RowH` high and at least 80 wide.
 

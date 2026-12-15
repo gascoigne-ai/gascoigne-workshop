@@ -19,9 +19,12 @@ type tabItem struct {
 	// Folder tells apart tabs with one name; "" for a name no other tab has.
 	Folder string
 	Tip    string
-	Dirty  bool
-	Active bool
-	Stripe w.Token // the color of the tab's collection
+	// Tag is the initials of the tab's collection, "" for a request in none.
+	Tag      string
+	TagColor w.Token // the token the tag's text is drawn in
+	Dirty    bool
+	Active   bool
+	Stripe   w.Token // the color of the tab's collection
 	// Separator is the line's inset before the tab; 0, no line (the first tab).
 	Separator   int
 	Press       func()
@@ -46,6 +49,7 @@ func (c *Component) View(ctx *w.Ctx) Node {
 		return Row(When(tab.Active, widget.ActiveTab()), When(tab.Separator > 0, Separator(tab.Separator)), OnMiddleClick(tab.MiddlePress), OnRightClick(tab.Menu),
 			Row(WOf(sizes.StripeWOf), AlignSelf(AlignStretch), When(tab.Stripe != "", Bg(tab.Stripe))),
 			Row(PadLOf(w.LabelPadOf), Gap(ctx.Sizes.LooseGap), AlignItems(AlignBaseline), OnClick(tab.Press), OnDragOver(tab.DragOver), Tooltip(tab.Tip),
+				If(tab.Tag != "", Text(tab.Tag, Small(), TextCenter(), Bg(tab.Stripe), Color(tab.TagColor), Control("pill"), W(sizes.CollectionTagW(ctx, tab.Tag)))),
 				Text(tab.Badge, Small(), When(tab.Color != "", Color(tab.Color)), W(badgeW)),
 				// siblings, not a row of their own: a nested row has no baseline
 				Text(tab.Name, When(!tab.Active, Muted())),
@@ -82,6 +86,9 @@ func (c *Component) items() []tabItem {
 			item.Folder = folders[len(folders)-1]
 		}
 		item.Tip = tooltip(tab.Req, folders)
+		if len(folders) > 0 && item.Stripe != "" {
+			item.Tag, item.TagColor = initials(folders[0]), theme.TextOnCollection(item.Stripe)
+		}
 		items = append(items, item)
 	}
 	return items

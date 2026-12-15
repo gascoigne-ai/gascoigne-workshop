@@ -178,3 +178,30 @@ func TestLightMethodColorRatios(t *testing.T) {
 		}
 	}
 }
+
+// The initials on a tab's collection tag are small text on the collection's
+// color, so every pair holds the normal ratio in both themes, also under high
+// contrast, which leaves the surfaces and these colors as they are.
+func TestCollectionTagTextIsReadableOnItsColor(t *testing.T) {
+	for _, tc := range ThemeChoices {
+		for _, contrast := range []string{"normal", "high"} {
+			s := settings.Default()
+			s.Theme, s.Contrast = tc.ID, contrast
+			th := ThemeWith(s)
+			for index := range CollectionColors {
+				fill, ink := th.Color(CollectionToken(index)), th.Color(CollectionTextToken(index))
+				if ratio := core.ContrastRatio(ink, fill); ratio < NormalRatio {
+					t.Errorf("%s, %s contrast: %s on %s has contrast %.2f, want at least %.1f", tc.ID, contrast, CollectionTextToken(index), CollectionToken(index), ratio, NormalRatio)
+				}
+			}
+		}
+	}
+}
+
+func TestCollectionTextTokenFollowsItsColor(t *testing.T) {
+	for index := range 2 * CollectionColors {
+		if got, want := CollectionTextToken(index), core.Token(string(CollectionToken(index))+".text"); got != want {
+			t.Errorf("CollectionTextToken(%d) = %q, want %q", index, got, want)
+		}
+	}
+}

@@ -217,3 +217,18 @@ func BadgeSlot(ctx *core.Ctx, base int) int {
 	}
 	return widest
 }
+
+// CollectionTagW is the slot of the collection tag on a tab: twice the widest
+// capital of the small face, or the tag itself where a script is wider, and a
+// NearGap on each side. One width for every pair of Latin capitals, so
+// renaming a collection or switching it moves no tab, and every text size
+// fits. Revisit when a collection name is read as more than two letters.
+func CollectionTagW(ctx *core.Ctx, tag string) int {
+	widest, pair := 0, ""
+	for capital := 'A'; capital <= 'Z'; capital++ {
+		if width := ctx.Width(ctx.F.Small, string(capital)); width > widest {
+			widest, pair = width, string(capital)+string(capital)
+		}
+	}
+	return max(ctx.Width(ctx.F.Small, pair), ctx.Width(ctx.F.Small, tag)) + 2*ctx.Sizes.NearGap
+}

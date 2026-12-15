@@ -1,0 +1,30 @@
+flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,1020,40
+  hscrollB grow=1 clip=true rect=0,6,980,34
+    flow onRightClick=true onMiddleClick=true rect=0,6,187,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=0,6,3,34
+      flow padL=10 gap=8 tip=GitHub API / users / Login · GET alignItems=5 onClick=true onDragOver=true rect=3,6,160,34
+        textB text="GA" w=31 bg=collection.0 fg=collection.0.text control=pill small=true center=true rect=13,17,31,14
+        textB text="GET" w=48 fg=method.GET small=true rect=52,17,48,14
+        textB text="Login" fg=muted rect=108,15,35,16
+        flow w=12 alignSelf=4 rect=151,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=163,6,24,34
+        iconB grow=1 icon=cross rect=163,6,24,34
+    flow borderInset=10 bg=bg borderL=border-soft edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=187,6,184,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=187,6,3,34
+      flow padL=10 gap=8 tip=Mock server / Echo · POST alignItems=5 onClick=true onDragOver=true rect=190,6,157,34
+        textB text="MS" w=31 bg=collection.0 fg=collection.0.text control=pill small=true center=true rect=200,17,31,14
+        textB text="POST" w=48 fg=method.POST small=true rect=239,17,48,14
+        textB text="Echo" rect=295,15,32,16
+        flow w=12 alignSelf=4 rect=335,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=347,6,24,34
+        iconB grow=1 icon=cross rect=347,6,24,34
+    flow borderInset=10 borderL=border-soft onRightClick=true onMiddleClick=true rect=371,6,161,34
+      flow w=3 bg=collection.0 alignSelf=4 rect=371,6,3,34
+      flow padL=10 gap=8 tip=Scratch · GET alignItems=5 onClick=true onDragOver=true rect=374,6,134,34
+        textB text="GET" w=48 fg=method.GET small=true rect=384,17,48,14
+        textB text="Scratch" fg=muted rect=440,15,48,16
+        flow w=12 alignSelf=4 rect=496,6,12,34
+      flow w=24 tip=Close tab (Ctrl+W) onClick=true rect=508,6,24,34
+        iconB grow=1 icon=cross rect=508,6,24,34
+  flow w=40 tip=New request (Ctrl+T) onClick=true rect=980,6,40,34
+    iconB grow=1 icon=plus rect=980,6,40,34
