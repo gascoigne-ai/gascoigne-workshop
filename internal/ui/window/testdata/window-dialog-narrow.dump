@@ -60,8 +60,8 @@ stack rect=0,0,640,480
               iconB w=14 icon=chevron-down rect=285,106,14,8
             flow w=1 padT=8 padB=8 rect=309,92,1,36
               plain w=1 bg=border rect=309,100,1,20
-            selectB w=94 h=28 padL=10 padR=10 gap=6 control=dropdown tip=Method: click to choose alignItems=2 rect=310,96,94,28
-              textB text="GET" grow=1 ellipsis=true rect=320,102,54,16
+            selectB w=94 h=28 padL=10 padR=10 gap=6 fg=method.GET control=dropdown tip=Method: click to choose alignItems=2 rect=310,96,94,28
+              textB text="GET" grow=1 fg=method.GET ellipsis=true rect=320,102,54,16
               iconB w=14 icon=chevron-down rect=380,106,14,8
             plain w=8 grow=1 rect=404,92,8,36
             fieldB grow=1 control=field onRightClick=true onChange=true rect=412,92,128,36

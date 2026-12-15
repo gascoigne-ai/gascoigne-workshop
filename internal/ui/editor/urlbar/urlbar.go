@@ -49,7 +49,9 @@ type Component struct {
 
 // New returns a bar asking deps.
 func New(deps Deps) *Component {
-	return &Component{deps: deps, fields: map[*tabs.Tab]*widget.TextField{}}
+	// both lists are short and fixed, so they have no search field
+	return &Component{deps: deps, fields: map[*tabs.Tab]*widget.TextField{},
+		protocolMenu: widget.SelectState{NoSearch: true}, methodMenu: widget.SelectState{NoSearch: true}}
 }
 
 // Field is the URL field of tab, made from the request's URL on first use.

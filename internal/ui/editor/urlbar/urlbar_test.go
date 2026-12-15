@@ -469,3 +469,37 @@ func TestTheDropdownsHaveNoOutlineAndNoFillOfTheirOwn(t *testing.T) {
 		t.Fatalf("%d drop-downs, want protocol and method", selects)
 	}
 }
+
+// An open drop-down shows no fill of its own either: the list under it is the
+// signal, and a lit square beside the list looked wrong.
+func TestAnOpenDropdownKeepsItsFlatLook(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "https://h"})
+	world.clickProtocolChip()
+	if !world.bar.MenuOpen() {
+		t.Fatal("the click did not open the list")
+	}
+	root := world.bar.View(world.ctx)
+	Layout(world.ctx, root, wideW, sizes.URLBarOf(world.ctx.Sizes))
+	for _, line := range strings.Split(Dump(root), "\n") {
+		if strings.Contains(line, "selectB") && strings.Contains(line, "bg=") {
+			t.Errorf("an open drop-down is filled: %s", strings.TrimSpace(line))
+		}
+	}
+}
+
+// The lists are short and fixed, so they have no search field; the method in
+// the closed control keeps its color.
+func TestTheListsHaveNoSearchAndTheMethodKeepsItsColor(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "https://h"})
+	world.clickProtocolChip()
+	list := world.bar.Lists(world.ctx)
+	Layout(world.ctx, list, wideW, 400)
+	if strings.Contains(Dump(list), "fieldB") {
+		t.Errorf("the list has a search field:\n%s", Dump(list))
+	}
+	root := world.bar.View(world.ctx)
+	Layout(world.ctx, root, wideW, sizes.URLBarOf(world.ctx.Sizes))
+	if !strings.Contains(Dump(root), "fg=method.GET") {
+		t.Errorf("the method select lost its color:\n%s", Dump(root))
+	}
+}

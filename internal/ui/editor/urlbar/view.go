@@ -3,6 +3,7 @@ package urlbar
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
+	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
@@ -35,14 +36,13 @@ func methodW(ctx *w.Ctx, methods []string) int { return sizes.SelectW(ctx, metho
 const dropdownControl = "dropdown"
 
 // flat makes a widget.Select sit in the URL field without an outline or a fill
-// (later options win over the toolkit's Sunken and field control). While its
-// list is open it is lit with the Hover fill, since the toolkit draws no cue
-// for an open list and the outline is gone.
-func flat(state *widget.SelectState) Option {
+// (later options win over the toolkit's Sunken and field control). An open one
+// is not lit either: the list under it is the signal, and a filled square
+// beside the list looked wrong.
+func flat() Option {
 	return func(element *El) {
 		Control(dropdownControl)(element)
 		Bg("")(element)
-		When(state.IsOpen(), Bg(w.Hover))(element)
 	}
 }
 
@@ -67,11 +67,11 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	methods, methodSelected := methodItems(tab.Req.Method)
 	return Row(HOf(sizes.URLBarOf), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
 		Row(Grow(1), Bg(w.Sunken), Control("field"), Tooltip(c.deps.Styles.Tip(tab)),
-			widget.Select(&c.protocolMenu, protocolLabels, protocolSelected, W(c.protocolW(ctx, protocolLabels)), flat(&c.protocolMenu),
+			widget.Select(&c.protocolMenu, protocolLabels, protocolSelected, W(c.protocolW(ctx, protocolLabels)), flat(),
 				Tooltip("Protocol: click to choose")),
 			// a divider between the controls, none after the last one
 			If(httpMethod || rpcMethod, VRuleInset(looseGap)),
-			If(httpMethod, widget.Select(&c.methodMenu, methods, methodSelected, W(methodW(ctx, methods)), flat(&c.methodMenu),
+			If(httpMethod, widget.Select(&c.methodMenu, methods, methodSelected, W(methodW(ctx, methods)), flat(), Color(theme.MethodToken(tab.Req.Method)),
 				Tooltip("Method: click to choose"))),
 			If(rpcMethod, Row(WOf(sizes.GRPCMethodWOf), PadXOf(w.LabelPadOf), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
 				Tooltip("Method: click to list the server's methods"),
