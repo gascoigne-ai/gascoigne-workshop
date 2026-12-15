@@ -1,7 +1,9 @@
 // Package urlbar is the bar above the request pane: [protocol | method |
-// URL field ........] [Send]. It owns the URL field of every open tab, cycles
-// the protocol and the method, and claims the keys its field is typed with
-// (Undo and Redo, and the plain keys no shortcut may take). The button is one
+// URL field ........] [Send]. It owns the URL field of every open tab and the
+// two drop-downs, protocol and method (widget.Select; their open lists are
+// Lists, mounted by the window over the panes), and claims the keys its field
+// is typed with or an open list takes (Undo and Redo, and the plain keys no
+// shortcut may take). A protocol pick also moves the URL's scheme. The button is one
 // of three: Send, Connect or Disconnect on a socket, and Cancel while a
 // request runs. What a send, a connection, a gRPC method pick or a protocol
 // change does, and how the URL is colored and explained, is asked of the
@@ -22,31 +24,27 @@
 package urlbar
 
 import (
+	"slices"
+
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/send/requestedit"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
+	w "github.com/gascoigne-ai/uitoolkit/core"
+	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 )
 
-// methodOrder is cycled by clicking the method chip; the protocol chip
-// cycles the protocols the application offers.
+// methodOrder is the list the method control opens; the protocol control
+// lists the protocols the application offers.
 var methodOrder = []string{"GET", "POST", "PUT", "PATCH", "DELETE"}
 
-// next returns the entry after cur in order, wrapping; the first entry
-// when cur is not listed.
-func next[T comparable](order []T, cur T) T {
-	for i, entry := range order {
-		if entry == cur {
-			return order[(i+1)%len(order)]
-		}
-	}
-	return order[0]
-}
-
-// Component is the URL bar and the URL fields of the open tabs.
+// Component is the URL bar and the URL fields of the open tabs. The two
+// drop-downs, protocol and method, are one each for the bar, not per tab: only
+// one list is open at a time and it belongs to the tab shown.
 type Component struct {
-	deps   Deps
-	fields map[*tabs.Tab]*widget.TextField
+	deps                     Deps
+	fields                   map[*tabs.Tab]*widget.TextField
+	protocolMenu, methodMenu widget.SelectState
 }
 
 // New returns a bar asking deps.
@@ -95,15 +93,100 @@ func (c *Component) Type(tab *tabs.Tab, text string) {
 	c.Edited(tab)
 }
 
-// CycleProtocol gives tab the next protocol the application offers.
-func (c *Component) CycleProtocol(tab *tabs.Tab) {
-	offered := c.deps.Protocols.Offered(tab.Req.Protocol)
-	c.deps.Protocols.Choose(tab, next(offered, tab.Req.Protocol))
+// ChooseProtocol gives tab the protocol picked from the protocol list, and
+// moves the scheme of its URL along (request.SwitchScheme: https becomes wss
+// for a WebSocket, host, port and path stay) as one edit of the field that
+// Undo takes back. An open connection belongs to the protocol that opened it
+// and the change closes it, so the user is asked first; picking the protocol
+// the tab already has changes nothing and asks nothing. A request in flight
+// is not asked about: it is a one-shot call and the change does not touch it.
+func (c *Component) ChooseProtocol(tab *tabs.Tab, protocol request.Protocol) {
+	if protocol == tab.Req.Protocol {
+		return
+	}
+	apply := func() {
+		if !c.deps.Tabs.IsOpen(tab) {
+			return
+		}
+		c.deps.Protocols.Choose(tab, protocol)
+		c.replaceText(tab, request.SwitchScheme(c.Field(tab).Text, protocol.Info().Schemes))
+	}
+	if tab.Active() {
+		c.deps.Dialogs.Confirm("Change protocol?", "Switching to "+protocol.Info().Label+" closes the open connection.", "Change", apply)
+		return
+	}
+	apply()
 }
 
-// CycleMethod gives tab the next HTTP method of methodOrder.
-func (c *Component) CycleMethod(tab *tabs.Tab) {
-	c.edit(tab, requestedit.MethodChosen{Method: next(methodOrder, tab.Req.Method)})
+// ChooseMethod gives tab the HTTP method picked from the method list.
+func (c *Component) ChooseMethod(tab *tabs.Tab, method string) {
+	c.edit(tab, requestedit.MethodChosen{Method: method})
+}
+
+// replaceText makes text the URL of tab as one edit of its field, unless it
+// already is.
+func (c *Component) replaceText(tab *tabs.Tab, text string) {
+	field := c.Field(tab)
+	if text == field.Text {
+		return
+	}
+	field.SelectAll()
+	field.Insert(text)
+	c.Edited(tab)
+}
+
+// MenuOpen reports whether the protocol list or the method list is open.
+func (c *Component) MenuOpen() bool { return c.protocolMenu.IsOpen() || c.methodMenu.IsOpen() }
+
+// CloseMenus closes the open list without picking; the window's Escape calls it.
+func (c *Component) CloseMenus() {
+	c.protocolMenu.Close()
+	c.methodMenu.Close()
+}
+
+// Lists is the open list, nil when both are closed. The window mounts it
+// after the panes, so it covers whatever lies under the bar.
+func (c *Component) Lists(ctx *w.Ctx) Node {
+	tab := c.deps.Tabs.Current()
+	if tab == nil {
+		return nil
+	}
+	if list := c.protocolList(ctx, tab); list != nil {
+		return list
+	}
+	return c.methodList(ctx, tab)
+}
+
+// protocolMenuItems are the labels of the protocols the application offers
+// for tab, those protocols and the index of the tab's own.
+func (c *Component) protocolMenuItems(tab *tabs.Tab) (labels []string, offered []request.Protocol, selected int) {
+	offered = c.deps.Protocols.Offered(tab.Req.Protocol)
+	selected = slices.Index(offered, tab.Req.Protocol)
+	for _, protocol := range offered {
+		labels = append(labels, protocol.Info().Label)
+	}
+	return labels, offered, selected
+}
+
+func (c *Component) protocolList(ctx *w.Ctx, tab *tabs.Tab) Node {
+	labels, offered, _ := c.protocolMenuItems(tab)
+	return widget.SelectList(ctx, &c.protocolMenu, labels, OnSelect(func(index int) { c.ChooseProtocol(tab, offered[index]) }))
+}
+
+func (c *Component) methodList(ctx *w.Ctx, tab *tabs.Tab) Node {
+	items, _ := methodItems(tab.Req.Method)
+	return widget.SelectList(ctx, &c.methodMenu, items, OnSelect(func(index int) { c.ChooseMethod(tab, items[index]) }))
+}
+
+// methodItems are the methods of the list and the index of current. A method
+// an import brought that is not in methodOrder is listed last, so the control
+// still shows what the request sends.
+func methodItems(current string) (items []string, selected int) {
+	items = slices.Clone(methodOrder)
+	if current != "" && !slices.Contains(items, current) {
+		items = append(items, current)
+	}
+	return items, slices.Index(items, current)
 }
 
 // edit applies an edit to the request of tab, which is the collection's.

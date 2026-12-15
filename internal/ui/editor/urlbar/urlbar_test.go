@@ -5,6 +5,7 @@ import (
 	ebitenrender "github.com/gascoigne-ai/uitoolkit/backend/ebiten"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -45,6 +46,12 @@ type fake struct {
 	sending   map[*tabs.Tab]bool
 	streaming map[*tabs.Tab]bool
 	asked     []string // what the bar asked for, in order
+	confirms  []string // the titles of the questions it asked
+	confirmed func()   // what a yes to the last question does
+}
+
+func (fake *fake) Confirm(title, body, okLabel string, onOK func()) {
+	fake.confirms, fake.confirmed = append(fake.confirms, title), onOK
 }
 
 func (fake *fake) Current() *tabs.Tab { return fake.set.Current() }
@@ -71,7 +78,12 @@ func (fake *fake) Socket(tab *tabs.Tab) bool {
 }
 
 func (fake *fake) Offered(current request.Protocol) []request.Protocol {
-	return []request.Protocol{request.ProtocolREST, request.ProtocolWebSocket, request.ProtocolMCP}
+	// like the real one: the current protocol is offered even when settings hide it
+	offered := []request.Protocol{request.ProtocolREST, request.ProtocolWebSocket, request.ProtocolMCP}
+	if !slices.Contains(offered, current) {
+		offered = append(offered, current)
+	}
+	return offered
 }
 
 func (fake *fake) Choose(tab *tabs.Tab, protocol request.Protocol) { tab.Req.Protocol = protocol }
@@ -106,7 +118,7 @@ func newWorld(t *testing.T, req *request.Request) *world {
 	}
 	fake := &fake{set: tabs.NewSet(), sending: map[*tabs.Tab]bool{}, streaming: map[*tabs.Tab]bool{}}
 	fake.set.Open(req)
-	bar := New(Deps{Tabs: fake, Sends: fake, Connections: fake, GRPC: fake, Protocols: fake, Styles: fake, Hints: fake})
+	bar := New(Deps{Tabs: fake, Sends: fake, Connections: fake, GRPC: fake, Protocols: fake, Dialogs: fake, Styles: fake, Hints: fake})
 	return &world{t: t, ctx: ctx, fake: fake, bar: bar, tab: fake.set.Current()}
 }
 
@@ -174,30 +186,150 @@ func TestTheURLBarLaysOutAsPinned(t *testing.T) {
 	}
 }
 
-func TestNext(t *testing.T) {
-	chipOrder := []request.Protocol{"rest", "websocket", "mcp", "sse", "grpc"}
-	tests := []struct {
-		name      string
-		cur, want request.Protocol
-	}{
-		{"advances", "rest", "websocket"},
-		{"wraps", "grpc", "rest"},
-		{"unknown starts over", "carrier-pigeon", "rest"},
-	}
-	for _, tt := range tests {
-		if got := next(chipOrder, tt.cur); got != tt.want {
-			t.Errorf("%s: next(%q) = %q, want %q", tt.name, tt.cur, got, tt.want)
+// frame lays the bar and its open lists out and delivers one frame of input,
+// as the window does: the lists sit after the bar in one stack.
+func (world *world) frame(in core.Input) {
+	world.ctx.In = in
+	root := Stack(world.bar.View(world.ctx), world.bar.Lists(world.ctx))
+	Layout(world.ctx, root, wideW, sizes.URLBarOf(world.ctx.Sizes))
+	Update(world.ctx, root)
+}
+
+// clickProtocolChip clicks where the protocol chip is: the first control of
+// the field, one gutter in from the left edge of the bar.
+func (world *world) clickProtocolChip() {
+	world.frame(core.Input{})
+	world.frame(core.Input{X: world.ctx.Sizes.Gutter + world.ctx.Sizes.ButtonPadX, Y: sizes.URLBarOf(world.ctx.Sizes) / 2, Click: true, Clicks: 1})
+}
+
+func TestChoosingAMethodEditsTheRequest(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: "rest", Method: "GET", URL: "http://x"})
+	for _, want := range []string{"POST", "PUT", "PATCH", "DELETE", "GET"} {
+		world.bar.ChooseMethod(world.tab, want)
+		if world.tab.Req.Method != want {
+			t.Fatalf("method %q, want %q", world.tab.Req.Method, want)
 		}
 	}
 }
 
-func TestTheMethodChipCyclesThroughMethodOrderAndWraps(t *testing.T) {
-	world := newWorld(t, &request.Request{Name: "R", Protocol: "rest", Method: "GET", URL: "http://x"})
-	for _, want := range []string{"POST", "PUT", "PATCH", "DELETE", "GET"} {
-		world.bar.CycleMethod(world.tab)
-		if world.tab.Req.Method != want {
-			t.Fatalf("method %q, want %q", world.tab.Req.Method, want)
-		}
+func TestTheMethodListOffersTheMethodsAndAnImportedOneToo(t *testing.T) {
+	tests := []struct {
+		name, current string
+		want          []string
+		selected      int
+	}{
+		{"listed", "PUT", []string{"GET", "POST", "PUT", "PATCH", "DELETE"}, 2},
+		{"imported", "PROPFIND", []string{"GET", "POST", "PUT", "PATCH", "DELETE", "PROPFIND"}, 5},
+		{"none yet", "", []string{"GET", "POST", "PUT", "PATCH", "DELETE"}, -1},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			items, selected := methodItems(test.current)
+			if strings.Join(items, " ") != strings.Join(test.want, " ") || selected != test.selected {
+				t.Fatalf("methodItems(%q) = %v, %d; want %v, %d", test.current, items, selected, test.want, test.selected)
+			}
+		})
+	}
+}
+
+func TestPickingAProtocolRewritesTheSchemeAsOneUndoStep(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "https://api.test:8443/x?y=1"})
+	world.bar.ChooseProtocol(world.tab, request.ProtocolWebSocket)
+	field := world.bar.Field(world.tab)
+	if world.tab.Req.Protocol != request.ProtocolWebSocket || field.Text != "wss://api.test:8443/x?y=1" || world.tab.Req.URL != field.Text {
+		t.Fatalf("protocol %q, field %q, request %q", world.tab.Req.Protocol, field.Text, world.tab.Req.URL)
+	}
+	if !field.Undo() || field.Text != "https://api.test:8443/x?y=1" || field.CanUndo() {
+		t.Fatalf("one Undo must give back the old URL: field %q", field.Text)
+	}
+}
+
+func TestPickingAProtocolKeepsAURLTheSchemeDoesNotApplyTo(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolMCP, URL: "stdio:/bin/server"})
+	world.bar.ChooseProtocol(world.tab, request.ProtocolWebSocket)
+	field := world.bar.Field(world.tab)
+	if world.tab.Req.Protocol != request.ProtocolWebSocket || field.Text != "stdio:/bin/server" || field.CanUndo() {
+		t.Fatalf("protocol %q, field %q, undo %v", world.tab.Req.Protocol, field.Text, field.CanUndo())
+	}
+}
+
+func TestPickingTheCurrentProtocolChangesNothing(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolWebSocket, URL: "wss://h"})
+	world.tab.Begin()
+	world.tab.Opened(fakeSession{})
+	world.bar.ChooseProtocol(world.tab, request.ProtocolWebSocket)
+	if len(world.fake.confirms) != 0 || world.bar.Field(world.tab).CanUndo() {
+		t.Fatalf("asked %v, undo %v: nothing changes, so nothing is asked", world.fake.confirms, world.bar.Field(world.tab).CanUndo())
+	}
+}
+
+func TestPickingAProtocolOnAnOpenConnectionAsksFirst(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolWebSocket, URL: "wss://h/x"})
+	world.tab.Begin()
+	world.tab.Opened(fakeSession{})
+	world.bar.ChooseProtocol(world.tab, request.ProtocolREST)
+	if len(world.fake.confirms) != 1 {
+		t.Fatalf("asked %v, want one question", world.fake.confirms)
+	}
+	if world.tab.Req.Protocol != request.ProtocolWebSocket || world.bar.Field(world.tab).Text != "wss://h/x" {
+		t.Fatal("nothing changes until the user says yes")
+	}
+	world.fake.confirmed()
+	if world.tab.Req.Protocol != request.ProtocolREST || world.bar.Field(world.tab).Text != "https://h/x" {
+		t.Fatalf("after yes: protocol %q, field %q", world.tab.Req.Protocol, world.bar.Field(world.tab).Text)
+	}
+}
+
+func TestPickingAProtocolOfATabClosedMeanwhileDoesNothing(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "first", Protocol: request.ProtocolWebSocket, URL: "wss://h"})
+	first := world.tab
+	first.Begin()
+	first.Opened(fakeSession{})
+	world.fake.set.Open(&request.Request{Name: "second", URL: "http://b"})
+	world.bar.ChooseProtocol(first, request.ProtocolREST)
+	world.fake.set.Apply(tabs.Close{Index: 0})
+	world.fake.confirmed()
+	if first.Req.Protocol != request.ProtocolWebSocket {
+		t.Fatalf("a closed tab changed to %q", first.Req.Protocol)
+	}
+}
+
+// Before, a click on the chip moved to the next protocol. Now it opens a list,
+// which holds the keyboard and the Escape of the window until it closes.
+func TestClickingTheProtocolChipOpensAListAndDoesNotCycle(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "https://h"})
+	if world.bar.MenuOpen() || world.bar.Lists(world.ctx) != nil {
+		t.Fatal("no list is open at first")
+	}
+	world.clickProtocolChip()
+	if world.tab.Req.Protocol != request.ProtocolREST {
+		t.Fatalf("a click changed the protocol to %q", world.tab.Req.Protocol)
+	}
+	if !world.bar.MenuOpen() || !world.bar.Typing() || world.bar.Lists(world.ctx) == nil {
+		t.Fatalf("open %v, typing %v", world.bar.MenuOpen(), world.bar.Typing())
+	}
+	if !world.bar.Keys(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}}) || !world.bar.Keys(core.Input{Edits: []core.Edit{core.EditDown}}) {
+		t.Fatal("an open list claims Enter and the arrows, so the window neither sends nor moves the tree")
+	}
+	if world.bar.Keys(core.Input{Escape: true, Keys: []render.Key{render.KeyEscape}}) {
+		t.Fatal("Escape is the window's: it closes the list through CloseMenus")
+	}
+	world.bar.CloseMenus()
+	if world.bar.MenuOpen() {
+		t.Fatal("CloseMenus closes the list")
+	}
+}
+
+func TestPickingFromTheOpenListChoosesThatProtocol(t *testing.T) {
+	world := newWorld(t, &request.Request{Name: "R", Protocol: request.ProtocolREST, Method: "GET", URL: "https://h/x"})
+	world.clickProtocolChip()
+	world.frame(core.Input{Edits: []core.Edit{core.EditDown}})
+	world.frame(core.Input{Enter: true, Keys: []render.Key{render.KeyEnter}})
+	if world.tab.Req.Protocol != request.ProtocolWebSocket || world.bar.Field(world.tab).Text != "wss://h/x" {
+		t.Fatalf("protocol %q, URL %q", world.tab.Req.Protocol, world.bar.Field(world.tab).Text)
+	}
+	if world.bar.MenuOpen() {
+		t.Fatal("a pick closes the list")
 	}
 }
 

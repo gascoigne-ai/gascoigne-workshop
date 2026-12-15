@@ -51,9 +51,15 @@ type ProtocolInfo struct {
 	// server is typed with http:// or ws://. gRPC has none, since its dial
 	// already reads a bare host:port as plaintext grpc://.
 	DefaultScheme string
+	// Schemes are the schemes of the protocol's URL, plain and TLS: what
+	// SwitchScheme writes when a request changes to this protocol.
+	Schemes SchemePair
 }
 
-// Protocols is every protocol, in the order the protocol chip cycles.
+// SchemePair is the plain scheme of a protocol and its TLS variant.
+type SchemePair struct{ Plain, Secure string }
+
+// Protocols is every protocol, in the order of the protocol menu.
 //
 // The table has two more halves, one row per row here: the implementations
 // (proto.NewRegistry) and the UI (the app's protocolViews, its panes and
@@ -62,11 +68,11 @@ type ProtocolInfo struct {
 // half. An unknown or empty protocol text is a parse error at the edge
 // (the user's answer), never a fallback to REST.
 var Protocols = []ProtocolInfo{
-	{Name: ProtocolREST, Label: "REST", Connection: OneShot, Method: MethodHTTP, DefaultScheme: "https"},
-	{Name: ProtocolWebSocket, Label: "WS", Connection: Always, DefaultScheme: "wss"},
-	{Name: ProtocolMCP, Label: "MCP", Connection: Always, RunsCommand: true, DefaultScheme: "https"},
-	{Name: ProtocolSSE, Label: "SSE", Connection: Always, ResumeHeader: "Last-Event-ID", DefaultScheme: "https"},
-	{Name: ProtocolGRPC, Label: "gRPC", Connection: OnStream, Method: MethodRPC},
+	{Name: ProtocolREST, Label: "REST", Connection: OneShot, Method: MethodHTTP, DefaultScheme: "https", Schemes: SchemePair{"http", "https"}},
+	{Name: ProtocolWebSocket, Label: "WS", Connection: Always, DefaultScheme: "wss", Schemes: SchemePair{"ws", "wss"}},
+	{Name: ProtocolMCP, Label: "MCP", Connection: Always, RunsCommand: true, DefaultScheme: "https", Schemes: SchemePair{"http", "https"}},
+	{Name: ProtocolSSE, Label: "SSE", Connection: Always, ResumeHeader: "Last-Event-ID", DefaultScheme: "https", Schemes: SchemePair{"http", "https"}},
+	{Name: ProtocolGRPC, Label: "gRPC", Connection: OnStream, Method: MethodRPC, Schemes: SchemePair{"grpc", "grpcs"}},
 }
 
 // Info is the row of Protocols for p; the zero ProtocolInfo for an

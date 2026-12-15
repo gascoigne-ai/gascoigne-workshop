@@ -484,6 +484,11 @@ func (host urlbarHost) Tip(tab *tabs.Tab) string { return host.urlTip(host.widge
 // Hint is label with the shortcut of action.
 func (host urlbarHost) Hint(label, action string) string { return host.hint(label, action) }
 
+// Confirm asks a yes/no question.
+func (host urlbarHost) Confirm(title, body, okLabel string, onOK func()) {
+	host.confirm(title, body, okLabel, onOK)
+}
+
 // editorHost is what the editor asks of the App beyond what each of its
 // components asks: the tab shown, the connection of a tab whose protocol
 // changes, the settings and the Vars pane's table.

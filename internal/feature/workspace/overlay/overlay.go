@@ -15,6 +15,7 @@ const (
 	CallLog                  // the call trace window
 	FontList                 // the font list inside the settings dialog
 	Settings                 // the settings dialog
+	Dropdown                 // the open list of the URL bar's protocol or method drop-down
 	CellEdit                 // a table cell being edited
 	FindBar                  // the response find bar
 	Request                  // a running request, cancelled last

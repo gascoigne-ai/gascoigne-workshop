@@ -14,6 +14,7 @@ type Deps struct {
 	Connections Connections
 	GRPC        GRPC
 	Protocols   Protocols
+	Dialogs     Dialogs
 	Styles      Styles
 	Hints       Hints
 }
@@ -49,11 +50,17 @@ type GRPC interface {
 	ToggleStream(tab *tabs.Tab)
 }
 
-// Protocols are the protocols the chip cycles through.
+// Dialogs asks the user a question before a change that cannot be undone.
+type Dialogs interface {
+	// Confirm opens a yes/no dialog; onOK runs on yes.
+	Confirm(title, body, okLabel string, onOK func())
+}
+
+// Protocols are the protocols the protocol list offers.
 type Protocols interface {
-	// Offered are the protocols the chip cycles through for a request on
-	// current: the experimental ones only when settings switch them on, except
-	// the one the request already uses.
+	// Offered are the protocols the list offers for a request on current: the
+	// experimental ones only when settings switch them on, except the one the
+	// request already uses.
 	Offered(current request.Protocol) []request.Protocol
 	// Choose gives tab the protocol: a connection belongs to the protocol that
 	// opened it, so it is closed first, and the pane indexes start over.

@@ -198,6 +198,17 @@ func ChipW(ctx *core.Ctx, labels ...string) int {
 	return widest + 2*ctx.Sizes.ButtonPadX
 }
 
+// SelectW is the width of a drop-down control that holds the longest of
+// labels: the field inset on both sides, the gap and the chevron after the
+// label. Like ChipW, it passes every label so a pick moves nothing beside it.
+func SelectW(ctx *core.Ctx, labels ...string) int {
+	widest := 0
+	for _, label := range labels {
+		widest = max(widest, ctx.Width(ctx.F.UI, label))
+	}
+	return widest + 2*core.FieldPadXOf(ctx.Sizes) + core.TightGapOf(ctx.Sizes) + core.MenuIconWOf(ctx.Sizes)
+}
+
 // BadgeLabels are the method and protocol badges the tree and the tabs show.
 var BadgeLabels = []string{"GET", "POST", "PUT", "PATCH", "DEL", "WS", "SSE", "MCP", "gRPC"}
 

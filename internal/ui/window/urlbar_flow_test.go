@@ -81,13 +81,13 @@ var urlBarStates = []urlBarState{
 
 // Points of the URL bar in the test window: the protocol chip, the method
 // chip and the Stream chip right of it (gRPC), and the URL field.
-// Each point is the middle of its chip. The protocol and method chips are as
-// wide as their widest label ("REST"/"gRPC", "DELETE") and the Stream chip as
-// its own, at the default text size; a one-pixel divider follows each but the
-// last.
+// Each point is the middle of its chip. The protocol and method controls are
+// drop-downs as wide as their widest label ("REST"/"gRPC", "DELETE") plus the
+// chevron, and the Stream chip as its own, at the default text size; a
+// one-pixel divider follows each but the last.
 const (
-	protocolChipW = 57
-	methodChipW   = 74
+	protocolChipW = 77
+	methodChipW   = 94
 	streamChipW   = 65
 )
 
@@ -110,8 +110,8 @@ func TestTheURLBarsPartsHaveTooltips(t *testing.T) {
 		x     int
 		tip   string
 	}{
-		{"protocol", "rest-get", protocolChipX, "Protocol: click to change"},
-		{"method", "rest-get", methodChipX, "Method: click to change"},
+		{"protocol", "rest-get", protocolChipX, "Protocol: click to choose"},
+		{"method", "rest-get", methodChipX, "Method: click to choose"},
 		{"grpc method", "grpc-method", methodChipX, "Method: click to list the server's methods"},
 		{"stream", "grpc-method", streamChipX, "Stream: keep the call open and show every message in the Messages pane"},
 		{"send", "rest-get", sendX, "Send the request (Ctrl+Enter)"},
@@ -160,8 +160,8 @@ func stateNamed(t *testing.T, name string) urlBarState {
 	return urlBarStates[0]
 }
 
-// Clicking a chip changes what it shows: the protocol and the method
-// cycle, Stream turns streaming on.
+// Clicking a chip does its job: the protocol and the method open their lists
+// (and change nothing until one is picked), Stream turns streaming on.
 func TestClickingTheURLBarsChipsChangesTheRequest(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -169,8 +169,12 @@ func TestClickingTheURLBarsChipsChangesTheRequest(t *testing.T) {
 		x     int
 		check func(a *Component, tab *reqTab) bool
 	}{
-		{"protocol", "rest-get", protocolChipX, func(a *Component, tab *reqTab) bool { return tab.Req.Protocol != "rest" }},
-		{"method", "rest-get", methodChipX, func(a *Component, tab *reqTab) bool { return tab.Req.Method != "GET" }},
+		{"protocol", "rest-get", protocolChipX, func(a *Component, tab *reqTab) bool {
+			return a.editor.URLBar.MenuOpen() && tab.Req.Protocol == "rest"
+		}},
+		{"method", "rest-get", methodChipX, func(a *Component, tab *reqTab) bool {
+			return a.editor.URLBar.MenuOpen() && tab.Req.Method == "GET"
+		}},
 		{"stream", "grpc-method", streamChipX, func(a *Component, tab *reqTab) bool { return a.editor.GRPC.Streaming(tab.Tab) }},
 	}
 	for _, tc := range cases {

@@ -30,6 +30,7 @@ FUZZ_TARGETS = \
 	./internal/feature/request:FuzzDecodeJSONSchema \
 	./internal/feature/request:FuzzURLParams \
 	./internal/feature/request:FuzzWithDefaultScheme \
+	./internal/feature/request:FuzzSwitchScheme \
 	./internal/feature/send/assert:FuzzRun \
 	./internal/ui/format:FuzzCompact \
 	./internal/feature/send/adapter/protocol/ws:FuzzReadFrame \

@@ -2,9 +2,7 @@ package urlbar
 
 import (
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/request"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/feature/workspace/tabs"
 	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/sizes"
-	"github.com/gascoigne-ai/gascoigne-workshop/internal/ui/theme"
 	. "github.com/gascoigne-ai/uitoolkit/view"
 	"github.com/gascoigne-ai/uitoolkit/widget"
 	// The view DSL is dot-imported so views read as a tree: Row(...), Text(...).
@@ -20,20 +18,21 @@ func MethodLabel(req *request.Request) (string, w.Token) {
 	return req.Method, w.Accent
 }
 
-// protocolW is the width of the protocol chip: the widest label it can cycle
-// to, so changing the protocol moves nothing.
-func (c *Component) protocolW(ctx *w.Ctx, tab *tabs.Tab) int {
-	var labels []string
-	for _, protocol := range c.deps.Protocols.Offered(tab.Req.Protocol) {
-		labels = append(labels, protocol.Info().Label)
-	}
-	return sizes.ChipW(ctx, labels...)
+// protocolW is the width of the protocol control: the widest label it can
+// show, so changing the protocol moves nothing.
+func (c *Component) protocolW(ctx *w.Ctx, labels []string) int {
+	return sizes.SelectW(ctx, labels...)
 }
 
-// methodW is the width of the method chip: the widest method it can cycle to,
-// or the current one, which an import may make longer.
-func methodW(ctx *w.Ctx, current string) int {
-	return sizes.ChipW(ctx, append([]string{current}, methodOrder...)...)
+// methodW is the width of the method control: the widest method it lists, the
+// current one included, which an import may make longer.
+func methodW(ctx *w.Ctx, methods []string) int { return sizes.SelectW(ctx, methods...) }
+
+// menuOutline outlines a drop-down in the accent while its list is open, as
+// the focus ring does for a closed one (the toolkit draws no outline of an
+// open list).
+func menuOutline(state *widget.SelectState) Option {
+	return When(state.IsOpen(), Border(w.AccentLine))
 }
 
 // View is the bar of the current tab.
@@ -53,16 +52,16 @@ func (c *Component) View(ctx *w.Ctx) Node {
 	send := func() { c.deps.Sends.Send(tab) }
 	url := c.Field(tab)
 	chipBg := streamBg(streaming)
+	protocolLabels, _, protocolSelected := c.protocolMenuItems(tab)
+	methods, methodSelected := methodItems(tab.Req.Method)
 	return Row(HOf(sizes.URLBarOf), PadX(gutter), PadY(looseGap), Gap(looseGap), Bg(w.Bg),
 		Row(Grow(1), Bg(w.Sunken), Control("field"), Tooltip(c.deps.Styles.Tip(tab)),
-			Row(W(c.protocolW(ctx, tab)), OnClick(func() { c.CycleProtocol(tab) }), Tooltip("Protocol: click to change"),
-				Text(info.Label, TextCenter(), Grow(1), Color(w.Muted)),
-			),
-			// a divider between the chips, none after the last one
+			widget.Select(&c.protocolMenu, protocolLabels, protocolSelected, W(c.protocolW(ctx, protocolLabels)), menuOutline(&c.protocolMenu),
+				Tooltip("Protocol: click to choose")),
+			// a divider between the controls, none after the last one
 			If(httpMethod || rpcMethod, VRuleInset(looseGap)),
-			If(httpMethod, Row(W(methodW(ctx, tab.Req.Method)), OnClick(func() { c.CycleMethod(tab) }), Tooltip("Method: click to change"),
-				Text(tab.Req.Method, TextCenter(), Grow(1), Color(theme.MethodToken(tab.Req.Method))),
-			)),
+			If(httpMethod, widget.Select(&c.methodMenu, methods, methodSelected, W(methodW(ctx, methods)), menuOutline(&c.methodMenu),
+				Tooltip("Method: click to choose"))),
 			If(rpcMethod, Row(WOf(sizes.GRPCMethodWOf), PadXOf(w.LabelPadOf), OnClick(func() { c.deps.GRPC.PickMethod(tab) }),
 				Tooltip("Method: click to list the server's methods"),
 				Text(grpcMethod, Ellipsis(), Grow(1), Color(grpcMethodColor)),

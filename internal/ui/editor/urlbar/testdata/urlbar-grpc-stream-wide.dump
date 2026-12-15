@@ -1,16 +1,17 @@
 flow h=52 padL=12 padT=8 padR=12 padB=8 gap=8 bg=bg rect=0,0,1020,52
   flow grow=1 bg=sunken control=field rect=12,8,898,36
-    flow w=57 tip=Protocol: click to change onClick=true rect=12,8,57,36
-      textB text="gRPC" grow=1 fg=muted center=true rect=12,8,57,36
-    flow w=1 padT=8 padB=8 rect=69,8,1,36
-      plain w=1 bg=border rect=69,16,1,20
-    flow w=200 padL=10 padR=10 tip=Method: click to list the server's methods onClick=true rect=70,8,200,36
-      textB text="grpc.health.v1.Health/Check" grow=1 fg=accent ellipsis=true rect=80,8,180,36
-    flow w=1 padT=8 padB=8 rect=270,8,1,36
-      plain w=1 bg=border rect=270,16,1,20
-    flow padL=10 padR=10 bg=selected tip=Stream: keep the call open and show every message in the Messages pane onClick=true rect=271,8,65,36
-      textB text="Stream" grow=1 fg=accent center=true rect=281,8,45,36
-    plain w=8 grow=1 rect=336,8,8,36
-    fieldB grow=1 control=field onRightClick=true onChange=true rect=344,8,566,36
+    selectB w=77 h=28 padL=10 padR=10 gap=6 bg=sunken control=field tip=Protocol: click to choose alignItems=2 rect=12,12,77,28
+      textB text="gRPC" grow=1 ellipsis=true rect=22,18,37,16
+      iconB w=14 icon=chevron-down rect=65,22,14,8
+    flow w=1 padT=8 padB=8 rect=89,8,1,36
+      plain w=1 bg=border rect=89,16,1,20
+    flow w=200 padL=10 padR=10 tip=Method: click to list the server's methods onClick=true rect=90,8,200,36
+      textB text="grpc.health.v1.Health/Check" grow=1 fg=accent ellipsis=true rect=100,8,180,36
+    flow w=1 padT=8 padB=8 rect=290,8,1,36
+      plain w=1 bg=border rect=290,16,1,20
+    flow padL=10 padR=10 bg=selected tip=Stream: keep the call open and show every message in the Messages pane onClick=true rect=291,8,65,36
+      textB text="Stream" grow=1 fg=accent center=true rect=301,8,45,36
+    plain w=8 grow=1 rect=356,8,8,36
+    fieldB grow=1 control=field onRightClick=true onChange=true rect=364,8,546,36
   flow padL=10 padR=10 minW=90 bg=accent control=primary tip=Open the connection (Ctrl+Enter) lighten=true onClick=true rect=918,8,90,36
     textB text="Connect" grow=1 fg=accent-text ellipsis=true center=true rect=928,8,70,36

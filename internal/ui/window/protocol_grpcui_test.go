@@ -2,6 +2,7 @@ package window
 
 import (
 	"net"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -32,13 +33,14 @@ func grpcServer(t *testing.T) string {
 	return "grpc://" + listener.Addr().String()
 }
 
-func TestTheProtocolChipCyclesThroughGRPCAndBackToRESTWithAMethod(t *testing.T) {
+func TestChoosingEveryProtocolInTurnGoesThroughGRPCAndBackToRESTWithAMethod(t *testing.T) {
 	a := testApp(t)
 	a.settings.GRPC, a.settings.SSE = true, true
 	tab := a.cur()
 	seen := map[request.Protocol]bool{}
-	for range request.Protocols {
-		a.editor.URLBar.CycleProtocol(tab.Tab)
+	chosen := slices.Concat(request.Protocols[1:], request.Protocols[:1]) // REST last
+	for _, info := range chosen {
+		a.editor.URLBar.ChooseProtocol(tab.Tab, info.Name)
 		seen[tab.Req.Protocol] = true
 		if tab.Req.Protocol == "grpc" {
 			tab.Req.Method = "pkg.Service/Call" // a gRPC method is not an HTTP one

@@ -13,6 +13,9 @@ import (
 // focusName says which text widget of the window has the keyboard focus.
 func focusName(app *Component) string {
 	t := app.cur()
+	if control := app.editor.URLBar.FocusedControl(); control != "" {
+		return control
+	}
 	switch {
 	case app.side.Filter().Focused:
 		return "filter"
@@ -39,7 +42,7 @@ func TestTabVisitsTheWindowInReadingOrderAndCycles(t *testing.T) {
 		a.Step(core.Input{X: 5000, Y: 5000, Tab: true})
 		order = append(order, focusName(a))
 	}
-	want := []string{"filter", "url", "response", "filter", "url", "response", "filter", "url"}
+	want := []string{"filter", "protocol", "method", "url", "response", "filter", "protocol", "method"}
 	if !reflect.DeepEqual(order, want) {
 		t.Fatalf("focus order %v, want %v", order, want)
 	}
