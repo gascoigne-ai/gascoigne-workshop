@@ -71,21 +71,21 @@ stack rect=0,0,640,480
           flow grow=1 bg=bg rect=220,136,220,316
             flow h=40 padT=6 borderB=border rect=220,136,220,40
               hscrollB padL=2 grow=1 onSelect=true clip=true rect=220,142,220,34
-                flow padL=10 padR=10 gap=4 bg=bg edge=accent-line edgeW=3 alignItems=5 edgeTop=true onClick=true reveal=true rect=240,142,79,34
+                flow padL=10 padR=10 gap=4 edge=accent-line edgeW=3 alignItems=5 edgeBottom=true onClick=true reveal=true rect=240,142,79,34
                   textB text="Params" fg=text rect=250,151,48,16
                   textB text="3" fg=muted small=true rect=302,153,7,14
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=319,142,52,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=319,142,52,34
                   textB text="Body" fg=muted rect=329,151,32,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=371,142,73,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=371,142,73,34
                   textB text="Headers" fg=muted rect=381,151,53,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=444,142,49,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=444,142,49,34
                   textB text="Auth" fg=muted rect=454,151,29,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=493,142,60,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=493,142,60,34
                   textB text="Vars" fg=muted rect=503,151,29,16
                   textB text="1" fg=muted small=true rect=536,153,7,14
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=553,142,54,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=553,142,54,34
                   textB text="Tests" fg=muted rect=563,151,34,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=607,142,71,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=607,142,71,34
                   textB text="Settings" fg=muted rect=617,151,51,16
             scrollB padL=12 padT=12 padR=12 padB=12 gap=6 grow=1 clip=true rect=220,176,220,276
               flow h=28 rect=232,188,196,28
@@ -159,13 +159,13 @@ stack rect=0,0,640,480
           flow grow=1 bg=bg rect=441,136,199,316
             flow h=40 padT=6 borderB=border rect=441,136,199,40
               hscrollB padL=2 grow=1 onSelect=true clip=true rect=441,142,199,34
-                flow padL=10 padR=10 gap=4 bg=bg edge=accent-line edgeW=3 alignItems=5 edgeTop=true onClick=true reveal=true rect=461,142,83,34
+                flow padL=10 padR=10 gap=4 edge=accent-line edgeW=3 alignItems=5 edgeBottom=true onClick=true reveal=true rect=461,142,83,34
                   textB text="Response" fg=text rect=471,151,63,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=544,142,73,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=544,142,73,34
                   textB text="Headers" fg=muted rect=554,151,53,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=617,142,74,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=617,142,74,34
                   textB text="Timeline" fg=muted rect=627,151,54,16
-                flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=691,142,54,34
+                underlinedTabB padL=10 padR=10 gap=4 alignItems=5 onClick=true rect=691,142,54,34
                   textB text="Tests" fg=muted rect=701,151,34,16
               flow padR=12 gap=12 alignItems=2 optional=true
                 flow h=20 padL=10 padR=10 bg=warn-soft control=pill alignItems=2
