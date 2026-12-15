@@ -1,8 +1,8 @@
 flow grow=1 rect=0,0,300,400
   plain h=12 grow=1 rect=0,0,300,12
   flow h=36 padL=12 padR=12 gap=6 borderB=border alignItems=2 rect=0,12,300,36
-    flow h=24 padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=12,18,76,24
-      textB text="Compact" grow=1 fg=accent-text ellipsis=true center=true rect=22,18,56,24
+    flow h=24 padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=12,18,76,24
+      textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=22,18,56,24
     flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=94,18,57,24
       textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=104,18,37,24
     flow h=24 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=157,18,48,24

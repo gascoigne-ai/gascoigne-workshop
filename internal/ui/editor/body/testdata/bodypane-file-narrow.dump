@@ -13,8 +13,8 @@ flow padL=12 padT=12 padR=12 padB=12 gap=8 grow=1 rect=0,0,420,300
         textB text="Multipart" grow=1 fg=chip-text ellipsis=true center=true rect=274,12,55,28
       flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=345,12,78,28
         textB text="GraphQL" grow=1 fg=chip-text ellipsis=true center=true rect=355,12,58,28
-      flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true reveal=true rect=429,12,44,28
-        textB text="File" grow=1 fg=accent-text ellipsis=true center=true rect=439,12,24,28
+      flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true reveal=true rect=429,12,44,28
+        textB text="File" grow=1 fg=chip-text ellipsis=true center=true rect=439,12,24,28
   flow gap=8 grow=1 rect=12,48,396,240
     flow h=28 gap=6 rect=12,48,396,28
       fieldB grow=1 control=field onRightClick=true onChange=true rect=12,48,308,28

@@ -5,7 +5,7 @@ flow grow=1 rect=0,0,900,600
     flow w=256 borderR=border rect=0,40,256,560
       flow h=40 padT=6 borderB=border rect=0,40,256,40
         flow padL=2 onSelect=true rect=0,46,233,34
-          flow padL=10 padR=10 gap=4 bg=bg edge=accent-line alignItems=5 edgeTop=true edgeLeft=true edgeRight=true onClick=true reveal=true rect=2,46,72,34
+          flow padL=10 padR=10 gap=4 bg=bg edge=accent-line edgeW=3 alignItems=5 edgeTop=true onClick=true reveal=true rect=2,46,72,34
             textB text="Tools" fg=text rect=12,55,35,16
             textB text="13" fg=muted small=true rect=51,57,13,14
           flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=74,46,87,34
@@ -13,7 +13,7 @@ flow grow=1 rect=0,0,900,600
           flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=161,46,72,34
             textB text="Prompts" fg=muted rect=171,55,52,16
       scrollB grow=1 clip=true rect=0,80,256,520
-        flow padL=12 padT=6 padR=12 padB=6 bg=selected control=row onClick=true rect=0,80,248,42
+        selectedRowB padL=12 padT=6 padR=12 padB=6 bg=accent-soft control=row onClick=true rect=0,80,248,42
           flow grow=1 rect=12,86,224,30
             textB text="a_tool_whose_name_is_much_longer_than_the_list_is_wide" ellipsis=true rect=12,86,224,16
             textB text="A description that goes on well past the right edge of the list next to the open entry" fg=muted small=true ellipsis=true rect=12,102,224,14

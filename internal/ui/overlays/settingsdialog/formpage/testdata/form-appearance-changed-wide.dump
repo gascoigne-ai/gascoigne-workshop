@@ -10,8 +10,8 @@ flow rect=0,0,560,1400
     flow h=28 gap=6 rect=0,56,560,28
       flow padL=10 padR=10 grow=1 bg=sunken control=button lighten=true onClick=true rect=0,56,277,28
         textB text="Dark" grow=1 fg=chip-text ellipsis=true center=true rect=10,56,257,28
-      flow padL=10 padR=10 grow=1 bg=accent control=primary lighten=true onClick=true rect=283,56,277,28
-        textB text="Light" grow=1 fg=accent-text ellipsis=true center=true rect=293,56,257,28
+      flow padL=10 padR=10 grow=1 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=283,56,277,28
+        textB text="Light" grow=1 fg=chip-text ellipsis=true center=true rect=293,56,257,28
   flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,92,560,106
     flow gap=8 alignItems=2 rect=0,100,560,56
       flow grow=1 rect=0,100,560,56
@@ -88,8 +88,8 @@ flow rect=0,0,560,1400
           textB text="Square" grow=1 fg=chip-text ellipsis=true center=true rect=387,469,45,28
         flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=448,469,45,28
           textB text="Soft" grow=1 fg=chip-text ellipsis=true center=true rect=458,469,25,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=499,469,61,28
-          textB text="Round" grow=1 fg=accent-text ellipsis=true center=true rect=509,469,41,28
+        flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=499,469,61,28
+          textB text="Round" grow=1 fg=chip-text ellipsis=true center=true rect=509,469,41,28
   flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,512,560,58
     flow gap=8 alignItems=2 rect=0,520,560,42
       flow grow=1 rect=0,520,520,42
@@ -106,8 +106,8 @@ flow rect=0,0,560,1400
           textB text="Contrast" bold=true rect=0,584,58,16
         paragraphB text="High strengthens the selection, find and accent colors." rect=0,606,431,14
       flow h=28 gap=6 rect=439,585,121,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=439,585,66,28
-          textB text="Normal" grow=1 fg=accent-text ellipsis=true center=true rect=449,585,46,28
+        flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=439,585,66,28
+          textB text="Normal" grow=1 fg=chip-text ellipsis=true center=true rect=449,585,46,28
         flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=511,585,49,28
           textB text="High" grow=1 fg=chip-text ellipsis=true center=true rect=521,585,29,28
   flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,628,560,58
@@ -117,8 +117,8 @@ flow rect=0,0,560,1400
           textB text="Request and response" bold=true rect=0,642,150,16
         paragraphB text="Place the request and response panes stacked or side by side." rect=0,664,378,14
       flow h=28 gap=6 rect=386,643,174,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=386,643,71,28
-          textB text="Stacked" grow=1 fg=accent-text ellipsis=true center=true rect=396,643,51,28
+        flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=386,643,71,28
+          textB text="Stacked" grow=1 fg=chip-text ellipsis=true center=true rect=396,643,51,28
         flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=463,643,97,28
           textB text="Side by side" grow=1 fg=chip-text ellipsis=true center=true rect=473,643,77,28
   flow padT=8 padB=8 gap=6 borderB=border-soft rect=0,686,560,58
@@ -134,5 +134,5 @@ flow rect=0,0,560,1400
           textB text="Compact" grow=1 fg=chip-text ellipsis=true center=true rect=377,701,56,28
         flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=449,701,57,28
           textB text="Pretty" grow=1 fg=chip-text ellipsis=true center=true rect=459,701,37,28
-        flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=512,701,48,28
-          textB text="Raw" grow=1 fg=accent-text ellipsis=true center=true rect=522,701,28,28
+        flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=512,701,48,28
+          textB text="Raw" grow=1 fg=chip-text ellipsis=true center=true rect=522,701,28,28

@@ -6,6 +6,6 @@ stack rect=0,0,640,400
     scrollB h=240 grow=1 clip=true rect=246,74,308,240
       flow rect=246,74,308,28
         plain grow=1 rect=246,74,308,0
-        flow h=28 padL=8 padR=8 bg=selected control=row alignItems=2 onClick=true rect=246,74,308,28
+        selectedRowB h=28 padL=8 padR=8 bg=accent-soft control=row alignItems=2 onClick=true rect=246,74,308,28
           textB text="Built-in" grow=1 fg=muted rect=254,80,292,16
         plain grow=1 rect=246,102,308,0

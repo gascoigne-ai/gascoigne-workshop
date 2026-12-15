@@ -1,6 +1,6 @@
 flow h=40 padT=6 bg=frame borderB=border control=tabstrip rect=0,0,420,40
   hscrollB grow=1 clip=true rect=0,6,380,34
-    flow bg=bg edge=accent-line edgeTop=true edgeLeft=true edgeRight=true onRightClick=true onMiddleClick=true reveal=true rect=0,6,202,34
+    flow bg=bg edge=accent-line edgeW=3 edgeTop=true onRightClick=true onMiddleClick=true reveal=true rect=0,6,202,34
       flow w=3 bg=collection.0 alignSelf=4 rect=0,6,3,34
       flow padL=10 gap=8 tip=Search Repos · GET alignItems=5 onClick=true onDragOver=true rect=3,6,175,34
         textB text="GET" w=48 fg=method.GET small=true rect=13,17,48,14

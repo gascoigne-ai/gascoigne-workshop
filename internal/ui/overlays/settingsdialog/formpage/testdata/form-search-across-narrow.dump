@@ -9,8 +9,8 @@ flow rect=0,0,300,1800
           textB text="Theme" bold=true rect=0,44,45,16
         paragraphB text="The color theme: dark, light or the id of a theme file in the themes folder." rect=0,66,300,28
     flow h=28 gap=6 rect=0,100,300,28
-      flow padL=10 padR=10 grow=1 bg=accent control=primary lighten=true onClick=true rect=0,100,147,28
-        textB text="Dark" grow=1 fg=accent-text ellipsis=true center=true rect=10,100,127,28
+      flow padL=10 padR=10 grow=1 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=0,100,147,28
+        textB text="Dark" grow=1 fg=chip-text ellipsis=true center=true rect=10,100,127,28
       flow padL=10 padR=10 grow=1 bg=sunken control=button lighten=true onClick=true rect=153,100,147,28
         textB text="Light" grow=1 fg=chip-text ellipsis=true center=true rect=163,100,127,28
   flow padT=8 rect=0,136,300,30

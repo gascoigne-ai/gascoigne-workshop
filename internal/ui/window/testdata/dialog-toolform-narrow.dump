@@ -29,8 +29,8 @@ stack rect=0,0,480,360
               flow h=22 gap=8 rect=66,280,340,22
                 textB text="sort" small=true bold=true rect=66,280,23,22
               flow h=28 gap=6 rect=66,304,340,28
-                flow h=28 padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=66,304,51,28
-                  textB text="none" grow=1 fg=accent-text ellipsis=true center=true rect=76,304,31,28
+                flow h=28 padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=66,304,51,28
+                  textB text="none" grow=1 fg=chip-text ellipsis=true center=true rect=76,304,31,28
                 flow h=28 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=123,304,42,28
                   textB text="asc" grow=1 fg=chip-text ellipsis=true center=true rect=133,304,22,28
                 flow h=28 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=171,304,50,28

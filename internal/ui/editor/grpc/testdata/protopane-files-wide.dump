@@ -2,8 +2,8 @@ scrollB padL=12 padT=12 padR=12 padB=12 gap=8 grow=1 clip=true rect=0,0,1020,300
   flow h=28 gap=6 rect=12,12,988,28
     flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=12,12,83,28
       textB text="Reflection" grow=1 fg=chip-text ellipsis=true center=true rect=22,12,63,28
-    flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=101,12,83,28
-      textB text="Proto files" grow=1 fg=accent-text ellipsis=true center=true rect=111,12,63,28
+    flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=101,12,83,28
+      textB text="Proto files" grow=1 fg=chip-text ellipsis=true center=true rect=111,12,63,28
   flow gap=8 rect=12,48,988,256
     flow gap=6 rect=12,48,988,130
       flow h=28 rect=12,48,988,28

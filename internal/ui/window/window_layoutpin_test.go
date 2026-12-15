@@ -16,7 +16,7 @@ import (
 // every rect) of the settings dialog scene laid out at 1280x800. Layout
 // work such as measure caching must not move a rect; a deliberate change
 // of the scene updates the digest (the test prints the new one).
-const settingsDialogRects = "0abcad245cea376ef6043d8d03935cbd38a109fc9dbb7c0403050763afd93c3d"
+const settingsDialogRects = "48bae1ae4d58687e5d81ff42999cc72e85341c6d23f9c3b506592a72f6652b8f"
 
 func TestSettingsDialogLaysOutToTheSameRects(t *testing.T) {
 	prefs := settings.Default()

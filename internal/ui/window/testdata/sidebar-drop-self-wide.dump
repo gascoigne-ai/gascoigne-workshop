@@ -1,7 +1,7 @@
 flow rect=0,0,255,480
   flow h=44 padL=12 padR=12 gap=6 bg=bg borderB=border rect=0,0,255,44
-    flow w=32 h=28 bg=accent control=primary tip=Collections. Right-click: new, open, rename, save, close, delete a collection lighten=true onClick=true onRightClick=true rect=12,8,32,28
-      iconB grow=1 fg=accent-text icon=folder rect=12,8,32,28
+    flow w=32 h=28 bg=accent-soft border=accent-line control=button tip=Collections. Right-click: new, open, rename, save, close, delete a collection lighten=true onClick=true onRightClick=true rect=12,8,32,28
+      iconB grow=1 fg=chip-text icon=folder rect=12,8,32,28
     flow w=32 h=28 bg=sunken control=button tip=History: the requests sent so far lighten=true onClick=true rect=50,8,32,28
       iconB grow=1 fg=chip-text icon=history rect=50,8,32,28
     fieldB h=28 grow=1 bg=sunken control=field onRightClick=true rect=88,8,155,28
@@ -16,7 +16,7 @@ flow rect=0,0,255,480
     flow h=28 padL=28 gap=6 control=row hoverBg=hover onClick=true onRightClick=true onDragOver=true rect=0,100,255,28
       iconB w=12 icon=triangle-down rect=28,100,12,28
       textB text="Repository" grow=1 ellipsis=true rect=46,100,209,28
-    flow h=28 padL=50 padR=12 bg=selected control=row alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,128,255,28
+    selectedRowB h=28 padL=50 padR=12 bg=accent-soft control=row alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,128,255,28
       textB text="GET" w=40 fg=method.GET small=true rect=50,136,40,14
       textB text="Search Repos" grow=1 ellipsis=true rect=90,134,153,16
     flow h=28 padL=50 padR=12 control=row hoverBg=hover alignItems=5 onClick=true onRightClick=true onDragOver=true rect=0,156,255,28

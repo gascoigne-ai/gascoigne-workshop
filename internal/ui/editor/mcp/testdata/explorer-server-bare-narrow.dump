@@ -7,7 +7,7 @@ flow grow=1 rect=0,0,400,160
     flow w=256 borderR=border rect=0,32,256,128
       flow h=40 padT=6 borderB=border rect=0,32,256,40
         flow padL=2 onSelect=true rect=0,38,216,34
-          flow padL=10 padR=10 gap=4 bg=bg edge=accent-line alignItems=5 edgeTop=true edgeLeft=true edgeRight=true onClick=true reveal=true rect=2,38,55,34
+          flow padL=10 padR=10 gap=4 bg=bg edge=accent-line edgeW=3 alignItems=5 edgeTop=true onClick=true reveal=true rect=2,38,55,34
             textB text="Tools" fg=text rect=12,47,35,16
           flow padL=10 padR=10 borderInset=10 gap=4 borderL=border-soft alignItems=5 onClick=true rect=57,38,87,34
             textB text="Resources" fg=muted rect=67,47,67,16

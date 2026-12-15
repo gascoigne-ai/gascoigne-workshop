@@ -21,8 +21,8 @@ flow gap=8 rect=0,0,240,600
       flow h=22 gap=8 rect=0,210,240,22
         textB text="sort" small=true bold=true rect=0,210,23,22
       flow h=28 gap=6 rect=0,234,240,28
-        flow h=28 padL=10 padR=10 bg=accent control=primary lighten=true onClick=true rect=0,234,51,28
-          textB text="none" grow=1 fg=accent-text ellipsis=true center=true rect=10,234,31,28
+        flow h=28 padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true rect=0,234,51,28
+          textB text="none" grow=1 fg=chip-text ellipsis=true center=true rect=10,234,31,28
         flow h=28 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=57,234,42,28
           textB text="asc" grow=1 fg=chip-text ellipsis=true center=true rect=67,234,22,28
         flow h=28 padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=105,234,50,28

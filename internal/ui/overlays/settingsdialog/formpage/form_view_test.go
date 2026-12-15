@@ -198,12 +198,20 @@ func TestClickingAChipAppliesItsValue(t *testing.T) {
 	}
 }
 
-// The selected chip is the primary button; clicking it again keeps the value.
+// The selected chip is the lit segment chip (the soft accent fill with the
+// accent outline, since toolkit v0.0.4); clicking it again keeps the value.
 func TestTheChipOfTheCurrentValueIsLit(t *testing.T) {
 	driver := newFormDriver(t, "Appearance")
 	driver.host.current.Corners = "round"
 	page := driver.view()
-	if !strings.Contains(page, `text="Round" grow=1 fg=accent-text`) {
+	lines := strings.Split(page, "\n")
+	lit := false
+	for i, line := range lines {
+		if i > 0 && strings.Contains(line, `text="Round"`) {
+			lit = strings.Contains(lines[i-1], "bg=accent-soft border=accent-line")
+		}
+	}
+	if !lit {
 		t.Fatalf("the Round chip is not lit:\n%s", page)
 	}
 	driver.clickOn(0, `text="Round"`)

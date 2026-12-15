@@ -3,8 +3,8 @@ flow padL=12 padT=12 padR=12 padB=12 gap=8 grow=1 rect=0,0,420,300
     hscrollB gap=6 grow=1 clip=true rect=12,12,251,28
       flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=30,12,53,28
         textB text="None" grow=1 fg=chip-text ellipsis=true center=true rect=40,12,33,28
-      flow padL=10 padR=10 bg=accent control=primary lighten=true onClick=true reveal=true rect=89,12,57,28
-        textB text="JSON" grow=1 fg=accent-text ellipsis=true center=true rect=99,12,37,28
+      flow padL=10 padR=10 bg=accent-soft border=accent-line control=button lighten=true onClick=true reveal=true rect=89,12,57,28
+        textB text="JSON" grow=1 fg=chip-text ellipsis=true center=true rect=99,12,37,28
       flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=152,12,47,28
         textB text="Text" grow=1 fg=chip-text ellipsis=true center=true rect=162,12,27,28
       flow padL=10 padR=10 bg=sunken control=button lighten=true onClick=true rect=205,12,53,28
